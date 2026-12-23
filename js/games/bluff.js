@@ -9,7 +9,7 @@ const norm=t=>t.toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
 function bStart(){
   G.r=0;G.rounds=G.o.rounds;
   const sel=BCATS.filter(k=>G.o.cats&&G.o.cats[k]),cats=sel.length?sel:BCATS;
-  const pools=cats.map(k=>ordered(BPOOL[k],q=>q[0],'b')),qs=[];   // reihum aus den gewählten Arten, damit alle vorkommen
+  const pools=cats.map(k=>ordered(famList(BPOOL[k],q=>q[0]),q=>q[0],'b')),qs=[];   // reihum aus den gewählten Arten, damit alle vorkommen
   let guard=0;while(qs.length<G.rounds&&guard++<2000){const pl=pools[(qs.length+guard)%pools.length];if(pl.length)qs.push(pl.shift())}
   G.qs=shuffle(qs);bRound();
 }

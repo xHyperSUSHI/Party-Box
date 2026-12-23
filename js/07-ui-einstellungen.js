@@ -1,6 +1,6 @@
 /* ---------- Einstellungen ---------- */
 const tg=(k,l,sub)=>`<div class="trow" onclick="setC('${k}',${!C[k]})"><span>${l}${sub?`<br><span class="sm">${sub}</span>`:''}</span><i class="sw ${C[k]?'on':''}"></i></div>`;
-function setC(k,v){C[k]=v;if(k==='sips'&&!v&&typeof DRKV!=='undefined')DRKV.forEach(g=>{OPT[g].drink=false});saveCfg();applyTheme();if(k==='sound'&&v)sfx.ok();keepScroll(settings)}
+function setC(k,v){C[k]=v;if((k==='sips'&&!v||k==='fam'&&v)&&typeof DRKV!=='undefined')DRKV.forEach(g=>{OPT[g].drink=false});saveCfg();applyTheme();if(k==='sound'&&v)sfx.ok();keepScroll(settings)}
 async function checkUpdate(){
   const e=$('upd');if(!e)return;e.textContent='Prüfe …';
   try{
@@ -21,7 +21,8 @@ function settings(){
   <div class="row">${[0,3,7,15,30].map(d=>`<button class="${C.days===d?'':'sec'} sg" onclick="setC('days',${d})">${d?d+' Tage':'Aus'}</button>`).join('')}</div>
   <p class="sm" style="margin:12px 0 0">Gerade gesperrt: <b style="color:var(--tx)">${blocked()}</b> Einträge</p>
   <button class="sec" onclick="clearHist();toast('Verlauf zurückgesetzt');settings()">Verlauf zurücksetzen</button></div>
-  <div class="card"><h2>Trinkspiele (ab 18)</h2>${tg('drink','Kategorie „Trinkspiele“ anzeigen','Aus = Ich hab noch nie und Königsrunde verschwinden von der Startseite')}${tg('sips','Funktion „Schlucke verteilen“','Aus = keine Trink-Variante bei Arschkarte, Bluff, Wer würde am ehesten, Bombe, Reflex')}</div>
+  <div class="card"><h2>Familienmodus</h2>${tg('fam','Mit Kindern oder Oma spielen','An = keine Trinkspiele, keine Schlucke und keine Fragen und Begriffe rund um Alkohol oder Derbes')}</div>
+  ${famOn()?'':`<div class="card"><h2>Trinkspiele (ab 18)</h2>${tg('drink','Kategorie „Trinkspiele“ anzeigen','Aus = Ich hab noch nie und Königsrunde verschwinden von der Startseite')}${tg('sips','Funktion „Schlucke verteilen“','Aus = keine Trink-Variante bei Arschkarte, Bluff, Wer würde am ehesten, Bombe, Reflex')}</div>`}
   <div class="card"><h2>Tastatur</h2><p class="sm" style="margin-top:-4px">Mit Magic Keyboard am iPad, am Mac und am PC:</p>
   <div class="sm" style="line-height:2.1">
   <span class="kbd">Tab</span> springt durch Knöpfe, <span class="kbd">Enter</span> / <span class="kbd">Leertaste</span> löst aus<br>

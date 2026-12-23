@@ -9,7 +9,7 @@ GAMES.pant={name:'Pantomime',e:'🎭',tag:'Vorspielen, raten, lachen',c:['#8f6cf
   start:pStart};
 function pBuildPool(){
   const all=[];
-  G.ks.forEach(k=>{if(k===MIX){const s=new Set();while(s.size<40)s.add(mixWord());s.forEach(w=>all.push([w,k]))}else PW[k].forEach(w=>all.push([w,k]))});
+  G.ks.forEach(k=>{if(k===MIX){const s=new Set();while(s.size<40)s.add(mixWord());s.forEach(w=>all.push([w,k]))}else famList(PW[k]).forEach(w=>all.push([w,k]))});
   G.pool=ordered(all,x=>x[0],'w');G.wi=0;
 }
 function nextWord(){if(G.wi>=G.pool.length)pBuildPool();const w=G.pool[G.wi++];mark('w',w[0]);return w}
