@@ -68,7 +68,7 @@ function flush(){
   clearTimeout(ft);ft=0;lastF=Date.now();
   if(!recs.length||!NET.host)return;
   const rs=recs;recs=[];
-  const targets=NET.m.filter((m,i)=>i>0&&m.view==='mirror'&&isOpen(m)&&eligible(i));
+  const targets=NET.m.filter((m,i)=>i>0&&m.view==='mirror'&&isOpen(m)&&eligible(i)&&(NET.inGame||NET.setup));
   if(!targets.length)return;
   let full=false;const dirty=new Set(),attrs=new Map();
   for(const r of rs){
@@ -137,7 +137,7 @@ function parOwn(mi){
   return null;
 }
 function parScreen(){
-  return PAR.head()+`<div class="card"><div class="sm" style="margin-bottom:6px">${esc(PAR.msg)}</div>${S.P.map((n,i)=>`<div class="row" style="align-items:center;margin-top:8px">${av(i,'',34)}<b style="flex:1">${esc(n)}</b><span>${PAR.st[i]>=PAR.steps.length?'✅':'⏳'}</span></div>`).join('')}</div>`;
+  return PAR.head()+`<div class="card"><div class="sm" style="margin-bottom:6px">${esc(PAR.msg)}${PAR.skip!=null?`<br>✍️ ${esc(S.P[PAR.skip])} hat die Frage geschrieben und setzt aus.`:''}</div>${S.P.map((n,i)=>`<div class="row" style="align-items:center;margin-top:8px">${av(i,'',34)}<b style="flex:1">${esc(n)}</b><span>${i===PAR.skip?'✍️':PAR.st[i]>=PAR.steps.length?'✅':'⏳'}</span></div>`).join('')}</div>`;
 }
 let PARID=0;
 function parEnd(){
@@ -172,7 +172,7 @@ function parTick(){
 }
 function parBegin(cfg){
   stopAll();parEnd();ACT=null;PERM=null;NET.scr=null;
-  PAR={steps:cfg.steps,st:S.P.map(()=>0),head:cfg.head,msg:cfg.msg,done:cfg.done};
+  PAR={steps:cfg.steps,st:S.P.map((_,i)=>i===cfg.skip?cfg.steps.length:0),head:cfg.head,msg:cfg.msg,done:cfg.done,skip:cfg.skip};
   if(cfg.dur&&cfg.dur.length){PAR.dur=cfg.dur;PAR.k=0;PAR.end=Date.now()+cfg.dur[0];PAR.id=++PARID;PAR.iv=setInterval(parTick,250)}
   scr(parScreen());syncViews();
   if(PAR&&PAR.dur)tmrShow(PAR.end-Date.now(),()=>autoSub('#hw'));

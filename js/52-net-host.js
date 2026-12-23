@@ -90,6 +90,7 @@ function netOnConn(c){
     mem.last=Date.now();
     if(d.t==='ev')netEvent(mem,d);
     else if(d.t==='seen'&&!mem.hx){mem.hx=true;hTake(d.h)}
+    else if(d.t==='own')mem.own=ownOk(d.l);
   });
   c.on('close',()=>{if(mem&&mem.conn===c){mem.view='none';netMembersChanged()}});
   c.on('error',()=>{});
