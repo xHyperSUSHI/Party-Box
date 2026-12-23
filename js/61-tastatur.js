@@ -42,6 +42,8 @@ document.addEventListener('keydown',e=>{
     if(k!=='Enter')return;
     if(t.hasAttribute&&t.hasAttribute('data-nx')){e.preventDefault();const ins=[...t.closest('.card,[data-p]').querySelectorAll('input.txt')],i=ins.indexOf(t);if(ins[i+1])ins[i+1].focus();return}
     if(t.closest&&t.closest('#pl')){e.preventDefault();const ins=[...document.querySelectorAll('#pl input')],i=ins.indexOf(t);if(i<ins.length-1)ins[i+1].focus();else savePlayers();return}
+    if(t.id==='owq'){e.preventDefault();$('owa').focus();return}
+    if(t.id==='owa'){e.preventDefault();ownAdd();return}
     if(t.id==='rpx'){e.preventDefault();rpGo();return}
     if(t.id==='slfn'){e.preventDefault();slfAddCat();return}
     if(t.id==='slfe'){e.preventDefault();slfFix();return}

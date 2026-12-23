@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v19';
+const CACHE='pbox-v21';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -50,6 +50,7 @@ const ASSETS=[
   'js/07-ui-einstellungen.js',
   'js/08-ui-session.js',
   'js/09-charakter.js',
+  'js/10-eigene-fragen.js',
   'js/games/arsch.js',
   'js/games/pant.js',
   'js/games/spy.js',

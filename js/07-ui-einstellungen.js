@@ -21,6 +21,7 @@ function settings(){
   <div class="row">${[0,3,7,15,30].map(d=>`<button class="${C.days===d?'':'sec'} sg" onclick="setC('days',${d})">${d?d+' Tage':'Aus'}</button>`).join('')}</div>
   <p class="sm" style="margin:12px 0 0">Gerade gesperrt: <b style="color:var(--tx)">${blocked()}</b> Einträge</p>
   <button class="sec" onclick="clearHist();toast('Verlauf zurückgesetzt');settings()">Verlauf zurücksetzen</button></div>
+  <div class="card"><h2>Eigene Fragen</h2><p class="sm" style="margin-top:-4px">Schreibt Fragen über eure Familie und Freunde. Sie kommen bei Arschkarte und Bluff dran.</p><button class="sec" onclick="ownScreen('')">✍️ Fragen schreiben${ownGet().length?' ('+ownGet().length+')':''}</button></div>
   <div class="card"><h2>Familienmodus</h2>${tg('fam','Mit Kindern oder Oma spielen','An = keine Trinkspiele, keine Schlucke und keine Fragen und Begriffe rund um Alkohol oder Derbes')}</div>
   ${famOn()?'':`<div class="card"><h2>Trinkspiele (ab 18)</h2>${tg('drink','Kategorie „Trinkspiele“ anzeigen','Aus = Ich hab noch nie und Königsrunde verschwinden von der Startseite')}${tg('sips','Funktion „Schlucke verteilen“','Aus = keine Trink-Variante bei Arschkarte, Bluff, Wer würde am ehesten, Bombe, Reflex')}</div>`}
   <div class="card"><h2>Tastatur</h2><p class="sm" style="margin-top:-4px">Mit Magic Keyboard am iPad, am Mac und am PC:</p>
