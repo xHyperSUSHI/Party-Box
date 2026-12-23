@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v16';
+const CACHE='pbox-v17';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -73,6 +73,7 @@ self.addEventListener('fetch',e=>{
       if(res&&res.ok&&res.type==='basic')c.put(isIndex?INDEX:r.url,res.clone());
       return res;
     }catch(_){
+      if(r.mode==='navigate'&&u.pathname.includes('/f/'))return Response.redirect(self.registration.scope+u.hash);   // Familien-Link ohne Netz: Seite liegt unter der Startadresse
       const hit=await c.match(isIndex?INDEX:r.url);
       return hit||(isIndex?Response.error():Response.error());
     }

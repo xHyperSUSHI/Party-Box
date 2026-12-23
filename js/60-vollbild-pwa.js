@@ -16,6 +16,8 @@ function fsSync(){
 fsSync();
 // Manifest und Icon werden zur Laufzeit erzeugt, damit alles in einer Datei bleibt.
 (function(){try{
+  // Eigener Server: Manifest vom Server, das über den Familien-Link startet (die App auf dem Home-Bildschirm kann eigene Cookies haben)
+  const fc=famCode();if(fc){document.querySelector('link[rel=manifest]').href='/f/'+fc+'/app.webmanifest';return}
   const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
   x.fillStyle='#0b0d14';x.fillRect(0,0,512,512);
   x.translate(256,256);x.rotate(-12*Math.PI/180);

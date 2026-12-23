@@ -1,15 +1,18 @@
 #!/bin/bash
 # Party Box auf dem Server einrichten (Ubuntu). Kann gefahrlos mehrfach laufen.
-#   sudo bash setup.sh meine-domain.de
+#   sudo bash setup.sh meine-domain.de              -> einrichten, Familien-Link anzeigen
+#   sudo bash setup.sh meine-domain.de neuer-code   -> neuer Familien-Link, der alte gilt sofort nicht mehr
 # Fasst das Dashboard und Tailscale nicht an und bricht ab, bevor etwas kollidieren könnte.
 set -euo pipefail
 REPO=https://github.com/xHyperSUSHI/Party-Box.git
-HOME_DIR=/srv/partybox; APP=$HOME_DIR/app; CF=/etc/caddy/Caddyfile
+HOME_DIR=/srv/partybox; APP=$HOME_DIR/app; CF=/etc/caddy/Caddyfile; CODE_F=/etc/partybox/familien-code
 say(){ echo; echo "== $*"; }
 stop(){ echo; echo "ABGEBROCHEN: $*" >&2; exit 1; }
 DOMAIN=${1:-}
 [ "$(id -u)" = 0 ] || stop "Bitte mit sudo starten."
 [[ "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || stop "Domain fehlt oder ist ungültig, z. B.: sudo bash setup.sh meine-domain.de"
+
+[ -z "${2:-}" ] || [ "$2" = neuer-code ] || stop "Unbekannter Zusatz: $2 (möglich ist nur: neuer-code)"
 
 say "1/6 Prüfen (noch keine Änderung)"
 IP=$(ip -4 route get 1.1.1.1 | grep -oP 'src \K\S+')
@@ -52,9 +55,17 @@ say "5/6 Dienste einrichten"
 install -m 644 $APP/server/partybox-{relay,update}.service $APP/server/partybox-update.timer /etc/systemd/system/
 mkdir -p /etc/systemd/system/caddy.service.d
 printf '[Service]\nRestart=on-failure\nRestartSec=5\n' > /etc/systemd/system/caddy.service.d/partybox.conf
-sed -e "s/__DOMAIN__/$DOMAIN/" -e "s/__IP__/$IP/" $APP/server/Caddyfile > $CF.neu
+# Geheimer Code des Familien-Links: liegt nur hier auf dem Server
+install -d -m 700 /etc/partybox
+CODE=$(cat $CODE_F 2>/dev/null || true)
+if [ "${2:-}" = neuer-code ] || ! [[ "$CODE" =~ ^[A-HJ-NP-Z2-9]{8}$ ]]; then
+  CODE=$(head -c 4096 /dev/urandom | LC_ALL=C tr -dc 'A-HJ-NP-Z2-9' | cut -c1-8)
+  (umask 077; echo "$CODE" > $CODE_F)
+fi
+install -m 640 -o root -g caddy /dev/null $CF.neu
+sed -e "s/__DOMAIN__/$DOMAIN/" -e "s/__IP__/$IP/" -e "s/__CODE__/$CODE/g" $APP/server/Caddyfile > $CF.neu
 caddy validate --adapter caddyfile --config $CF.neu >/dev/null 2>&1 || stop "Caddy-Einstellungen sind fehlerhaft."
-mv $CF.neu $CF; chmod 644 $CF
+mv $CF.neu $CF
 systemctl daemon-reload
 systemctl enable --quiet partybox-relay partybox-update.timer caddy
 systemctl restart partybox-relay partybox-update.timer caddy
@@ -66,4 +77,5 @@ systemctl is-active --quiet caddy || stop "Webserver läuft nicht: journalctl -u
 curl -fsS --unix-socket /run/partybox/relay.sock http://x/ws/health >/dev/null || stop "Verbindungsdienst antwortet nicht."
 [ "$(dash)" = "$DASH" ] && [ "$(ss -Hltn 'sport = :8080' | awk '{print $4}' | sort)" = "$LISTEN" ] || stop "Beim Dashboard hat sich etwas geändert, bitte melden."
 echo "Spiel eingerichtet. Dashboard unverändert: $DASH"
-echo "Adresse: https://$DOMAIN  (das Zertifikat braucht beim ersten Mal bis zu einer Minute)"
+echo "Familien-Link (nur an Bekannte schicken): https://$DOMAIN/f/$CODE"
+echo "Ohne diesen Link sieht man nur die Seite „Privates Spiel“. (Das Zertifikat braucht beim ersten Mal bis zu einer Minute.)"
