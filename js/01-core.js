@@ -75,7 +75,7 @@ const sfx={
 const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
 function sizeCv(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
 sizeCv();addEventListener('resize',sizeCv);
-const GOLD=['#ffc83d','#fff0b3','#ff7a45','#35e0a1','#9b6cff','#ffffff'];
+const GOLD=['#f0b63f','#fbe3a6','#e0574f','#58c39a','#8a76c4','#f7f2ea'];
 function confetti(n,colors){
   if(!C.fx)return;
   const W=cv.width,H=cv.height;

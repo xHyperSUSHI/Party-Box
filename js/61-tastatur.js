@@ -24,7 +24,7 @@ function kbRx(){
 }
 function kbPrimary(root){
   const bs=[...root.querySelectorAll('button')].filter(b=>kbVis(b)&&!b.disabled&&!/\b(sec|ib|qm|opt|back|gt|sg|lo|kx)\b/.test(b.className));
-  return bs.find(b=>b.classList.contains('ok'))||bs[bs.length-1]||null;
+  return bs.find(b=>/\b(ok|go)\b/.test(b.className))||bs[bs.length-1]||null;
 }
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;

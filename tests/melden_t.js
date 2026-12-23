@@ -50,7 +50,7 @@ const rep=(o,ip)=>call(Object.assign({k:'rep',g:'arsch',q:'Frage?',a:'42',r:0,x:
  await H.evaluate(()=>{parSub(0,{p:0,k:'g',v:null,f:{g:'5'}});parSub(1,{p:1,k:'g',v:null,f:{g:'9'}})});
  await B.waitForSelector('[data-rp]',{timeout:8000});await sleep(2500);
  await B.evaluate(()=>document.querySelector('[data-rp]').scrollIntoView({block:'end'}));await shot(B,'aufloesung');
- await B.click('[data-rp]');await B.waitForSelector('#rpd');ok(await H.evaluate(()=>!document.querySelector('#rpd')&&!!document.querySelector('.ans')),'Melden bleibt auf dem eigenen Handy');
+ await B.click('[data-rp]');await B.waitForSelector('#rpd');ok(await H.evaluate(()=>!document.querySelector('#rpd')&&!!document.querySelector('#arsc')),'Melden bleibt auf dem eigenen Handy');
  await B.click('#rpd button:has-text("Melden")');ok(await B.evaluate(()=>!!$('rpd')),'Ohne Angabe wird nachgefragt');
  await B.click('#rpd .chip');await B.fill('#rpx','Es sind <i>7</i>');await sleep(300);await shot(B,'melden');await B.click('#rpd button:has-text("Melden")');
  await sleep(800);L=await call({k:'list',key});ok(L.items.length===1&&L.items[0].q===q&&L.items[0].x[0]==='Es sind <i>7</i>','Meldung liegt auf dem Server');

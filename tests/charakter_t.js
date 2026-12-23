@@ -43,7 +43,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
   S.names=['Spieler 1'];home();out.push(S.names.join());
   S.names=['Anna','Ben'];home();out.push(S.names.join());
   S.names=['Anna','sascha','Ben'];home();out.push(S.names.join());
-  S.names=['Sascha','Leni','Max'];home();out.push(document.querySelector('.pbar').innerText.includes('Sascha')?'leiste':'-');
+  S.names=['Sascha','Leni','Max'];home();out.push(!!document.querySelector('.pbar .stack .av:first-child svg')&&S.names[0]==='Sascha'&&document.querySelector('.pbar').innerText.includes('3 Spieler')?'leiste':'-');
   playersScreen();out.push(!!document.querySelector('#pl .pme')&&getComputedStyle(document.querySelector('#pl input[data-i="0"]')).display==='none'?'fest':'-');
   delP();delP();delP();out.push(S.names.join());S.names=['Sascha','Leni','Max'];return out});
  ok(r[0]==='Sascha','Profil ersetzt "Spieler 1"');

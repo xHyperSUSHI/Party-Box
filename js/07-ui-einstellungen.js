@@ -40,19 +40,20 @@ function settings(){
   <div id="upd" class="sm" style="margin:8px 0"></div><button class="sec" onclick="checkUpdate()">🔄 Auf Update prüfen</button></div>
   ${rpKey()?`<div class="card"><h2>Gemeldete Fragen</h2><p class="sm" style="margin-top:-4px">Nur auf deinem Gerät sichtbar.</p><button class="sec" onclick="rpList()">⚑ Liste ansehen</button></div>`:''}
   <div class="card"><h2>Online</h2><p class="sm" style="margin-top:-4px">Klappt das Zusammenspielen nicht (z.&nbsp;B. in verschiedenen WLANs)? Der Test zeigt, ob dieses Netz die Verbindung durchlässt.</p><button class="sec" onclick="netDiag()">📶 Verbindungstest</button></div>
-  <div class="card"><h2>Farbwelt</h2><div class="chips">${[['feuer','🔥 Feuer'],['neon','🪩 Neon'],['ozean','🌊 Ozean']].map(t=>`<span class="chip ${C.theme===t[0]?'on':''}" onclick="setC('theme','${t[0]}')">${t[1]}</span>`).join('')}</div></div>`);
+  <div class="card"><h2>Farbwelt</h2><div class="chips">${[['feuer','Gold'],['neon','Flieder'],['ozean','Ozean']].map(t=>`<span class="chip ${C.theme===t[0]?'on':''}" onclick="setC('theme','${t[0]}')">${t[1]}</span>`).join('')}</div></div>`);
 }
 
 /* ---------- Spiel-Setup ---------- */
 function gameSetup(id){
   setLive(false);stopAll();CUR=id;const d=GAMES[id];TH=d.c;
   scr(`<button class="sec back" onclick="home()">← Spiele</button>
-  <div class="hero"><div class="he">${d.e}</div><h1 style="margin:4px 0;font-size:34px;letter-spacing:-1px">${d.name}</h1><p style="margin:0">${d.desc}</p></div>
+  <div class="gpan" style="${gbg(id)}">${gico(id,150)}<h1>${d.name}</h1><p>${d.tag}</p></div>
+  <button class="go" onclick="startSession('${id}')">Los geht's</button>
+  <p class="gdesc">${d.desc}</p>
   ${NET.host?'<p class="sm" style="text-align:center;margin:6px 0 0">👀 Deine Mitspieler sehen live mit, was du hier einstellst – redet gern darüber!</p>':''}
-  ${modeCard()}
+  ${d.teams?modeCard():''}
   <div class="card"><h2>Einstellungen</h2>${d.opts()}${DRKV.includes(id)?drinkChip(id):''}</div>
-  <div class="card" style="padding:14px 18px"><details><summary>Regeln</summary>${d.rules}</details></div>
-  <button onclick="startSession('${id}')">Los geht's</button>`);
+  <div class="card" style="padding:14px 18px"><details><summary>Regeln</summary>${d.rules}</details></div>`);
 }
 const teamOn=()=>S.mode==='team'&&S.names.length>=4&&CUR&&GAMES[CUR].teams;
 function setMode(m){S.mode=m;keepScroll(()=>gameSetup(CUR))}
@@ -64,7 +65,6 @@ function tmList(tm,lastP){
 }
 function modeCard(){
   const d=GAMES[CUR],n=S.names.length;
-  if(!d.teams)return `<div class="card"><h2>Spielmodus</h2><p style="margin:0">Jeder gegen jeden – hier ergeben Teams keinen Sinn.</p></div>`;
   const mx=Math.max(2,Math.min(4,Math.floor(n/2)));if(S.nt>mx)S.nt=mx;if(d.nt2)S.nt=2;
   let h=`<div class="card"><h2>Spielmodus</h2><div class="row"><button class="${S.mode!='team'?'':'sec'} sg" onclick="setMode('solo')">Jeder gegen jeden</button><button class="${S.mode=='team'?'':'sec'} sg" onclick="setMode('team')">Teams 🎡</button></div>`;
   if(S.mode=='team'){

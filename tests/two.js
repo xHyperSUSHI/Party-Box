@@ -27,7 +27,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
 
  console.log('== 4 Gewinnt allein gegen den Computer ==');
  await L.evaluate(()=>{S.names=['Solo'];home()});await sleep(300);
- ok((await txt(L)).toLowerCase().includes('ab 1'),'Kachel zeigt "ab 1"');
+ ok(await L.evaluate(()=>[...document.querySelectorAll('.gt:not(.dim) b')].some(e=>e.textContent==='4 Gewinnt')),'Kachel 4 Gewinnt ist allein spielbar');
  await L.evaluate(()=>pickGame('arsch'));await sleep(200);
  ok(await L.evaluate(()=>CUR!=='arsch'||document.body.innerText.includes('mindestens')),'Arschkarte bleibt mit 1 Spieler gesperrt');
  await L.evaluate(()=>{home();pickGame('c4')});await sleep(300);

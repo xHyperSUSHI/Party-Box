@@ -51,7 +51,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await L.evaluate(()=>!!document.getElementById('pl')),'Beim ersten Mal: „Wer spielt mit?“');
  await L.fill('#pl input[data-i="0"]','Oma');await tap(L,'Weiter zu den Spielen');await sleep(300);await shot(L,'spiele');
  ok(await L.evaluate(()=>!!document.querySelector('.gt')&&S.names[0]==='Oma'),'Danach die Spiele, Name übernommen');
- await tap(L,'🎉 Raum');ok(await L.evaluate(()=>!!document.querySelector('.start')),'„Raum“ führt zurück zum Einstieg');
+ await L.locator('[aria-label="Zurück"]').tap();ok(await L.evaluate(()=>!!document.querySelector('.start')),'Pfeil oben links führt zurück zum Einstieg');
  await tap(L,'Ein Handy');ok(await L.evaluate(()=>!!document.querySelector('.gt')),'Beim zweiten Mal direkt zu den Spielen');
 
  console.log('Fehler im Browser:',errs.length?errs:'keine');if(errs.length)fails++;
