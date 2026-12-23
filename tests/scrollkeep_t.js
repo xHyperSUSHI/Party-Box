@@ -17,6 +17,6 @@ ok(await p.evaluate(()=>app.scrollTop===0),'Ein neu geöffnetes Setup beginnt ob
 // Einstellungen
 await p.evaluate(()=>settings());await p.waitForTimeout(300);
 await p.evaluate(()=>{app.scrollTop=app.scrollHeight});await p.waitForTimeout(150);const s0=await p.evaluate(()=>app.scrollTop);
-await p.evaluate(()=>{document.querySelector('.trow').click()});await p.waitForTimeout(300);
+await p.evaluate(()=>{[...document.querySelectorAll('.trow')].find(e=>e.textContent.includes('Vibration')).click()});await p.waitForTimeout(300);
 ok(await p.evaluate(s=>Math.abs(app.scrollTop-s)<=2,s0)&&s0>50,'Einstellungen: Schalter ändern springt nicht nach oben ('+s0+')');
 console.log('Fehler:',errs.length?errs:'keine');await b.close();process.exit(f?1:0)})();

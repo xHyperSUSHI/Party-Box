@@ -1,11 +1,12 @@
 /* ================= Der Spion ================= */
 const LOCS=[['Flughafen','✈️'],['Bahnhof','🚉'],['Krankenhaus','🏥'],['Schule','🏫'],['Zirkus','🎪'],['Bank','🏦'],['Strand','🏖️'],['Kino','🎬'],['Supermarkt','🛒'],['Raumstation','🛰️'],['Piratenschiff','🏴‍☠️'],['Skihütte','⛷️'],['Zoo','🦁'],['Freizeitpark','🎢'],['Bäckerei','🥐'],['Weihnachtsmarkt','🎄'],['Bierzelt','🍺'],['Casino','🎰'],['Friseursalon','💇'],['Fitnessstudio','🏋️'],['Museum','🖼️'],['Bibliothek','📚'],['Campingplatz','⛺'],['Kreuzfahrtschiff','🚢'],['Bauernhof','🚜'],['Gefängnis','🔒'],['Polizeiwache','🚓'],['Feuerwache','🚒'],['Hochzeit','💒'],['Almhütte','🏔️'],['Bergbahn','🚠'],['Therme','♨️'],['Tankstelle','⛽'],['Waschsalon','🧺'],['Disco','🪩'],['Schloss','🏰'],['Hotel','🏨'],['Konzert','🎤'],['Fußballstadion','⚽'],['Zahnarztpraxis','🦷'],['Restaurant','🍽️'],['Autowerkstatt','🔧'],['Universität','🎓'],['Eisdiele','🍦'],['Wald','🌲'],['Mondbasis','🌕']];
+LOCS.push(['Spielplatz','🛝'],['Schwimmbad','🏊'],['Bushaltestelle','🚏'],['Postfiliale','📮'],['Baustelle','🏗️'],['Leuchtturm','🗼'],['U-Boot','🌊'],['Iglu','🧊'],['Wüste','🏜️'],['Vulkan','🌋'],['Höhle','🦇'],['Eishalle','⛸️'],['Bowlingbahn','🎳'],['Theater','🎭'],['Buchladen','📖'],['Blumenladen','💐'],['Tierarztpraxis','🐶'],['Kindergarten','🧸'],['Heißluftballon','🎈'],['Fernsehstudio','📺'],['Werkstatt vom Weihnachtsmann','🎅'],['Geisterbahn','👻'],['Pferdestall','🐴'],['Aussichtsturm','🔭'],['Schlafwagen im Zug','🛏️'],['Schulbus','🚌'],['Weinkeller','🍷']);
 GAMES.spy={name:'Der Spion',e:'🕵️',tag:'Einer weiß den Ort nicht',c:['#14b8a6','#0e7490'],min:3,teams:false,
   desc:'Alle kennen den geheimen Ort – nur der Spion nicht. Fragt euch geschickt aus und findet ihn, bevor er den Ort errät.',
   rules:'Jeder sieht heimlich seine Karte: den Ort oder „Spion“. Danach stellt ihr euch reihum Fragen zum Ort (die Antwort darf den Ort nicht verraten!). Die Gruppe kann jederzeit abstimmen, wer der Spion ist. Der Spion kann jederzeit aufdecken und den Ort raten. <b>Trifft die Gruppe den Spion und er rät falsch: alle anderen +2.</b> Sonst gewinnt der Spion (+3).',
   opts:()=>`<p class="sm" style="margin:0 0 8px">Runden</p>${seg('spy','rounds',[3,5,8])}<p class="sm" style="margin:14px 0 8px">Diskussionszeit (Minuten)</p>${seg('spy','mins',[4,6,8,10])}`,
   start:spyStart};
-function spyStart(){G.r=0;G.rounds=G.o.rounds;G.locs=ordered(LOCS,l=>l[0],'l');spyRound()}
+function spyStart(){G.r=0;G.rounds=G.o.rounds;G.locs=ordered(famList(LOCS,l=>l[0]),l=>l[0],'l');spyRound()}
 function spyProg(){return prg(G.r,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
 // Online: jeder sieht seine Karte gleichzeitig auf dem eigenen Gerät
 function spyPar(){
@@ -69,7 +70,7 @@ function spyVote(timeUp){
 function spyAccuse(i){G.acc=i;if(i===G.spy){sfx.ok();spyGuess('caught')}else spyEnd('missed')}
 function spyGuess(how){
   clearInterval(G.iv);G.how=how;
-  const opts=shuffle([G.loc].concat(shuffle(LOCS.filter(l=>l!==G.loc)).slice(0,11)));
+  const opts=shuffle([G.loc].concat(shuffle(famList(LOCS,l=>l[0]).filter(l=>l!==G.loc)).slice(0,11)));
   scr(`${spyProg()}<div class="card"><div style="font-size:44px">${how==='caught'?'😬':'🕵️'}</div><div class="q" style="margin:6px 0">${esc(S.P[G.spy])} ${how==='caught'?'wurde enttarnt!':'deckt auf!'}</div><p>Letzte Chance: Wo seid ihr?</p>
   <div class="locs">${opts.map(l=>`<button class="sec lo" onclick="spyEnd('${how}',${LOCS.indexOf(l)})"><span style="font-size:26px">${l[1]}</span><br>${l[0]}</button>`).join('')}</div></div>`);
 }

@@ -4,7 +4,7 @@ const GCAT={arsch:'quiz',bluff:'quiz',hilo:'quiz',pant:'party',taboo:'party',wav
 const DRKV=['arsch','bluff','most','bomb','react'];   // Spiele mit optionaler Trink-Variante
 OPT.arsch.drink=OPT.bluff.drink=OPT.most.drink=OPT.bomb.drink=OPT.react.drink=false;
 let HCAT='all',DNEXT=null;try{HCAT=localStorage.getItem('pb_cat')||'all'}catch(e){}
-const drinkOn=()=>C.drink!==false,sipsOn=()=>C.sips!==false;
+const drinkOn=()=>!famOn()&&C.drink!==false,sipsOn=()=>!famOn()&&C.sips!==false;   // Familienmodus blendet beides aus
 function setHCat(id){HCAT=id;try{localStorage.setItem('pb_cat',id)}catch(e){}home()}
 function randomGame(){
   const n=S.names.length,ids=Object.keys(GAMES).filter(id=>GAMES[id].min<=n&&(HCAT==='all'?GAMES[id].cat!=='drink':GAMES[id].cat===HCAT));

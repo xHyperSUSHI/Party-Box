@@ -7,7 +7,7 @@ GAMES.taboo={name:'Tabu',e:'🚫',tag:'Erklären, ohne die Wörter zu sagen',c:[
   <p class="sm" style="margin:16px 0 8px">Zeit pro Auftritt (Sekunden)</p>${seg('taboo','secs',[45,60,90])}<p class="sm" style="margin:14px 0 8px">Durchgänge (so oft erklärt jeder)</p>${seg('taboo','rounds',[1,2,3])}`,
   start:tStart};
 function tPool(){
-  const all=[];G.ks.forEach(k=>TBS[k].forEach(s=>all.push([k,s.split('|')])));
+  const all=[];G.ks.forEach(k=>famList(TBS[k],s=>s.split('|')[0]).forEach(s=>all.push([k,s.split('|')])));
   G.pool=ordered(all,x=>x[1][0],'t');G.wi=0;
 }
 function tNext(){if(G.wi>=G.pool.length)tPool();const c=G.pool[G.wi++];mark('t',c[1][0]);return c}

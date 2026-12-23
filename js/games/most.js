@@ -18,7 +18,7 @@ GAMES.most={name:'Wer würde am ehesten?',e:'🗳️',tag:'Geheim abstimmen, Meh
   start:moStart};
 function moStart(){
   const sel=MCATS.filter(k=>G.o.cats[k]),cats=sel.length?sel:MCATS,all=[];
-  cats.forEach(c=>MQ[c].forEach(x=>all.push(x)));
+  cats.forEach(c=>famList(MQ[c]).forEach(x=>all.push(x)));
   G.pool=ordered(all,x=>x,'m');G.rounds=Math.max(1,Math.min(G.o.rounds,G.pool.length));
   G.r=0;G.chosen=S.P.map(()=>0);G.tot=S.P.map(()=>0);moRound();
 }
@@ -65,3 +65,9 @@ function moFinish(){
   finish({extra:top.length?`<div class="card late" style="--d:1.2s;text-align:center"><div class="sm">Meiste Stimmen des Abends</div><div style="font-size:46px;margin:6px 0">🗳️</div><div class="big">${esc(top.join(', '))}</div><div class="sm">${mx} Stimmen insgesamt</div></div>`:''});
 }
 
+MQ['Alltag & Chaos 🤪'].push(
+"mit zwei verschiedenen Socken aus dem Haus gehen","die letzte Milch austrinken und die leere Packung zurückstellen","beim Umräumen das ganze Wohnzimmer umbauen","eine Spinne nach draußen tragen, statt zu schreien","eine Einkaufsliste schreiben und sie dann zu Hause liegen lassen","an Heiligabend noch schnell Geschenke kaufen","beim Plätzchenbacken mehr Teig essen als backen","die Gebrauchsanweisung wirklich von vorne bis hinten lesen","dreimal zurücklaufen, um zu prüfen, ob die Tür zu ist","hundert offene Tabs im Browser haben","in der falschen Bahn sitzen und es genießen","beim Aufräumen alte Fotos finden und drei Stunden hängen bleiben","den Koffer erst eine Stunde vor der Abfahrt packen","den Weihnachtsbaum bis Ostern stehen lassen","eine Tasse irgendwo abstellen und nie wiederfinden","beim Wichteln das schrägste Geschenk mitbringen","die Sonnenbrille auf dem Kopf suchen","beim Einkaufen mit fünf Sachen herauskommen, die keiner braucht","den ganzen Tag im Schlafanzug bleiben","sich in der eigenen Heimatstadt verlaufen");
+MQ['Peinlich & Witzig 🙈'].push(
+"beim Verstecken spielen einschlafen","mitten im Satz vergessen, worum es ging","über den eigenen Witz am lautesten lachen","gegen eine Glastür laufen","einem Fremden zuwinken, der gar nicht gemeint war","unter der Dusche ein ganzes Konzert geben","in einem Gruselfilm als Erstes schreien","beim Fotografieren immer eine Grimasse ziehen","den Text von „Stille Nacht“ ab der zweiten Strophe erfinden","mit Pflanzen reden","beim Eislaufen als Erstes auf dem Hintern landen","der Lehrerin aus Versehen „Mama“ sagen","mit offenem Mund im Zug schlafen","ein Tier nachmachen und dabei überraschend gut sein","beim Pantomimespielen trotzdem reden","sich selbst beim Verkleiden nicht wiedererkennen","im Kino am falschen Moment laut lachen","ein Weihnachtslied schon im Sommer singen","sich beim Essen von oben bis unten bekleckern","beim Tanzen eine Lampe umwerfen");
+MQ['Karriere & Leben 🚀'].push(
+"einen Weltrekord in einer völlig sinnlosen Disziplin aufstellen","als Astronaut ins All fliegen","eine eigene Fernsehshow bekommen","auf einer einsamen Insel am längsten überleben","einen Schatz finden und niemandem davon erzählen","ein Tierheim gründen","eine neue Eissorte erfinden","den Mount Everest besteigen wollen und am ersten Tag umkehren","mit einem Wohnmobil durch die Welt fahren","Geheimagent sein, ohne dass es jemand merkt","ein Lied schreiben, das alle mitsingen","mit dem Fahrrad bis ans Meer fahren","einen eigenen Bauernhof haben","im Lotto gewinnen und den Schein verlieren","hundert Jahre alt werden","eine App erfinden, die jeder benutzt","in einem Schloss wohnen","sein Hobby zum Beruf machen","in einem Kinofilm als Statist auftauchen","mit einem einzigen Rucksack ein ganzes Jahr auskommen");

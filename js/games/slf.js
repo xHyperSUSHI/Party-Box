@@ -12,7 +12,7 @@ const SLFP=[{n:'Klassisch',e:'📜',c:['Stadt','Land','Fluss','Tier','Beruf']},
 function slfSave(){try{localStorage.setItem('pb_slfc',JSON.stringify({sel:OPT.slf.sel,custom:OPT.slf.custom}))}catch(e){}}
 OPT.slf={rounds:5,timer:0,mode:'zettel',dtimer:90,stop:true,check:'hinweis',more:false,memOpen:false,sel:{Stadt:1,Land:1,Fluss:1,Tier:1,Beruf:1},custom:[]};
 try{const x=JSON.parse(localStorage.getItem('pb_slfc')||'null');if(x&&x.sel&&Array.isArray(x.custom)){OPT.slf.sel=x.sel;OPT.slf.custom=x.custom.filter(c=>typeof c==='string').slice(0,4)}}catch(e){}
-const slfAll=()=>SLFA.filter(c=>OPT.slf.sel[c]).concat(OPT.slf.custom);
+const slfAll=()=>famList(SLFA).filter(c=>OPT.slf.sel[c]).concat(OPT.slf.custom);
 /* Gemerkte Entscheidungen des Hosts, pro Kategorie und Wort (ohne Groß-/Kleinschreibung/Umlaut-Unterschiede): ban = zählt nicht, ok = trotzdem werten */
 let SLFM={ban:{},ok:{}};
 try{const x=JSON.parse(localStorage.getItem('pb_slfm')||'null');if(x&&x.ban&&x.ok)SLFM=x}catch(e){}
@@ -52,7 +52,7 @@ function slfAddCat(){
 function slfDelCat(i){OPT.slf.custom.splice(i,1);slfSave();slfKeepScroll(()=>gameSetup('slf'))}
 const slfPresetOn=p=>{const a=SLFA.filter(c=>OPT.slf.sel[c]);return !OPT.slf.custom.length&&a.length===p.c.length&&p.c.every(x=>OPT.slf.sel[x])};
 function slfCatUI(){
-  const o=OPT.slf,sel=SLFA.map((c,i)=>[c,i]).filter(x=>o.sel[x[0]]),rest=SLFA.map((c,i)=>[c,i]).filter(x=>!o.sel[x[0]]),dr=drinkOn();
+  const o=OPT.slf,av=famList(SLFA.map((c,i)=>[c,i]),x=>x[0]),sel=av.filter(x=>o.sel[x[0]]),rest=av.filter(x=>!o.sel[x[0]]),dr=drinkOn();
   return `<p class="sm" style="margin:0 0 8px">Vorlagen</p><div class="chips">${SLFP.map((p,i)=>p.adult&&!dr?'':`<span class="chip ${slfPresetOn(p)?'on':''}" onclick="slfPreset(${i})">${p.e} ${esc(p.n)}${p.adult?' (ab 18)':''}</span>`).join('')}</div>
   <p class="sm" style="margin:16px 0 8px">Deine Kategorien (<span id="slfcnt">${slfAll().length}</span> von 10, mindestens 3) – Tippen entfernt</p><div class="chips">${sel.map(x=>`<span class="chip on" onclick="slfTog(${x[1]})">${esc(x[0])} ✕</span>`).join('')}${o.custom.map((c,i)=>`<span class="chip on" onclick="slfDelCat(${i})">${esc(c)} ✕</span>`).join('')}</div>
   <details style="margin-top:10px" ${o.more?'open':''} ontoggle="OPT.slf.more=this.open"><summary class="sm" style="cursor:pointer;padding:6px 0">Mehr Kategorien (${rest.length})</summary><div class="chips" style="margin-top:6px">${rest.map(x=>`<span class="chip" onclick="slfTog(${x[1]})">＋ ${esc(x[0])}</span>`).join('')}</div></details>

@@ -2,7 +2,7 @@
 function buildDeck(n){
   const sel=QCATS.filter(k=>OPT.arsch.cats&&OPT.arsch.cats[k]),cats=sel.length?sel:QCATS;   // nichts gewählt = alle
   const stat=[],gens=[];
-  cats.forEach(c=>{(QPOOL[c]?QPOOL[c]():[]).forEach(q=>stat.push(q));(QGEN[c]||[]).forEach(g=>gens.push(g))});
+  cats.forEach(c=>{famList(QPOOL[c]?QPOOL[c]():[],q=>q[0]).forEach(q=>stat.push(q));(QGEN[c]||[]).forEach(g=>gens.push(g))});
   const nG=gens.length?(stat.length?Math.round(n*.5):n):0;
   const deck=ordered(stat,q=>q[0],'q').slice(0,n-nG),keys=new Set(deck.map(q=>q[0]));
   let guard=0,gen=0;

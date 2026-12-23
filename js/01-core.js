@@ -9,7 +9,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const pad=n=>String(n).padStart(2,'0');
 const dec=n=>{const s=String(n);return s.includes('.')?s.split('.')[1].length:0};
 
-let C={days:15,fx:true,vib:true,sound:true,theme:'feuer',drink:true,sips:true};
+let C={days:15,fx:true,vib:true,sound:true,theme:'feuer',drink:true,sips:true,fam:false};
 let S={names:['Spieler 1','Spieler 2','Spieler 3'],mode:'solo',nt:2,P:null,tm:null,tmKey:''};
 let G={},CUR=null,HF=null,TH=['var(--red2)','var(--red)'];
 const NET={on:false,host:false,client:false,code:'',m:[],inGame:false,scr:null,peer:null,conn:null,perm:true,idx:-1,localNames:null,syn:false};

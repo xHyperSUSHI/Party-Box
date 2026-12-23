@@ -13,6 +13,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++}
   const deck=(cats,n)=>{OPT.arsch.cats={};cats.forEach(c=>OPT.arsch.cats[c]=true);return buildDeck(n)};
   out.each={};
   QCATS.forEach(c=>{const d=deck([c],10);out.each[c]={len:d.length,uniq:new Set(d.map(q=>q[0])).size,fromPool:QPOOL[c]?d.filter(q=>QPOOL[c]().some(x=>x[0]===q[0])).length:0}});
+  QX['Tiere & Natur 🐾'].length=14;   // kleine Kategorie nachstellen
   const l=deck(['Lustig & Alltag 🤪'],20);out.lustig20={len:l.length,allX:l.every(q=>QX['Lustig & Alltag 🤪'].some(x=>x[0]===q[0]))};
   const t20=deck(['Tiere & Natur 🐾'],20);out.tiere20=t20.length;
   out.none=deck([],10).length;
@@ -27,7 +28,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++}
  ok(r.dups.length===0,'Keine doppelten Fragetexte'+(r.dups.length?': '+r.dups:''));
  for(const c in r.each)ok(r.each[c].len===10&&r.each[c].uniq===10,`${c}: 10 eindeutige Fragen (${JSON.stringify(r.each[c])})`);
  ok(r.lustig20.len===20&&r.lustig20.allX,'Lustig & Alltag bei 20 Runden: nur Fragen dieser Kategorie');
- ok(r.tiere20===14,'Tiere & Natur hat nur 14 Fragen → Deck kürzer: '+r.tiere20);
+ ok(r.tiere20===14,'Kategorie mit nur 14 Fragen → Deck kürzer: '+r.tiere20);
  ok(r.none===10,'Nichts gewählt = alle (10 Fragen)');
  ok(r.rechnen20.len===20&&r.rechnen20.uniq===20,'Rechnen & Orte: 20 generierte, eindeutige Fragen');
  ok(r.errs===0,'300 Durchläufe ohne Fehler');
