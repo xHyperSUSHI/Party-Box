@@ -1,4 +1,4 @@
-# Party Box – Webserver. Platzhalter __DOMAIN__ und __IP__ füllt setup.sh aus (stehen bewusst nicht im Repo).
+# Party Box – Webserver. Platzhalter __DOMAIN__, __IP__ und __CODE__ (Familien-Link) füllt setup.sh aus (stehen bewusst nicht im Repo).
 {
 	servers {
 		protocols h1 h2
@@ -14,22 +14,54 @@ __DOMAIN__ {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
 		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; connect-src 'self' wss://{host}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 		Cache-Control no-cache
 		-Server
 	}
 
-	handle /ws {
-		reverse_proxy unix//run/partybox/relay.sock
-	}
+	# Familien-Link: /f/CODE schaltet ein Gerät frei (Cookie, wird bei jedem Besuch verlängert). Ohne Cookie gibt es nur gesperrt.html.
+	@frei header_regexp Cookie "(^|; ?)pb_fam=__CODE__(;|$)"
+	@app path / /index.html /sw.js /css/* /js/* /lib/*
+	# Nur Name und Symbol, ohne Freischaltung abrufbar (Handys holen sie ohne Cookie)
+	@offen path /manifest.webmanifest /apple-touch-icon.png /favicon-32.png /icon-192.png /icon-512.png /icon-maskable-512.png
 
-	# Nur das Spiel selbst ausliefern, nicht Tests, Notizen oder Git-Daten
-	@app path / /index.html /sw.js /manifest.webmanifest /apple-touch-icon.png /favicon-32.png /icon-192.png /icon-512.png /icon-maskable-512.png /css/* /js/* /lib/*
-	handle @app {
-		root * /srv/partybox/app
-		file_server
-	}
-	handle {
-		respond "Nicht gefunden" 404
+	route {
+		handle /f/__CODE__ {
+			header Set-Cookie "pb_fam=__CODE__; Path=/; Max-Age=34560000; Secure; SameSite=Lax"
+			header Cache-Control no-store
+			redir * / 302
+		}
+		# Für „Zum Home-Bildschirm“: Die App dort hat evtl. eigene Cookies und startet darum über den Familien-Link
+		handle /f/__CODE__/app.webmanifest {
+			header Content-Type application/manifest+json
+			respond `{"id":"/index.html","name":"Party Box","short_name":"Party Box","lang":"de","start_url":"/f/__CODE__","scope":"/","display":"standalone","orientation":"any","background_color":"#0b0d14","theme_color":"#0b0d14","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}`
+		}
+		handle @offen {
+			root * /srv/partybox/app
+			file_server
+		}
+		handle @frei {
+			handle /ws {
+				reverse_proxy unix//run/partybox/relay.sock
+			}
+			# Nur das Spiel selbst ausliefern, nicht Tests, Notizen oder Git-Daten
+			handle @app {
+				@seite path / /index.html
+				header @seite Set-Cookie "pb_fam=__CODE__; Path=/; Max-Age=34560000; Secure; SameSite=Lax"
+				root * /srv/partybox/app
+				file_server
+			}
+			handle {
+				respond "Nicht gefunden" 404
+			}
+		}
+		handle {
+			root * /srv/partybox/app/server
+			rewrite * /gesperrt.html
+			file_server {
+				status 403
+			}
+		}
 	}
 }

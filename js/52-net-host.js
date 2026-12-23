@@ -107,11 +107,11 @@ function netPrune(){
 }
 function lobbyScreen(){
   setLive(false);ACT=null;parEnd();PERM=null;NET.scr='lobby';NET.setup=false;TH=['var(--red2)','var(--red)'];stopAll();S.P=null;
-  const link=location.href.split('#')[0]+'#'+NET.code;
+  const link=roomLink();
   const addr=(location.host+location.pathname).replace(/(index\.html)?$/,'').replace(/\/$/,'');
   let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){}
   scr(`<div class="lbtop"><button class="sec back" onclick="home()">← Spiele</button>${logo('Euer Raum',1)}</div>
-  <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.</p><button class="sec" onclick="netShare()">🔗 Link teilen</button></div></div>
+  <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">${famCode()?`Mit der Kamera scannen. Wer schon freigeschaltet ist, kann auch <b>${esc(addr)}</b> öffnen und den Code eingeben.`:`Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.`}</p><button class="sec" onclick="netShare()">🔗 Link teilen</button></div></div>
   ${roomScene()}
   <div class="lbbtn"><button onclick="home()">Spiel auswählen ➜</button><button class="sec" onclick="lobClose()">🚪 Raum schließen</button></div></div>`);
   if(NET.host)syncViews();
@@ -125,7 +125,7 @@ function lobClose(){
 function lobNo(){const d=document.getElementById('lcd');if(d)d.remove()}
 function lobYes(){lobNo();netStop();home();toast('Raum geschlossen')}
 function netShare(){
-  const link=location.href.split('#')[0]+'#'+NET.code;
+  const link=roomLink();
   try{if(navigator.share){navigator.share({title:'Party Box',text:'Spiel mit in der Party Box! Raum-Code: '+NET.code,url:link}).catch(()=>{});return}}catch(e){}
   try{navigator.clipboard.writeText(link).then(()=>toast('Link kopiert'),()=>toast(link))}catch(e){toast(link)}
 }
