@@ -14,3 +14,5 @@ function fsSync(){
 }
 ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,fsSync));
 fsSync();
+// Eigener Server: Manifest, das über den Familien-Link startet (die App auf dem Home-Bildschirm kann eigene Cookies haben)
+(function(){const fc=famCode();if(fc)document.querySelector('link[rel=manifest]').href='/f/'+fc+'/app.webmanifest'})();

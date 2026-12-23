@@ -7,6 +7,9 @@ User=partybox
 Group=partybox
 RuntimeDirectory=partybox
 RuntimeDirectoryMode=0755
+# Gemeldete Fragen und ihr Schlüssel: /var/lib/partybox, einziger beschreibbarer Ordner
+StateDirectory=partybox
+StateDirectoryMode=0700
 Environment=RELAY_LISTEN=/run/partybox/relay.sock
 ExecStart=/usr/bin/node /srv/partybox/app/server/relay.js
 Restart=always
@@ -14,7 +17,7 @@ RestartSec=2
 MemoryMax=300M
 CPUQuota=50%
 TasksMax=64
-# Abgeschottet: kein Netzwerk (auch nicht zum Dashboard), kein Schreibzugriff, keine Rechte
+# Abgeschottet: kein Netzwerk (auch nicht zum Dashboard), kein Schreibzugriff außerhalb des eigenen Ordners, keine Rechte
 PrivateNetwork=yes
 RestrictAddressFamilies=AF_UNIX
 ProtectSystem=strict

@@ -4,6 +4,9 @@
    benutzte Teil von PeerJS (on/connect/reconnect/destroy, Verbindungen mit on/send/close/open).
    Auf GitHub Pages und lokal (Tests) gibt es den Dienst nicht: dort bleibt PeerJS. */
 const RELAY=/^https?:$/.test(location.protocol)&&!/(^|\.)github\.io$|^localhost$|^127\.|^\[/.test(location.hostname);
+/* Familien-Link (server/Caddyfile): freigeschaltete Geräte tragen den Code im Cookie. Raum-Links und QR-Code enthalten ihn, damit Gäste gleich mit freigeschaltet werden. */
+const famCode=()=>(document.cookie.match(/(?:^|; ?)pb_fam=([A-Z0-9]+)/)||[])[1]||'';
+const roomLink=()=>(famCode()?location.origin+'/f/'+famCode():location.href.split('#')[0])+'#'+NET.code;
 /* Geheimer Schlüssel dieses Geräts: Nur wer die Lobby eröffnet hat, darf sie nach einem Abbruch unter demselben Code weiterführen */
 function relayKey(){
   const mk=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');

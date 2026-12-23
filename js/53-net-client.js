@@ -49,7 +49,7 @@ function netJoin(code,name,quiet){
   p.on('open',()=>{
     if(jid!==NET.jid)return;
     const c=p.connect(PRE+code,{reliable:true,serialization:'json'});NET.conn=c;
-    c.on('open',()=>{clearTimeout(to);NET.lastHost=Date.now();c.send({t:'hi',n:name,id:myCid(),av:charLocal(name)});hbStart();wake()});
+    c.on('open',()=>{clearTimeout(to);NET.lastHost=Date.now();c.send({t:'hi',n:name,id:myCid(),av:charLocal(name)});c.send({t:'seen',h:hPack()});hbStart();wake()});
     c.on('data',d=>{if(NET.conn===c)netClientData(d)});
     c.on('close',()=>{if(NET.client&&NET.conn===c)netWaitStart()});
     c.on('error',()=>{});
@@ -141,6 +141,7 @@ function netClientData0(d){
   else if(d.t==='err'){toast(String(d.m||'Ungültig'));vib(60)}
   else if(d.t==='tm'){if(d.off)tmrHide();else tmrShow(+d.ms||0,()=>autoSub('#app'))}
   else if(d.t==='stat'&&d.r&&typeof d.r==='object'){statRecord(NET.name,String(d.g||''),{w:d.r.w?1:0,p:d.r.p,x:d.r.x&&typeof d.r.x==='object'?d.r.x:null})}
+  else if(d.t==='seen'&&Array.isArray(d.k))d.k.slice(0,400).forEach(e=>{if(Array.isArray(e)&&HNS.includes(e[0])&&typeof e[1]==='string'&&e[1].length<=300)mark(e[0],e[1])});
   else if(d.t==='perm'){NET.perm=!!d.ok;document.body.classList.toggle('noperm',!NET.perm)}
   else if(d.t==='fx'){
     try{

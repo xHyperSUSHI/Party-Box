@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#17111f">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Party Box</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:#17111f;color:#f7f2ea;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+main{width:100%;max-width:360px}
+img{width:76px;height:76px;border-radius:18px}
+h1{margin:14px 0 6px;font-size:28px;letter-spacing:-.5px}
+p{margin:0 0 18px;color:#b9adc6;line-height:1.45}
+input,button{width:100%;font:inherit;border-radius:14px;padding:15px}
+input{font-size:22px;font-weight:700;letter-spacing:4px;text-align:center;text-transform:uppercase;color:#f7f2ea;background:#251c31;border:1.5px solid #43364f}
+input::placeholder{color:#7d7090}
+button{margin-top:12px;font-size:18px;font-weight:800;border:0;color:#1c1204;background:#f0b63f;cursor:pointer}
+#m{min-height:44px;margin:14px 0 0;color:#f0b63f}
+</style>
+</head>
+<body>
+<main>
+<img src="/icon-192.png" alt="">
+<h1>Privates Spiel</h1>
+<p>Öffne den Link, den du bekommen hast, oder scanne den QR-Code beim Gastgeber. Du kannst den Code auch hier eingeben.</p>
+<form id="f"><input id="c" aria-label="Code" placeholder="CODE" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button>Freischalten</button></form>
+<p id="m" role="status"></p>
+</main>
+<script>
+/* Diese Seite sieht, wer noch nicht freigeschaltet ist (server/Caddyfile). /f/CODE schaltet frei; ein Raum-Code hinter # bleibt dabei erhalten. */
+const m=document.getElementById('m'),c=document.getElementById('c');
+if(location.pathname.startsWith('/f/'))m.textContent='Dieser Code stimmt nicht (mehr). Frag nach dem aktuellen Link.';
+document.getElementById('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(v.length===5)m.textContent='Das ist ein Raum-Code. Scanne zuerst den QR-Code beim Gastgeber, der schaltet dich frei.';
+  else if(v.length!==8)m.textContent='Der Code hat 8 Zeichen.';
+  else if(location.pathname==='/f/'+v)m.textContent='Dieser Code stimmt nicht. Frag nach dem aktuellen Link.';
+  else location.href='/f/'+v+location.hash;
+});
+</script>
+</body>
+</html>

@@ -592,3 +592,6 @@ button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10p
 @media (min-width:700px){.arsc{margin:0;border-radius:24px}.arn small{max-width:130px}.arg svg{left:180px;width:calc(100% - 184px)}}
 /* Auf Handys gibt es keinen Vollbild-Knopf (iPhones können es nicht, sonst verdeckt er Inhalte) */
 @media (pointer:coarse) and (max-width:699px){#fs.show{display:none}}
+
+/* „Frage stimmt nicht“: unauffällig unter der Auflösung, auch für Mitspieler tippbar */
+#app button.rpb{display:block;width:auto;margin:14px auto 0;padding:10px 14px;font-size:14px;font-weight:600;background:none;border:0;color:var(--mu);opacity:1;pointer-events:auto}
