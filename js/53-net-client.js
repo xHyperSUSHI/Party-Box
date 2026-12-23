@@ -32,7 +32,7 @@ function netJoin(code,name,quiet){
   if(!quiet)netStatus('Verbinde mit Lobby '+esc(code)+' …','netLeave()');
   NET.on=true;NET.client=true;NET.host=false;NET.code=code;NET.name=name;NET.perm=true;NET.lastHost=Date.now();if(!quiet)NET.got=false;
   document.body.classList.add('cl','live');
-  let p;try{p=new Peer(undefined,peerOpts())}catch(e){netClientFail('Verbindung nicht möglich.');return}
+  let p;try{p=newPeer()}catch(e){netClientFail('Verbindung nicht möglich.');return}
   NET.peer=p;
   const iceFail=()=>{if(jid===NET.jid&&!NET.got){clearTimeout(to);netClientFail(NET_BLOCK_MSG)}};
   const to=setTimeout(iceFail,25000);
@@ -192,30 +192,32 @@ document.addEventListener('keydown',e=>{
 });
 
 
-const NET_BLOCK_MSG='Keine direkte Verbindung zum Host.<br><span class="sm">Die Lobby wurde gefunden, aber das Netzwerk lässt die Verbindung nicht durch – das passiert vor allem, wenn ihr in <b>verschiedenen WLANs</b> seid (strenger Router, Schul-/Firmen-/Hotel-WLAN). Tipp: alle ins selbe WLAN oder ein Handy als Hotspot nutzen. Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>';
+const NET_BLOCK_MSG=RELAY?'Keine Verbindung zur Lobby.<br><span class="sm">Ist dein Internet an, und hat der Host die App noch offen? Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>':'Keine direkte Verbindung zum Host.<br><span class="sm">Die Lobby wurde gefunden, aber das Netzwerk lässt die Verbindung nicht durch – das passiert vor allem, wenn ihr in <b>verschiedenen WLANs</b> seid (strenger Router, Schul-/Firmen-/Hotel-WLAN). Tipp: alle ins selbe WLAN oder ein Handy als Hotspot nutzen. Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>';
 /* ---------- Verbindungstest (Einstellungen): prüft auf DIESEM Gerät im aktuellen Netz Vermittlungsserver, STUN und TURN ---------- */
 let DIAG=0;
 function netDiag(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];const run=++DIAG;
   const row=(id,t)=>`<div class="srow" id="${id}"><span style="font-size:22px;width:28px">⏳</span><div style="flex:1"><b>${t}</b><div class="sm">wird geprüft …</div></div></div>`;
   scr(`<button class="sec back" onclick="DIAG++;settings()">← Zurück</button>${logo('Verbindungstest',1)}
-  <div class="card">${row('dg1','Vermittlungsserver')}${row('dg2','Direkte Verbindung (STUN)')}${row('dg3','Umleitung (TURN)')}</div>
+  <div class="card">${row('dg1',RELAY?'Spiele-Server':'Vermittlungsserver')}${RELAY?'':row('dg2','Direkte Verbindung (STUN)')+row('dg3','Umleitung (TURN)')}</div>
   <div class="card" id="dgr"><p class="sm" style="margin:0">Der Test dauert bis zu 15 Sekunden. Er prüft nur dieses Gerät im aktuellen Netz – am besten auf beiden Geräten machen.</p></div>`);
   const set=(id,ok,txt)=>{if(run!==DIAG)return;const e=$(id);if(!e)return;e.querySelector('span').textContent=ok?'✅':'❌';e.querySelector('.sm').textContent=txt};
   const res={};
   const done=()=>{if(run!==DIAG||!('sig' in res)||!('ice' in res))return;const e=$('dgr');if(!e)return;
     let t;
-    if(!res.sig)t='Der Vermittlungsserver ist nicht erreichbar – ohne Internet oder bei gesperrtem Netz geht Online gar nicht.';
+    if(RELAY)t=res.sig?'Alles gut: Dieses Gerät erreicht den Server. Hakt es trotzdem, mach den Test auch auf dem anderen Gerät.':'Der Server ist nicht erreichbar. Prüfe dein Internet und versuche es nochmal.';
+    else if(!res.sig)t='Der Vermittlungsserver ist nicht erreichbar – ohne Internet oder bei gesperrtem Netz geht Online gar nicht.';
     else if(res.relay)t='Alles erreichbar. Verbindungen sollten auch zwischen verschiedenen WLANs klappen. Hakt es trotzdem, liegt es meist am Netz des anderen Geräts – dort ebenfalls testen.';
     else if(res.srflx)t='Direkte Verbindungen gehen, die Umleitung (TURN) aber nicht. Zwischen verschiedenen WLANs klappt es dann oft, aber nicht immer (strenge Router). Sicherer: alle ins selbe WLAN oder Hotspot.';
     else t='Weder direkte Verbindung noch Umleitung möglich – dieses Netz sperrt solche Verbindungen. Online geht hier nur, wenn alle im selben WLAN sind, oder über einen Handy-Hotspot.';
     e.innerHTML=`<p style="margin:0">${t}</p>`};
   // 1) Vermittlungsserver (PeerJS-Cloud)
-  try{let fin=false;const p=new Peer(undefined,peerOpts());
+  try{let fin=false;const p=newPeer();
     const end=(ok,txt)=>{if(fin)return;fin=true;try{p.destroy()}catch(e){}res.sig=ok;set('dg1',ok,txt);done()};
     p.on('open',()=>end(true,'erreichbar'));p.on('error',e=>end(false,'nicht erreichbar ('+((e&&e.type)||'Fehler')+')'));
     setTimeout(()=>end(false,'keine Antwort'),10000);
   }catch(e){res.sig=false;set('dg1',false,'nicht verfügbar');done()}
+  if(RELAY){res.ice=true;done();return}
   // 2+3) Kandidaten sammeln: srflx = STUN klappt, relay = TURN klappt
   try{const pc=new RTCPeerConnection(NET_ICE);let fin=false;const ty={};
     const end=()=>{if(fin)return;fin=true;try{pc.close()}catch(e){}

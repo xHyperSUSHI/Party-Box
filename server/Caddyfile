@@ -1,0 +1,35 @@
+# Party Box – Webserver. Platzhalter __DOMAIN__ und __IP__ füllt setup.sh aus (stehen bewusst nicht im Repo).
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+__DOMAIN__ {
+	# Nur die öffentliche Adresse: Port 443 auf der Tailscale-Adresse gehört dem Dashboard
+	bind __IP__
+
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self' data:; connect-src 'self' wss://{host}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Cache-Control no-cache
+		-Server
+	}
+
+	handle /ws {
+		reverse_proxy unix//run/partybox/relay.sock
+	}
+
+	# Nur das Spiel selbst ausliefern, nicht Tests, Notizen oder Git-Daten
+	@app path / /index.html /sw.js /manifest.webmanifest /apple-touch-icon.png /favicon-32.png /icon-192.png /icon-512.png /icon-maskable-512.png /css/* /js/* /lib/*
+	handle @app {
+		root * /srv/partybox/app
+		file_server
+	}
+	handle {
+		respond "Nicht gefunden" 404
+	}
+}

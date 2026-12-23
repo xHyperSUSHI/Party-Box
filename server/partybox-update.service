@@ -1,0 +1,18 @@
+[Unit]
+Description=Party Box: neue Version aus dem Hauptstand holen
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=partybox
+Group=partybox
+ExecStart=/usr/bin/git -C /srv/partybox/app fetch --quiet --depth 1 origin main
+ExecStart=/usr/bin/git -C /srv/partybox/app reset --quiet --hard origin/main
+ProtectSystem=strict
+ReadWritePaths=/srv/partybox
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
