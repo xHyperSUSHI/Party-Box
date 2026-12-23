@@ -32,9 +32,10 @@ function netJoin(code,name,quiet){
   if(!quiet)netStatus('Verbinde mit Lobby '+esc(code)+' …','netLeave()');
   NET.on=true;NET.client=true;NET.host=false;NET.code=code;NET.name=name;NET.perm=true;NET.lastHost=Date.now();if(!quiet)NET.got=false;
   document.body.classList.add('cl','live');
-  let p;try{p=new Peer(undefined,{debug:0})}catch(e){netClientFail('Verbindung nicht möglich.');return}
+  let p;try{p=new Peer(undefined,peerOpts())}catch(e){netClientFail('Verbindung nicht möglich.');return}
   NET.peer=p;
-  const to=setTimeout(()=>{if(jid===NET.jid&&!NET.got)netClientFail('Keine Verbindung zur Lobby.<br><span class="sm">Code falsch, Host weg oder Netzwerk blockiert.</span>')},15000);
+  const iceFail=()=>{if(jid===NET.jid&&!NET.got){clearTimeout(to);netClientFail(NET_BLOCK_MSG)}};
+  const to=setTimeout(iceFail,25000);
   p.on('error',e=>{if(jid===NET.jid&&!NET.got){clearTimeout(to);netClientFail('Verbindung fehlgeschlagen ('+((e&&e.type)||'Fehler')+').<br><span class="sm">Stimmt der Code? Läuft die Lobby noch?</span>')}});
   p.on('open',()=>{
     if(jid!==NET.jid)return;
@@ -43,6 +44,7 @@ function netJoin(code,name,quiet){
     c.on('data',d=>{if(NET.conn===c)netClientData(d)});
     c.on('close',()=>{if(NET.client&&NET.conn===c)netWaitStart()});
     c.on('error',()=>{});
+    c.on('iceStateChanged',st=>{if(st==='failed')iceFail()});
   });
   $('lv').style.display='block';$('lv').textContent='🌐 '+code+' · '+name;
 }
@@ -87,18 +89,33 @@ function parseInto(el,html){
   strip(t.content);
   el.replaceChildren(t.content);
 }
-function netClientData(d){netClientData0(d);rxWatch();kbPrep()}
+function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollbild anfordern, höchstens alle 3 s
+  const n=Date.now();if(NET.rsT&&n-NET.rsT<3000)return;NET.rsT=n;NET.mm=0;sendC({ty:'resync'});
+}
+function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep()}
 function netClientData0(d){
   if(!d||typeof d!=='object')return;
   NET.lastHost=Date.now();NET.got=true;if(NET.wait)netWaitStop();
-  if(d.t==='welcome'){NET.idx=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent='🌐 '+NET.code+' · '+d.name}sessSave()}
+  if(d.t==='part'){   // Teil eines großen Pakets (sendTo): sammeln, vollständig → wie ein normales Paket behandeln
+    if(typeof d.s!=='string'||d.s.length>NET_PART||!Number.isInteger(d.n)||d.n<1||d.n>200||!Number.isInteger(d.i)||d.i<0||d.i>=d.n)return;
+    let P=NET.parts;if(!P||P.id!==d.id||P.n!==d.n)P=NET.parts={id:d.id,n:d.n,a:[],c:0};
+    if(P.a[d.i]==null){P.a[d.i]=d.s;P.c++}
+    if(P.c===P.n){NET.parts=null;let o=null;try{o=JSON.parse(P.a.join(''))}catch(e){}if(o&&typeof o==='object'&&o.t!=='part')netClientData0(o)}
+    return;
+  }
+  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent='🌐 '+NET.code+' · '+d.name}sessSave()}
+  else if(d.t==='hb'){
+    if(d.q!=null&&NET.rq!=null&&d.q!==NET.rq){if(++NET.mm>=2)netResync()}else NET.mm=0;
+  }
   else if(d.t==='full'||d.t==='wait'){
+    NET.rq=d.q==null?null:d.q;NET.mm=0;
     parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;
     if(d.t==='full'&&NET.perm){const i=app.querySelector('input.num,input.txt');if(i)setTimeout(()=>{try{i.focus()}catch(e){}},120)}
   }
   else if(d.t==='mut'&&Array.isArray(d.ops)){
+    if(d.q!=null){if(NET.rq!=null&&d.q!==NET.rq+1)netResync();NET.rq=d.q}
     for(const o of d.ops){
-      const el=app.querySelector('[data-n="'+(+o.n)+'"]');if(!el)continue;
+      const el=app.querySelector('[data-n="'+(+o.n)+'"]');if(!el){netResync();continue}
       if(o.o==='h')parseInto(el,String(o.h||''));
       else if(o.o==='a'&&typeof o.k==='string'){
         if(o.k.slice(0,2)==='on'){if(o.v!=null)el.setAttribute('data-h-'+o.k.slice(2),'1');continue}
@@ -107,6 +124,7 @@ function netClientData0(d){
     }
   }
   else if(d.t==='own'){
+    NET.rq=d.q==null?null:d.q;NET.mm=0;
     parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;
     setTimeout(()=>{const i=app.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},120);
   }
@@ -173,3 +191,39 @@ document.addEventListener('keydown',e=>{
   sendC({ty:'key',n:+t.getAttribute('data-n'),v:t.value});
 });
 
+
+const NET_BLOCK_MSG='Keine direkte Verbindung zum Host.<br><span class="sm">Die Lobby wurde gefunden, aber das Netzwerk lässt die Verbindung nicht durch – das passiert vor allem, wenn ihr in <b>verschiedenen WLANs</b> seid (strenger Router, Schul-/Firmen-/Hotel-WLAN). Tipp: alle ins selbe WLAN oder ein Handy als Hotspot nutzen. Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>';
+/* ---------- Verbindungstest (Einstellungen): prüft auf DIESEM Gerät im aktuellen Netz Vermittlungsserver, STUN und TURN ---------- */
+let DIAG=0;
+function netDiag(){
+  setLive(false);stopAll();TH=['var(--red2)','var(--red)'];const run=++DIAG;
+  const row=(id,t)=>`<div class="srow" id="${id}"><span style="font-size:22px;width:28px">⏳</span><div style="flex:1"><b>${t}</b><div class="sm">wird geprüft …</div></div></div>`;
+  scr(`<button class="sec back" onclick="DIAG++;settings()">← Zurück</button>${logo('Verbindungstest',1)}
+  <div class="card">${row('dg1','Vermittlungsserver')}${row('dg2','Direkte Verbindung (STUN)')}${row('dg3','Umleitung (TURN)')}</div>
+  <div class="card" id="dgr"><p class="sm" style="margin:0">Der Test dauert bis zu 15 Sekunden. Er prüft nur dieses Gerät im aktuellen Netz – am besten auf beiden Geräten machen.</p></div>`);
+  const set=(id,ok,txt)=>{if(run!==DIAG)return;const e=$(id);if(!e)return;e.querySelector('span').textContent=ok?'✅':'❌';e.querySelector('.sm').textContent=txt};
+  const res={};
+  const done=()=>{if(run!==DIAG||!('sig' in res)||!('ice' in res))return;const e=$('dgr');if(!e)return;
+    let t;
+    if(!res.sig)t='Der Vermittlungsserver ist nicht erreichbar – ohne Internet oder bei gesperrtem Netz geht Online gar nicht.';
+    else if(res.relay)t='Alles erreichbar. Verbindungen sollten auch zwischen verschiedenen WLANs klappen. Hakt es trotzdem, liegt es meist am Netz des anderen Geräts – dort ebenfalls testen.';
+    else if(res.srflx)t='Direkte Verbindungen gehen, die Umleitung (TURN) aber nicht. Zwischen verschiedenen WLANs klappt es dann oft, aber nicht immer (strenge Router). Sicherer: alle ins selbe WLAN oder Hotspot.';
+    else t='Weder direkte Verbindung noch Umleitung möglich – dieses Netz sperrt solche Verbindungen. Online geht hier nur, wenn alle im selben WLAN sind, oder über einen Handy-Hotspot.';
+    e.innerHTML=`<p style="margin:0">${t}</p>`};
+  // 1) Vermittlungsserver (PeerJS-Cloud)
+  try{let fin=false;const p=new Peer(undefined,peerOpts());
+    const end=(ok,txt)=>{if(fin)return;fin=true;try{p.destroy()}catch(e){}res.sig=ok;set('dg1',ok,txt);done()};
+    p.on('open',()=>end(true,'erreichbar'));p.on('error',e=>end(false,'nicht erreichbar ('+((e&&e.type)||'Fehler')+')'));
+    setTimeout(()=>end(false,'keine Antwort'),10000);
+  }catch(e){res.sig=false;set('dg1',false,'nicht verfügbar');done()}
+  // 2+3) Kandidaten sammeln: srflx = STUN klappt, relay = TURN klappt
+  try{const pc=new RTCPeerConnection(NET_ICE);let fin=false;const ty={};
+    const end=()=>{if(fin)return;fin=true;try{pc.close()}catch(e){}
+      res.srflx=!!ty.srflx;res.relay=!!ty.relay;res.ice=true;
+      set('dg2',res.srflx,res.srflx?'öffentliche Adresse gefunden':'keine Antwort – Netz sperrt STUN');
+      set('dg3',res.relay,res.relay?'Umleitung erreichbar'+(ty.tcp?' (auch über TCP)':''):'nicht erreichbar');done()};
+    pc.onicecandidate=e=>{if(!e.candidate){end();return}const c=e.candidate,t=c.type||((/ typ (\w+)/.exec(c.candidate||'')||[])[1]);if(t)ty[t]=1;if(t==='relay'&&/tcp/i.test(c.candidate||''))ty.tcp=1};
+    pc.createDataChannel('t');pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(end);
+    setTimeout(end,14000);
+  }catch(e){res.ice=true;set('dg2',false,'nicht verfügbar');set('dg3',false,'nicht verfügbar');done()}
+}
