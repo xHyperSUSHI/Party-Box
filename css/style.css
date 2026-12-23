@@ -596,3 +596,6 @@ body.calm .lrw,body.calm .lrflip{animation:none!important}
 .stor::before,.stor::after{content:"";flex:1;height:1px;background:var(--line)}
 input.jc{text-transform:uppercase;text-align:center;letter-spacing:8px;font-size:30px;font-weight:800}
 @media (max-height:620px) and (max-width:699px){.sthead{padding:0 0 10px}.sthead .logo h1{font-size:38px}.sthead p{margin-top:6px;font-size:16px}.stb{padding:12px 14px;margin-top:10px}.stb>span{width:46px;height:46px;font-size:25px}.stor{margin:12px 4px 4px}.stgear{margin-bottom:-14px}}
+
+/* „Frage stimmt nicht“: unauffällig unter der Auflösung, auch für Mitspieler tippbar */
+#app button.rpb{display:block;width:auto;margin:14px auto 0;padding:10px 14px;font-size:14px;font-weight:600;background:none;border:0;box-shadow:none;color:var(--mu);opacity:1;pointer-events:auto}

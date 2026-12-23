@@ -22,20 +22,37 @@ const HC={};
 const HNS=['q','w','l','s','b','c','m','t','h','n','g'];
 const hGet=ns=>{if(!HC[ns]){try{HC[ns]=JSON.parse(localStorage.getItem('pb_h_'+ns)||'{}')}catch(e){HC[ns]={}}}return HC[ns]};
 const lim=()=>C.days*864e5;
-function recent(ns,key){const t=hGet(ns)[key];return t!=null&&lim()>0&&Date.now()-t<lim()}
+/* Verlauf der anderen Geräte im Raum (HX, nur im Speicher): Stunde je Kurzschlüssel. So kennt der Gastgeber auch, was die anderen schon hatten. */
+const HX={};let HNEW=[];   // HNEW: gerade Gespieltes, geht nach dem Spiel an die Mitspieler (seenFlush)
+const hKey=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36)};
+const lastSeen=(ns,key)=>Math.max(hGet(ns)[key]||0,((HX[ns]||{})[hKey(key)]||0)*36e5);
+const known=(ns,key)=>lim()>0&&lastSeen(ns,key)>0;
+function recent(ns,key){const t=lastSeen(ns,key);return t>0&&lim()>0&&Date.now()-t<lim()}
+function hPack(){   // eigener Verlauf fürs Mitschicken beim Beitritt: die neuesten 1500 Einträge
+  const a=[];HNS.forEach(ns=>{const h=hGet(ns);for(const k in h)a.push([ns,hKey(k),Math.floor(h[k]/36e5)])});
+  const o={};a.sort((x,y)=>y[2]-x[2]).slice(0,1500).forEach(([ns,k,t])=>{(o[ns]=o[ns]||{})[k]=t});return o;
+}
+function hTake(o){   // Verlauf eines Mitspielers übernehmen (fremde Daten: nur bekannte Listen, kurze Schlüssel, ganze Stunden)
+  if(!o||typeof o!=='object')return;const now=Math.floor(Date.now()/36e5);let n=0;
+  HNS.forEach(ns=>{
+    const h=o[ns];if(!h||typeof h!=='object')return;const x=HX[ns]=HX[ns]||Object.create(null);
+    for(const k in h){if(++n>1500)return;const t=h[k];if(/^[0-9a-z]{1,7}$/.test(k)&&Number.isInteger(t)&&t>0&&t<=now+1)x[k]=Math.max(x[k]||0,Math.min(t,now))}
+  });
+}
 function mark(ns,key){
+  if(NET.host&&HNEW.length<400)HNEW.push([ns,key]);
   const h=hGet(ns);h[key]=Date.now();const ks=Object.keys(h);
   if(ks.length>4000)ks.sort((a,b)=>h[a]-h[b]).slice(0,800).forEach(k=>delete h[k]);
   try{localStorage.setItem('pb_h_'+ns,JSON.stringify(h))}catch(e){}
 }
-// Erst alles, was länger als "Sperre" nicht dran war (gemischt), danach das am längsten Zurückliegende.
+// Erst alles, was noch nie dran war, dann was länger als die Sperre her ist (jeweils gemischt), zuletzt das am längsten Zurückliegende.
 function ordered(list,key,ns){
-  const h=hGet(ns),fresh=[],old=[];
-  list.forEach(x=>{const k=key(x);if(!recent(ns,k))fresh.push(x);else old.push([h[k],x])});
+  const fresh=[],again=[],old=[];
+  list.forEach(x=>{const k=key(x);if(!known(ns,k))fresh.push(x);else if(!recent(ns,k))again.push(x);else old.push([lastSeen(ns,k),x])});
   old.sort((a,b)=>a[0]-b[0]);
-  return shuffle(fresh).concat(old.map(o=>o[1]));
+  return shuffle(fresh).concat(shuffle(again),old.map(o=>o[1]));
 }
-function clearHist(){HNS.forEach(ns=>{HC[ns]={};try{localStorage.removeItem('pb_h_'+ns)}catch(e){}})}
+function clearHist(){HNS.forEach(ns=>{HC[ns]={};delete HX[ns];try{localStorage.removeItem('pb_h_'+ns)}catch(e){}})}
 function blocked(){return HNS.reduce((n,ns)=>n+Object.keys(hGet(ns)).filter(k=>recent(ns,k)).length,0)}
 
 /* ---------- Haptik, Ton ---------- */
@@ -90,7 +107,7 @@ function stopAll(){tmrHide();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(
 
 /* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Raum verlassen") ---------- */
 let LIVE=false;
-function setLive(v){LIVE=!!v;document.body.classList.toggle('live',LIVE||NET.client)}
+function setLive(v){if(!v&&HNEW.length)seenFlush();LIVE=!!v;document.body.classList.toggle('live',LIVE||NET.client)}
 function hmAsk(){
   if(document.getElementById('hmc'))return;
   const d=document.createElement('div');d.className='pk';d.id='hmc';d.style.zIndex=70;

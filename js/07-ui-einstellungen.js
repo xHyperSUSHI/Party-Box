@@ -17,7 +17,7 @@ function applyUpdate(){
 function settings(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];
   scr(`<button class="sec back" onclick="home()">← Zurück</button>${logo('Einstellungen')}
-  <div class="card"><h2>Wiederholungssperre</h2><p class="sm" style="margin-top:-4px">Fragen, Wörter und Orte kommen erst nach so vielen Tagen wieder. Ist nicht genug Auswahl da, kommt das am längsten Zurückliegende zuerst.</p>
+  <div class="card"><h2>Wiederholungssperre</h2><p class="sm" style="margin-top:-4px">Neues kommt immer zuerst. Was ihr schon hattet, ist so viele Tage gesperrt; ist nicht genug Auswahl da, kommt das am längsten Zurückliegende. Im Raum zählt auch, was die anderen Handys schon hatten.</p>
   <div class="row">${[0,3,7,15,30].map(d=>`<button class="${C.days===d?'':'sec'} sg" onclick="setC('days',${d})">${d?d+' Tage':'Aus'}</button>`).join('')}</div>
   <p class="sm" style="margin:12px 0 0">Gerade gesperrt: <b style="color:var(--tx)">${blocked()}</b> Einträge</p>
   <button class="sec" onclick="clearHist();toast('Verlauf zurückgesetzt');settings()">Verlauf zurücksetzen</button></div>
@@ -37,6 +37,7 @@ function settings(){
   <div class="card"><h2>Effekte</h2>${tg('fx','Animationen &amp; Konfetti','Aus = ruhiger und akkuschonender')}${tg('vib','Vibration')}${tg('sound','Ton','Ticken, Knall &amp; Jingles')}</div>
   <div class="card"><h2>App &amp; Fragen</h2><p class="sm" style="margin-top:-4px">Version <b style="color:var(--tx)">${APP_VERSION}</b> · ${[].concat(Q,...Object.values(QX)).length} feste Fragen plus automatisch erzeugte · ${BQ.length} Bluff-Fragen · ${Object.values(PW).reduce((a,l)=>a+l.length,0)} Pantomime-Begriffe</p>
   <div id="upd" class="sm" style="margin:8px 0"></div><button class="sec" onclick="checkUpdate()">🔄 Auf Update prüfen</button></div>
+  ${rpKey()?`<div class="card"><h2>Gemeldete Fragen</h2><p class="sm" style="margin-top:-4px">Nur auf deinem Gerät sichtbar.</p><button class="sec" onclick="rpList()">⚑ Liste ansehen</button></div>`:''}
   <div class="card"><h2>Online</h2><p class="sm" style="margin-top:-4px">Klappt das Zusammenspielen nicht (z.&nbsp;B. in verschiedenen WLANs)? Der Test zeigt, ob dieses Netz die Verbindung durchlässt.</p><button class="sec" onclick="netDiag()">📶 Verbindungstest</button></div>
   <div class="card"><h2>Farbwelt</h2><div class="chips">${[['feuer','🔥 Feuer'],['neon','🪩 Neon'],['ozean','🌊 Ozean']].map(t=>`<span class="chip ${C.theme===t[0]?'on':''}" onclick="setC('theme','${t[0]}')">${t[1]}</span>`).join('')}</div></div>`);
 }

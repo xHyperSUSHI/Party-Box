@@ -89,10 +89,13 @@ function netOnConn(c){
     if(!mem||mem.conn!==c)return;
     mem.last=Date.now();
     if(d.t==='ev')netEvent(mem,d);
+    else if(d.t==='seen'&&!mem.hx){mem.hx=true;hTake(d.h)}
   });
   c.on('close',()=>{if(mem&&mem.conn===c){mem.view='none';netMembersChanged()}});
   c.on('error',()=>{});
 }
+/* Nach jedem Spiel: Gespieltes auch auf den Handys der Mitspieler merken (erst danach, sonst verriete es z. B. dem Spion den Ort) */
+function seenFlush(){const k=HNEW;HNEW=[];if(NET.host)NET.m.forEach((m,i)=>{if(i>0&&isOpen(m))sendTo(m,{t:'seen',k})})}
 function netMembersChanged(){
   if(!NET.host)return;
   netPrune();

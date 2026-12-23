@@ -78,4 +78,5 @@ curl -fsS --unix-socket /run/partybox/relay.sock http://x/ws/health >/dev/null |
 [ "$(dash)" = "$DASH" ] && [ "$(ss -Hltn 'sport = :8080' | awk '{print $4}' | sort)" = "$LISTEN" ] || stop "Beim Dashboard hat sich etwas geändert, bitte melden."
 echo "Spiel eingerichtet. Dashboard unverändert: $DASH"
 echo "Familien-Link (nur an Bekannte schicken): https://$DOMAIN/f/$CODE"
+echo "Gemeldete Fragen (geheim, nur für dich):  https://$DOMAIN/f/$CODE#liste=$(cat /var/lib/partybox/listen-schluessel)"
 echo "Ohne diesen Link sieht man nur die Seite „Privates Spiel“. (Das Zertifikat braucht beim ersten Mal bis zu einer Minute.)"
