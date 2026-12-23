@@ -49,7 +49,7 @@ function netJoin(code,name,quiet){
   p.on('open',()=>{
     if(jid!==NET.jid)return;
     const c=p.connect(PRE+code,{reliable:true,serialization:'json'});NET.conn=c;
-    c.on('open',()=>{clearTimeout(to);NET.lastHost=Date.now();c.send({t:'hi',n:name,id:myCid(),av:charLocal(name)});c.send({t:'seen',h:hPack()});hbStart();wake()});
+    c.on('open',()=>{clearTimeout(to);NET.lastHost=Date.now();c.send({t:'hi',n:name,id:myCid(),av:charLocal(name)});c.send({t:'seen',h:hPack()});c.send({t:'own',l:ownGet()});hbStart();wake()});
     c.on('data',d=>{if(NET.conn===c)netClientData(d)});
     c.on('close',()=>{if(NET.client&&NET.conn===c)netWaitStart()});
     c.on('error',()=>{});

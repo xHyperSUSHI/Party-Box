@@ -599,3 +599,10 @@ input.jc{text-transform:uppercase;text-align:center;letter-spacing:8px;font-size
 
 /* „Frage stimmt nicht“: unauffällig unter der Auflösung, auch für Mitspieler tippbar */
 #app button.rpb{display:block;width:auto;margin:14px auto 0;padding:10px 14px;font-size:14px;font-weight:600;background:none;border:0;box-shadow:none;color:var(--mu);opacity:1;pointer-events:auto}
+
+/* Eigene Fragen */
+.ownr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ownr button{width:auto;margin:0;padding:9px 14px;font-size:14px;border-radius:99px}
+.owi .ownf{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.owi .ownf button{width:auto;margin:0;padding:8px 14px;font-size:14px}
+.owv{text-decoration:underline;cursor:pointer}
