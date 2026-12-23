@@ -8,7 +8,7 @@ function buildDeck(n){
   let guard=0,gen=0;
   const ok=q=>q&&isFinite(q[1])&&q[1]!==0&&!keys.has(q[0]);
   if(gens.length){
-    while(gen<nG&&guard++<600){const q=pick(gens)();if(ok(q)&&!recent('q',q[0])){keys.add(q[0]);deck.push(q);gen++}}
+    while(gen<nG&&guard++<600){const q=pick(gens)();if(ok(q)&&!(guard<300?known:recent)('q',q[0])){keys.add(q[0]);deck.push(q);gen++}}
     while(deck.length<n&&guard++<1200){const q=pick(gens)();if(ok(q)){keys.add(q[0]);deck.push(q)}}
   }
   return shuffle(deck);   // kann kürzer als n sein, wenn eine Kategorie zu wenige Fragen hat
@@ -112,7 +112,7 @@ function arResult(){
       <div class="rh">${av(i)}<div class="nm">${esc(S.P[i])}${best[i]?'<span class="tag b">am nächsten</span>':''}${worst[i]?'<span class="tag w">Arschkarte</span>':''}</div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div>
       <div class="dev"><i></i></div>
       <div class="sm">${gs[i]==null?'⏰ <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`}).join('')}</div>
-  <div class="late" style="--d:${end}s">${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck 🟥`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke 🎯`:'')).filter(Boolean)):''}${boardHTML(G.pts)}<button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis 🏆':'Nächste Frage'}</button></div>`);
+  <div class="late" style="--d:${end}s">${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck 🟥`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke 🎯`:'')).filter(Boolean)):''}${boardHTML(G.pts)}<button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis 🏆':'Nächste Frage'}</button>${rpBtn('arsch',G.q[0],G.q[2]==='Jahr'?String(a):fmt(a)+(G.q[2]?' '+G.q[2]:''))}</div>`);
   countUp($('cu'),a,d,1100);
   order.forEach((i,k)=>{
     const at=(k*step+.5)*1000;

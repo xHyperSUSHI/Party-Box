@@ -1,8 +1,8 @@
 /* Party Box – Verbindungsdienst: reicht Nachrichten zwischen Host und Mitspielern einer Lobby weiter (WebSocket).
-   Speichert nichts und schreibt keine Namen, Inhalte oder IP-Adressen ins Protokoll. Gegenstück: js/49-net-relay.js.
+   Schreibt keine Namen, Inhalte oder IP-Adressen ins Protokoll. Gespeichert werden nur gemeldete Fragen (ohne Namen), siehe unten. Gegenstück: js/49-net-relay.js.
    Start:  RELAY_LISTEN=/run/partybox/relay.sock node server/relay.js   (oder eine Portnummer, dann nur auf 127.0.0.1) */
 'use strict';
-const http=require('http'),fs=require('fs'),crypto=require('crypto');
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const {WebSocketServer}=require('ws');
 const LISTEN=process.env.RELAY_LISTEN||'8090';
 const MAX_SOCKETS=1000,MAX_PER_IP=60,MAX_LINKS=20;      // eine Party hinter einem Anschluss teilt sich eine IP
@@ -16,6 +16,48 @@ const ID=/^pbox-[A-Z0-9]{5}$/,KEY=/^[0-9a-f]{32}$/,CID=/^[0-9a-f]{16}$/;
 const peers=new Map(),links=new Map(),held=new Map(),ips=new Map(),miss=new Map();
 const tx=(s,o)=>{if(s.readyState!==1)return;if(s.bufferedAmount>MAX_BUF){s.terminate();return}s.send(JSON.stringify(o))};
 const hash=k=>crypto.createHash('sha256').update(k).digest('hex');
+
+/* „Frage stimmt nicht“ (js/64-melden.js): Meldungen liegen als meldungen.json im Datenordner des Dienstes (systemd: StateDirectory), nie im Repo.
+   Lesen und abhaken nur mit dem Schlüssel aus listen-schluessel, den der Dienst beim ersten Start selbst erzeugt. Ohne Datenordner ist alles aus. */
+const DATA=process.env.STATE_DIRECTORY||'',REP_MAX=500,REP_IP=60,REP_MS=36e5,KEY_IP=20;
+const REP_F=path.join(DATA,'meldungen.json'),KEY_F=path.join(DATA,'listen-schluessel');
+const repN=new Map(),keyN=new Map();   // Zähler pro IP und Stunde, nur im Speicher
+let reps=[],listKey='';
+const save=(f,t)=>{fs.writeFileSync(f+'.neu',t,{mode:0o600});fs.renameSync(f+'.neu',f)};
+if(DATA)try{
+  try{listKey=fs.readFileSync(KEY_F,'utf8').trim()}catch(e){if(e.code!=='ENOENT')throw e}
+  if(!KEY.test(listKey)){const k=crypto.randomBytes(16).toString('hex');save(KEY_F,k+'\n');listKey=k}
+  try{reps=JSON.parse(fs.readFileSync(REP_F,'utf8'))}catch(e){if(e.code!=='ENOENT'){fs.renameSync(REP_F,REP_F+'.kaputt');reps=[]}}
+}catch(e){listKey='';console.log('Meldungen sind aus: '+e.code)}
+const many=(map,ip,max)=>{const e=map.get(ip);return !!e&&e.t>Date.now()&&e.n>=max};
+const count=(map,ip)=>{const e=map.get(ip);if(e&&e.t>Date.now())e.n++;else map.set(ip,{n:1,t:Date.now()+REP_MS})};
+const str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n):'';
+function report(s,m){
+  const g=str(m.g,12),q=str(m.q,300),a=str(m.a,200),x=str(m.x,200),r=m.r;
+  if(!listKey||!/^[a-z0-9]+$/.test(g)||!q||!a||many(repN,s.ip,REP_IP))return false;
+  count(repN,s.ip);
+  let e=reps.find(i=>i.g===g&&i.q===q&&i.a===a);
+  if(!e){if(reps.length>=REP_MAX)return false;e={id:crypto.randomBytes(6).toString('hex'),g,q,a,n:0,r:[0,0,0,0],x:[]};reps.push(e)}
+  e.n++;e.t=Date.now();if(Number.isInteger(r)&&r>=0&&r<4)e.r[r]++;if(x&&e.x.length<10&&!e.x.includes(x))e.x.push(x);
+  save(REP_F,JSON.stringify(reps));return true;
+}
+function owner(s,m){   // geheimer Schlüssel richtig? Falsche Versuche sind begrenzt
+  if(!listKey||many(keyN,s.ip,KEY_IP))return false;
+  const ok=typeof m.key==='string'&&KEY.test(m.key)&&crypto.timingSafeEqual(Buffer.from(m.key),Buffer.from(listKey));
+  if(!ok)count(keyN,s.ip);return ok;
+}
+function lists(s,m){
+  let ok=false,items;
+  try{
+    if(m.k==='rep')ok=report(s,m);
+    else if(owner(s,m)){
+      if(m.k==='list')items=reps.slice().sort((a,b)=>b.t-a.t);
+      else{reps=reps.filter(i=>i.id!==m.id);save(REP_F,JSON.stringify(reps))}
+      ok=true;
+    }
+  }catch(e){ok=false;console.log('Meldung nicht gespeichert: '+e.code)}
+  tx(s,{k:m.k,ok,items});
+}
 
 function unlink(cid,not){
   const l=links.get(cid);if(!l)return;links.delete(cid);
@@ -36,6 +78,7 @@ function handle(s,m){
     held.delete(m.id);s.id=m.id;s.key=key;peers.set(s.id,s);return tx(s,{k:'open',id:s.id});
   }
   if(m.k==='bye'){leave(s,true);return s.close()}
+  if(m.k==='rep'||m.k==='list'||m.k==='done')return lists(s,m);
   if(!CID.test(m.cid))return;
   if(m.k==='req'){
     const e=miss.get(s.ip),n=e&&e.t>Date.now()?e.n:0,t=n<MISS_MAX&&typeof m.to==='string'&&ID.test(m.to)?peers.get(m.to):null;
@@ -78,7 +121,7 @@ setInterval(()=>{
   for(const s of wss.clients){if(!s.alive){s.terminate();continue}s.alive=false;s.ping()}
   const now=Date.now();
   for(const [k,v] of held)if(v.t<now)held.delete(k);
-  for(const [k,v] of miss)if(v.t<now)miss.delete(k);
+  for(const map of [miss,repN,keyN])for(const [k,v] of map)if(v.t<now)map.delete(k);
 },PING_MS);
 
 /* Neue Version aus dem Repo: beenden, sobald niemand spielt – systemd startet den Dienst sofort neu */
