@@ -35,8 +35,8 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(e1-e0>=29000&&e1-e0<=31500,'Laufendes Zeitfenster wird um die Abwesenheit verlängert (+'+Math.round((e1-e0)/1000)+' s)');
  // Client wartet
  const scr0=await A.evaluate(()=>document.getElementById('app').innerText.length);
- const st=await A.evaluate(()=>{NET.lastHost=Date.now()-20000;hbTick();const h=document.getElementById('hwait');return {w:!!NET.wait,b:h?h.textContent:'',app:document.getElementById('app').innerText.length,bye:document.body.innerText.includes('Verbindung zur Lobby getrennt')}});
- ok(st.w&&st.b.includes('Host ist kurz weg'),'Anna: Banner „Der Host ist kurz weg“ statt Abbruch ('+st.b+')');
+ const st=await A.evaluate(()=>{NET.lastHost=Date.now()-20000;hbTick();const h=document.getElementById('hwait');return {w:!!NET.wait,b:h?h.textContent:'',app:document.getElementById('app').innerText.length,bye:document.body.innerText.includes('Verbindung zum Raum getrennt')}});
+ ok(st.w&&st.b.includes('Gastgeber ist kurz weg'),'Anna: Banner „Der Gastgeber ist kurz weg“ statt Abbruch ('+st.b+')');
  ok(st.app>10&&!st.bye,'Das letzte Bild bleibt stehen, kein „getrennt“-Bildschirm');
  await H.evaluate(()=>{sendTo(NET.m[1],{t:'hb'})});await sleep(400);
  ok(await A.evaluate(()=>!NET.wait&&!document.getElementById('hwait')),'Sobald der Host sich meldet, verschwindet das Banner von selbst');
@@ -50,6 +50,6 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  // Aufgeben nach der Frist
  await A.evaluate(()=>{NET.wait={t0:Date.now()-200000,iv:null};NET.wait.iv=setInterval(()=>{},999999);NET.lastHost=Date.now()-20000;NET.conn.close();});
  await A.evaluate(()=>{netWaitStop();NET.wait=null;netWaitStart();NET.wait.t0=Date.now()-190000});await sleep(5600);
- ok(await A.evaluate(()=>document.body.innerText.includes('Verbindung zur Lobby getrennt')&&!document.getElementById('hwait')),'Nach 3 Minuten ohne Host: „Verbindung zur Lobby getrennt“ mit Knopf zum erneuten Verbinden');
+ ok(await A.evaluate(()=>document.body.innerText.includes('Verbindung zum Raum getrennt')&&!document.getElementById('hwait')),'Nach 3 Minuten ohne Host: „Verbindung zum Raum getrennt“ mit Knopf zum erneuten Verbinden');
  console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
 })().catch(e=>{console.error('Abbruch',e);process.exit(2)});

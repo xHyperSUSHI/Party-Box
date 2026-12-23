@@ -3,7 +3,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++}
 (async()=>{
  const b=await chromium.launch({args:['--no-sandbox']});const errs=[];
  const p=await b.newPage({viewport:{width:390,height:900}});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- await p.goto('file:///home/user/Party-Box/index.html');await p.waitForSelector('.gt');
+ await p.goto('file:///home/user/Party-Box/index.html');await p.waitForSelector('.start');
  const r=await p.evaluate(()=>{
   const out={};
   out.cats=QCATS.slice();
