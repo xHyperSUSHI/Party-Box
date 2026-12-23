@@ -27,14 +27,16 @@ function arParse(s){
   const raw=String(s==null?'':s).trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
   const v=parseFloat(raw);return isFinite(v)?v:null;
 }
+// Eingabefeld mit Einheit und Zahlenfeld (npad); bei Temperaturen zusätzlich eine Minus-Taste
+const arField=(q,at)=>`<div class="arf">${q[2]==='°C'?'<button type="button" class="kx npk npm" data-np="neg" aria-label="Minus">±</button>':''}<input ${at} class="num" type="text" inputmode="none" autocomplete="off" placeholder="?" aria-label="Deine Schätzung">${q[2]?`<span class="unit">${esc(q[2])}</span>`:''}</div>${npad()}`;
 // Online: alle schätzen und tippen gleichzeitig auf dem eigenen Gerät
 let ARTIP_MS=10000;   // Online: Zeit zum Tippen nach Ablauf der Schätzzeit
 function arPar(){
   const q=G.q;
   parBegin({head:arProg,dur:G.o.timer?[G.o.timer*1000,ARTIP_MS].slice(0,G.tip?2:1):null,msg:G.tip?'Alle schätzen und tippen gleichzeitig auf ihrem Gerät …':'Beide schätzen gleichzeitig auf ihrem Gerät …',steps:[
     {k:'g',timeout:pi=>{G.g[pi]=null},html:pi=>`<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:12px">${av(pi)}<span class="sm">${esc(S.P[pi])} schätzt</span>${qBtn(q)}</div>
-      <div class="q">${esc(q[0])}</div>${q[2]?`<div style="margin-top:8px" class="sm">Einheit: <span class="unit">${esc(q[2])}</span></div>`:''}${qBox(q)}
-      <input data-f="g" data-enter="g" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="?"><button data-sub="g">${G.tip?'Weiter zum Tippen':'Abschicken'}</button></div>`,
+      <div class="q">${esc(q[0])}</div>${qBox(q)}
+      ${arField(q,'data-f="g" data-enter="g"')}<button data-sub="g">${G.tip?'Weiter zum Tippen':'Abschicken'}</button></div>`,
      sub:(pi,d)=>{const v=arParse(d.f.g);if(v==null)return 'Bitte eine Zahl eingeben.';G.g[pi]=v;return true}},
     {k:'t',timeout:pi=>{G.t[pi]=null},html:pi=>`<div class="card"><div class="sm">Deine Schätzung ist gespeichert. Jetzt tippen:</div><div class="q" style="margin:8px 0 6px">Wer liegt am weitesten daneben?</div><p style="margin:0 0 6px;font-size:14px">${esc(q[0])}</p>
       ${S.P.map((p,i)=>i===pi?'':`<button class="opt" style="--k:${i}" data-sub="t" data-v="${i}">${av(i)}<span>${esc(p)}</span></button>`).join('')}</div>`,
@@ -48,8 +50,8 @@ function arRound(){
 }
 function arGuess(){
   scr(`${arProg()}<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:12px">${av(G.i)}<span class="sm">${esc(S.P[G.i])} schätzt</span>${qBtn(G.q)}</div>
-  <div class="q">${esc(G.q[0])}</div>${G.q[2]?`<div style="margin-top:8px" class="sm">Einheit: <span class="unit">${esc(G.q[2])}</span></div>`:''}${qBox(G.q)}
-  <input id="g" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="?">
+  <div class="q">${esc(G.q[0])}</div>${qBox(G.q)}
+  ${arField(G.q,'id="g"')}
   <div class="err" id="e"></div><button onclick="arSubmit()">${G.tip?'Weiter zum Tippen':'Abschicken'}</button></div>`);
   const g=$('g');g.addEventListener('keydown',e=>{if(e.key==='Enter')arSubmit()});setTimeout(()=>g.focus(),80);
   if(G.o.timer)tmrShow(G.o.timer*1000,arTimeUp);
@@ -94,34 +96,82 @@ function arResult(){
   const a=G.q[1],n=S.P.length,d=dec(a);
   const gs=S.P.map((_,i)=>G.g[i]==null?null:G.g[i]),ts=S.P.map((_,i)=>(G.tip&&G.t[i]!=null)?G.t[i]:null);
   const err=gs.map(g=>g==null?null:arErr(g,G.q));          // null = keine Antwort (Zeit abgelaufen)
-  const valid=err.filter(e=>e!=null),mxBar=Math.max(0,...valid.filter(e=>e<1e11));
+  const valid=err.filter(e=>e!=null);
   const mn=valid.length?Math.min(...valid):0,mx=valid.length?Math.max(...valid):0,eps=1e-12;
   const best=err.map(e=>e!=null&&e-mn<eps);
   const worst=mx-mn<eps?err.map(()=>false):err.map(e=>e!=null&&mx-e<eps);
   const tipOK=ts.map(t=>t!=null&&worst[t]);
   const gain=S.P.map((_,i)=>(best[i]?2:0)+(tipOK[i]?1:0));
   gain.forEach((g,i)=>{G.pts[i]+=g;if(worst[i])G.cards[i]++;if(best[i]&&G.near)G.near[i]++});
-  const order=S.P.map((_,i)=>i).sort((x,y)=>(err[y]==null?-1:err[y])-(err[x]==null?-1:err[x]));
-  const step=.55,end=n*step+.4,last=G.r+1>=G.rounds;
-  const u=G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):'';
+  const order=S.P.map((_,i)=>i).sort((x,y)=>(err[x]==null?1e99:err[x])-(err[y]==null?1e99:err[y])),last=G.r+1>=G.rounds;
+  const sc=arScene(G.q,gs,best,worst),E=sc.end;
+  const names=f=>S.P.filter((_,i)=>f[i]).map(esc).join(', '),one=f=>f.indexOf(true);
+  const sum=(cls,f,t,x)=>f.some(Boolean)?`<div class="ard ${cls}"><div><b>${names(f)}</b><small>${t}</small></div>${x}</div>`:'';
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
-  <div class="card ans"><div class="q" style="font-size:19px">${esc(G.q[0])}</div><div class="sm" style="margin-top:12px">Richtige Antwort</div><div class="num"><span id="cu">0</span><span class="unit" style="font-size:22px">${u}</span></div></div>
-  <div>${order.map((i,k)=>{
-    const w=err[i]==null?0:mxBar>0?Math.max(3,Math.min(100,err[i]/mxBar*100)):3;
-    return `<div class="res ${best[i]?'best':''} ${worst[i]?'worst':''}" style="--d:${(k*step+.5).toFixed(2)}s;--w:${w}%">
+  <div class="q arq">${esc(G.q[0])}</div>
+  <div class="arsc${E?'':' still'}" id="arsc">${sc.html}</div>
+  <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?arDiffTxt(gs[one(best)],G.q):'','<em>+2</em>')}${sum('w',worst,'Arschkarte',gico('arsch',48))}</div>
+  <button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis 🏆':'Nächste Frage'}</button>
+  ${E?'<button class="sec arre" onclick="arReplay()">Nochmal abspielen</button>':''}
+  ${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck 🟥`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke 🎯`:'')).filter(Boolean)):''}</div>
+  <div>${order.map((i,k)=>`<div class="res ${best[i]?'best':''} ${worst[i]?'worst':''}" style="--d:${(E+.5+k*.08).toFixed(2)}s">
       <div class="rh">${av(i)}<div class="nm">${esc(S.P[i])}${best[i]?'<span class="tag b">am nächsten</span>':''}${worst[i]?'<span class="tag w">Arschkarte</span>':''}</div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div>
-      <div class="dev"><i></i></div>
-      <div class="sm">${gs[i]==null?'⏰ <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`}).join('')}</div>
-  <div class="late" style="--d:${end}s">${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck 🟥`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke 🎯`:'')).filter(Boolean)):''}${boardHTML(G.pts)}<button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis 🏆':'Nächste Frage'}</button></div>`);
-  countUp($('cu'),a,d,1100);
-  order.forEach((i,k)=>{
-    const at=(k*step+.5)*1000;
-    if(worst[i])setTimeout(()=>{flash();sfx.bad()},at+250);
-    if(best[i])setTimeout(()=>{confetti(110,GOLD);sfx.ok();vib(40)},at+500);
-  });
+      <div class="sm">${gs[i]==null?'⏰ <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`).join('')}</div>
+  <div class="late" style="--d:${E+.5}s">${boardHTML(G.pts)}</div>`);
+  G.rv={from:sc.from,to:a,d,at:sc.at,end:E};arCount();
+  const el=$('arsc');
+  setTimeout(()=>{if($('arsc')!==el)return;if(best.some(Boolean)){confetti(110,GOLD);sfx.ok();vib(40)}},E*1000+200);
+  if(worst.some(Boolean))setTimeout(()=>{if($('arsc')!==el)return;flash();sfx.bad()},E*1000+900);
 }
+/* ---------- Bildliche Auflösung ----------
+   Erst erscheinen nacheinander alle Schätzungen auf ihrer Höhe, dann steigt der Balken bis zur richtigen Antwort.
+   Alles sind reine CSS-Animationen mit festen Zahlen (kein var() in Keyframes) und laufen damit auch auf den gespiegelten Geräten.
+   ARBILD: Fragen mit eigenem Bild. v = Wert, der h px über dem Boden liegt; danach richtet sich der Maßstab. */
+const ARBILD={'Wie viele Stufen hat der Südturm des Kölner Doms?':{img:'dom',w:172,ih:363,ground:16,v:533,h:201}};
+const AR_H=390,AR_G=22,AR_U=318,AR_UP=2.8;   // Höhe der Szene, Boden, nutzbare Höhe, Dauer des Anstiegs (s)
+function arScale(q,gs){   // Maßstab: from/to = Werte am Boden und oben; Ausreißer liegen außerhalb und werden am Rand gezeigt
+  const a=q[1],v=gs.filter(g=>g!=null),b=ARBILD[q[0]];
+  if(b)return {from:0,to:b.v/b.h*AR_U};
+  if(!arAbs(q))return {from:0,to:Math.max(a,Math.min(Math.max(a,...v),a*4))};
+  const ds=v.map(g=>Math.abs(g-a)).sort((x,y)=>x-y),r=Math.max(10,4*(ds[Math.floor((ds.length-1)/2)]||0)),near=v.filter(g=>Math.abs(g-a)<=r).concat(a);
+  const lo=Math.min(...near),hi=Math.max(...near),pad=Math.max(hi-lo,4)*.25;
+  return {from:Math.floor(lo-pad),to:hi===a?hi:Math.ceil(hi)};
+}
+function arScene(q,gs,best,worst){
+  const a=q[1],bild=ARBILD[q[0]],{from,to}=arScale(q,gs),y=v=>(v-from)/(to-from)*AR_U,clamp=v=>Math.max(0,Math.min(AR_U,v));
+  const still=!C.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const L=gs.map((g,i)=>({i,g})).filter(o=>o.g!=null).map(o=>Object.assign(o,{y:clamp(y(o.g)),out:y(o.g)>AR_U+1?'▲':y(o.g)<-1?'▼':''})).sort((p,r)=>p.y-r.y);
+  const n=L.length,sz=n<=6?36:26,gap=Math.min(sz+10,(AR_U+20)/Math.max(1,n-1)),stepT=Math.min(.45,2/Math.max(1,n));
+  L.forEach((o,k)=>{o.p=Math.max(o.y,k?L[k-1].p+gap:0)});                                        // Schilder nach oben auseinanderschieben …
+  for(let k=n-1,mx=AR_U+20;k>=0;k--){L[k].p=Math.min(L[k].p,mx);mx=L[k].p-gap}                       // … und am oberen Rand wieder herunter
+  const at=still?0:.3+n*stepT+.4,end=still?0:at+AR_UP,ya=y(a),T=`animation-delay:${at.toFixed(2)}s`,big=fmt(a,dec(a)).length+(q[2]||'').length>11;
+  const seq=shuffle(L.map((_,k)=>k));   // zufällige Reihenfolge, damit sie nichts verrät
+  const ticks=bild?'':[.25,.5,.75,1].map(t=>{const v=from+(to-from)*t,r=q[2]==='Jahr'?Math.round(v):Number(v.toPrecision(2));return Math.abs(y(r)-AR_U*t)>AR_U*.08||(y(r)>ya&&y(r)<ya+64)||r>to*1.001&&to>0?'':`<div class="arx" style="bottom:${(AR_G+y(r)).toFixed(1)}px"><span>${q[2]==='Jahr'?r:fmt(r)}</span></div>`}).join('');
+  const unit=q[2]&&q[2]!=='Jahr'?` <small>${esc(q[2])}</small>`:'';
+  const lit=ya+(bild?bild.ground:0),floor=AR_G-(bild?bild.ground:0);
+  return {from,at,end,html:`<div class="arsky"></div>${ticks}
+  ${bild?`<img class="arimg" src="css/bild/${bild.img}-dunkel.webp" style="width:${bild.w}px;height:${bild.ih}px;bottom:${floor}px" alt="">
+  <div class="arclip arimg" style="width:${bild.w}px;height:${lit.toFixed(1)}px;bottom:${floor}px;${T}"><div style="height:100%;${T}"><img src="css/bild/${bild.img}-hell.webp" style="width:${bild.w}px;height:${bild.ih}px" alt=""></div></div>`
+  :`<div class="arcol" style="height:${AR_U}px;bottom:${AR_G}px"></div><div class="arcol on" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`}
+  <div class="arfloor" style="height:${AR_G}px"></div>
+  ${bild?`<div class="arbar" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`:''}
+  ${L.map((o,k)=>`<div class="arg${best[o.i]?' b':''}${worst[o.i]?' w':''}" style="bottom:${(AR_G+o.p-sz/2).toFixed(1)}px;height:${sz}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${av(o.i,'',sz)}<div class="arn"><small>${esc(S.P[o.i])}</small><b>${q[2]==='Jahr'?o.g:fmt(o.g)}${o.out?` <i>${o.out}</i>`:''}</b></div><svg style="height:${AR_H}px;bottom:${(sz/2-AR_G-o.p).toFixed(1)}px" viewBox="0 0 100 ${AR_H}" preserveAspectRatio="none"><path d="M0 ${(AR_H-AR_G-o.p).toFixed(1)}L100 ${(AR_H-AR_G-o.y).toFixed(1)}" vector-effect="non-scaling-stroke"/></svg></div>`).join('')}
+  <div class="arup" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;animation-delay:${Math.max(0,at-.2).toFixed(2)}s,${at.toFixed(2)}s"><div class="arline"></div><div class="arnum${big?' s':''}"><span id="cu">${fmt(from)}</span>${unit}</div></div>`};
+}
+function arCount(){   // Zahl am Balken: gleiche Kurve wie die Animation, höchstens 20 Schritte pro Sekunde (jede Änderung geht an alle Geräte)
+  const r=G.rv,el=$('cu');if(!r||!el)return;
+  const show=v=>{const t=G.q[2]==='Jahr'?String(Math.round(v)):fmt(v,r.d);if(el.textContent!==t)el.textContent=t};
+  if(!r.end){show(r.to);return}
+  const t0=performance.now()+r.at*1000;
+  const iv=setInterval(()=>{
+    if(!document.body.contains(el)){clearInterval(iv);return}
+    const k=Math.max(0,Math.min(1,(performance.now()-t0)/(AR_UP*1000))),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    show(k>=1?r.to:r.from+(r.to-r.from)*e);if(k>=1)clearInterval(iv);
+  },50);
+}
+function arReplay(){const s=$('arsc');if(!s)return;const h=s.innerHTML;s.innerHTML='';s.innerHTML=h;$('cu').textContent=fmt(G.rv.from);s.scrollIntoView({block:'center',behavior:'smooth'});arCount()}
 function arFinish(){
   const mxc=Math.max(...G.cards),loser=S.P.filter((_,i)=>G.cards[i]===mxc&&mxc>0);
-  finish({extra:loser.length?`<div class="card late" style="--d:1.2s;text-align:center;border-color:var(--red)"><div class="sm">Arschkarte des Abends</div><div style="font-size:46px;margin:6px 0">🟥</div><div class="big" style="color:var(--red2)">${esc(loser.join(', '))}</div><div class="sm">${mxc}× am weitesten danebengelegen</div></div>`:''});
+  finish({extra:loser.length?`<div class="card late" style="--d:1.2s;text-align:center;border-color:var(--red)"><div class="sm">Arschkarte des Abends</div>${gico('arsch',110)}<div class="big" style="color:var(--red2)">${esc(loser.join(', '))}</div><div class="sm">${mxc}× am weitesten danebengelegen</div></div>`:''});
 }
 

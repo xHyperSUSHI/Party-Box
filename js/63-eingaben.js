@@ -5,6 +5,24 @@ document.addEventListener('click',e=>{
   i.hidden=!i.hidden;t.classList.toggle('on',!i.hidden);
 });
 
+/* Zahlenfeld (npad): Tasten schreiben rein lokal ins Eingabefeld der Karte, das Handy zeigt dafür keine eigene Tastatur (inputmode=none) */
+const npad=()=>`<div class="np">${['1','2','3','4','5','6','7','8','9',',','0','del'].map(k=>`<button type="button" class="kx npk" data-np="${k}"${k==='del'?' aria-label="Löschen"':''}>${k==='del'?'⌫':k}</button>`).join('')}</div>`;
+function npType(v,k){
+  let neg=v.startsWith('-'),s=v.replace(/[^\d,]/g,'');
+  if(k==='neg')neg=!neg;
+  else if(k==='del')s=s.slice(0,-1);
+  else if(k===','){if(!s.includes(','))s=(s||'0')+','}
+  else if(s.replace(',','').length<15)s=(s==='0'?'':s)+k;
+  const [g,d]=s.split(',');
+  return (neg?'-':'')+g.replace(/\B(?=(\d{3})+$)/g,'.')+(d==null?'':','+d);
+}
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('[data-np]'))e.preventDefault()});   // Eingabefeld behält den Fokus
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-np]');if(!t)return;
+  const c=t.closest('.card'),i=c&&c.querySelector('input.num');if(!i)return;
+  i.value=npType(i.value,t.getAttribute('data-np'));vib(8);i.dispatchEvent(new Event('input',{bubbles:true}));
+});
+
 /* Eigene Screens (parallele Eingaben): Buttons mit data-sub, Felder mit data-f, Container mit data-p (Spielerindex) */
 function subGo(t){
   const box=t.closest('[data-p]');if(!box)return;

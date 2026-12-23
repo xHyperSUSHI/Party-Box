@@ -13,7 +13,7 @@ function boRound(){
   const f=FUSE[G.o.fuse];G.total=rnd(f[0]*1000,f[1]*1000);
   if(G.team){G.ht=G.r%G.tm.length;G.hix=G.tm.map(()=>0);G.hold=G.tm[G.ht][G.hix[G.ht]++%G.tm[G.ht].length]}
   else G.hold=G.r%S.P.length;
-  scr(`${prg(G.r,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card hand"><div style="font-size:70px">💣</div><p style="margin:0">Gleich geht's los. Fangen soll</p><div class="big">${esc(S.P[G.hold])}</div>${G.team?`<p style="margin:0">${TN[eOf(G.hold)][0]} Team ${TN[eOf(G.hold)][1]}</p>`:''}<p>Sag die Antwort laut, bevor du weitergibst!</p><button onclick="boLight()">Zündschnur anzünden 🔥</button></div>`);
+  scr(`${prg(G.r,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card hand">${gico('bomb',130)}<p style="margin:0">Gleich geht's los. Fangen soll</p><div class="big">${esc(S.P[G.hold])}</div>${G.team?`<p style="margin:0">${TN[eOf(G.hold)][0]} Team ${TN[eOf(G.hold)][1]}</p>`:''}<p>Sag die Antwort laut, bevor du weitergibst!</p><button onclick="boLight()">Zündschnur anzünden 🔥</button></div>`);
 }
 function boLight(){
   G.bst=[];G.end=Date.now()+G.total;G.nextBeat=0;G.beats=0;sfx.go();
@@ -22,7 +22,7 @@ function boLight(){
 }
 function boScreen(){
   scr(`${prg(G.r,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="sm">Kategorie</div><div class="q" style="font-size:26px;margin:6px 0">${esc(G.cat)}</div></div>
-  <div class="bomb" id="bb" style="--bd:1s">💣<span class="spark">✨</span></div>
+  <div class="bomb" id="bb" style="--bd:1s">${gico('bomb',210)}<span class="spark">✨</span></div>
   <div class="card hand" style="padding:16px;margin-top:0"><div class="sm">Dran ist</div><div class="big" id="hn">${esc(S.P[G.hold])}</div><div class="sm" id="ht">${G.team?TN[eOf(G.hold)][0]+' Team '+TN[eOf(G.hold)][1]:''}</div></div>
   <button onclick="boPass()" style="font-size:20px;padding:20px">Weitergeben ➜</button>
   <button class="sec" id="bk" onclick="boBack()" style="opacity:.45">↩ Falsch / schon genannt</button>`);

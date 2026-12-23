@@ -1,6 +1,4 @@
 /* ---------- Host: Lobby ---------- */
-function goLocal(){if(NET.on)netStop();home()}
-function goOnline(){if(NET.on)lobbyScreen();else startScreen()}
 function onlineMenu(){
   setLive(false);stopAll();ACT=null;PERM=null;NET.scr=null;TH=['var(--red2)','var(--red)'];
   const nm=myName()||(/^Spieler \d+$/.test((S.names[0]||'').trim())?'':(S.names[0]||''));

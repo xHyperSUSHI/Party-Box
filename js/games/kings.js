@@ -25,7 +25,7 @@ function kiShow(){
 }
 function kiEnd(){
   stopAll();setLive(false);
-  scr(`${logo('Königsrunde',1)}<div class="card ans"><div style="font-size:56px">👑</div><div class="big">Das war's!</div><p>Alle Karten sind gezogen. Trinkt zwischendurch auch Wasser. 💧</p></div>
+  scr(`${logo('Königsrunde',1)}<div class="card ans">${gico('kings',130)}<div class="big">Das war's!</div><p>Alle Karten sind gezogen. Trinkt zwischendurch auch Wasser. 💧</p></div>
   <button onclick="startSession('kings')">Nochmal</button><button class="sec" onclick="gameSetup('kings')">Einstellungen ändern</button><button class="sec" onclick="home()">← Alle Spiele</button>`);
   confetti(80,GOLD);sfx.win();
 }
