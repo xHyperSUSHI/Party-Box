@@ -1,0 +1,9 @@
+[Unit]
+Description=Party Box alle 5 Minuten aktualisieren
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

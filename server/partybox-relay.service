@@ -1,0 +1,39 @@
+[Unit]
+Description=Party Box Verbindungsdienst
+After=network.target
+
+[Service]
+User=partybox
+Group=partybox
+RuntimeDirectory=partybox
+RuntimeDirectoryMode=0755
+Environment=RELAY_LISTEN=/run/partybox/relay.sock
+ExecStart=/usr/bin/node /srv/partybox/app/server/relay.js
+Restart=always
+RestartSec=2
+MemoryMax=300M
+CPUQuota=50%
+TasksMax=64
+# Abgeschottet: kein Netzwerk (auch nicht zum Dashboard), kein Schreibzugriff, keine Rechte
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

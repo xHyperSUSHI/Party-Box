@@ -1,0 +1,69 @@
+#!/bin/bash
+# Party Box auf dem Server einrichten (Ubuntu). Kann gefahrlos mehrfach laufen.
+#   sudo bash setup.sh meine-domain.de
+# Fasst das Dashboard und Tailscale nicht an und bricht ab, bevor etwas kollidieren könnte.
+set -euo pipefail
+REPO=https://github.com/xHyperSUSHI/Party-Box.git
+HOME_DIR=/srv/partybox; APP=$HOME_DIR/app; CF=/etc/caddy/Caddyfile
+say(){ echo; echo "== $*"; }
+stop(){ echo; echo "ABGEBROCHEN: $*" >&2; exit 1; }
+DOMAIN=${1:-}
+[ "$(id -u)" = 0 ] || stop "Bitte mit sudo starten."
+[[ "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || stop "Domain fehlt oder ist ungültig, z. B.: sudo bash setup.sh meine-domain.de"
+
+say "1/6 Prüfen (noch keine Änderung)"
+IP=$(ip -4 route get 1.1.1.1 | grep -oP 'src \K\S+')
+[[ "$IP" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.) ]] && stop "Keine öffentliche Adresse gefunden (nur $IP)."
+DNS=$(getent ahostsv4 "$DOMAIN" | awk '{print $1}' | sort -u || true)
+[ "$DNS" = "$IP" ] || stop "$DOMAIN zeigt noch nicht (nur) auf diesen Server. Domain: ${DNS:-nichts}, Server: $IP"
+[ -z "$(getent ahostsv6 "$DOMAIN" | awk '$1 !~ /^::ffff:/{print $1}' || true)" ] || stop "$DOMAIN hat einen IPv6-Eintrag (AAAA). Bitte löschen, sonst landen manche Handys woanders."
+# Belegt etwas anderes als Caddy Port 80/443 auf allen Adressen oder auf der öffentlichen?
+BUSY=$(ss -Hltnp '( sport = :80 or sport = :443 )' | grep -v '"caddy"' | awk '{print $4}' | grep -E "^(0\.0\.0\.0|\*|\[::\]|${IP//./\\.}):" || true)
+[ -z "$BUSY" ] || stop "Port schon belegt: $BUSY"
+if [ -s $CF ] && ! grep -q '^# Party Box' $CF && command -v caddy >/dev/null; then stop "Caddy ist schon für etwas anderes eingerichtet ($CF)."; fi
+dash(){ systemctl is-active dashboard 2>/dev/null || true; }
+DASH=$(dash); LISTEN=$(ss -Hltn 'sport = :8080' | awk '{print $4}' | sort)
+echo "Domain, Adresse und Ports passen. Dashboard: $DASH"
+
+say "2/6 Programme installieren"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -yq curl gnupg git nodejs node-ws
+if ! command -v caddy >/dev/null; then
+  curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
+  chmod a+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update -q
+  systemctl mask --runtime caddy   # erst starten, wenn unsere Einstellungen stehen
+  apt-get install -yq caddy
+  systemctl unmask --runtime caddy
+fi
+
+say "3/6 Eigenen Benutzer ohne Admin-Rechte anlegen"
+id partybox >/dev/null 2>&1 || adduser --system --group --home $HOME_DIR --shell /usr/sbin/nologin partybox
+install -d -o partybox -g partybox -m 755 $HOME_DIR
+
+say "4/6 Spiel holen"
+[ -d $APP/.git ] || runuser -u partybox -- git clone --quiet --depth 1 --branch main $REPO $APP
+runuser -u partybox -- git -C $APP fetch --quiet --depth 1 origin main
+runuser -u partybox -- git -C $APP reset --quiet --hard origin/main
+
+say "5/6 Dienste einrichten"
+install -m 644 $APP/server/partybox-{relay,update}.service $APP/server/partybox-update.timer /etc/systemd/system/
+mkdir -p /etc/systemd/system/caddy.service.d
+printf '[Service]\nRestart=on-failure\nRestartSec=5\n' > /etc/systemd/system/caddy.service.d/partybox.conf
+sed -e "s/__DOMAIN__/$DOMAIN/" -e "s/__IP__/$IP/" $APP/server/Caddyfile > $CF.neu
+caddy validate --adapter caddyfile --config $CF.neu >/dev/null 2>&1 || stop "Caddy-Einstellungen sind fehlerhaft."
+mv $CF.neu $CF; chmod 644 $CF
+systemctl daemon-reload
+systemctl enable --quiet partybox-relay partybox-update.timer caddy
+systemctl restart partybox-relay partybox-update.timer caddy
+
+say "6/6 Ergebnis"
+sleep 4
+systemctl is-active --quiet partybox-relay || stop "Verbindungsdienst läuft nicht: journalctl -u partybox-relay -n 20"
+systemctl is-active --quiet caddy || stop "Webserver läuft nicht: journalctl -u caddy -n 20"
+curl -fsS --unix-socket /run/partybox/relay.sock http://x/ws/health >/dev/null || stop "Verbindungsdienst antwortet nicht."
+[ "$(dash)" = "$DASH" ] && [ "$(ss -Hltn 'sport = :8080' | awk '{print $4}' | sort)" = "$LISTEN" ] || stop "Beim Dashboard hat sich etwas geändert, bitte melden."
+echo "Spiel eingerichtet. Dashboard unverändert: $DASH"
+echo "Adresse: https://$DOMAIN  (das Zertifikat braucht beim ersten Mal bis zu einer Minute)"
