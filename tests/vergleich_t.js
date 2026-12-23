@@ -20,6 +20,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++}
  });
  ok(!r.un.length&&!r.art.length,'Jede Frage mit Maßeinheit hat eine Vergleichsart '+r.un.concat(r.art).slice(0,5));
  ok(r.bsp==='hoehe,laenge,tiefe,laenge','Höhe, Länge und Tiefe richtig erkannt: '+r.bsp);
+ ok(await p.evaluate(()=>Object.values(ARMASS).every(l=>l.every(([k])=>k.length<=16))),'Namen der Marken sind kurz genug');
  ok(!r.mark.length,'Marken liegen im Bild und nie auf der Antwort '+r.mark.slice(0,5));
  console.log('Fehler:',errs.length?errs:'keine');await b.close();process.exit(fails||errs.length?1:0);
 })().catch(e=>{console.error('Abbruch',e);process.exit(2)});

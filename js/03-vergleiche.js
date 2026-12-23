@@ -2,16 +2,16 @@
    arArt(q) ordnet jede Frage (auch erzeugte) einer Art zu, arMarken(q,von,bis) liefert passende Vergleichsgrößen in der Einheit der Frage.
    Nur nachgeschlagene Werte eintragen; nichts, was sich oft ändert. Grundeinheiten: m, g, km/h, °C, Tage, km², kcal, Jahreszahl. */
 const ARMASS={
-hoehe:[['Tür',2],['Basketballkorb',3.05],['Schiefer Turm von Pisa',56],['Freiheitsstatue',93],['Kölner Dom',157],['Eiffelturm',330],['Burj Khalifa',828],['Zugspitze',2962],['Mount Everest',8849]],
+hoehe:[['Tür',2],['Basketballkorb',3.05],['Turm von Pisa',56],['Freiheitsstatue',93],['Kölner Dom',157],['Eiffelturm',330],['Burj Khalifa',828],['Zugspitze',2962],['Mount Everest',8849]],
 tiefe:[['Bodensee',251],['Baikalsee',1642],['Marianengraben',10935]],
-laenge:[['A4-Blatt',.297],['Fußballtor',7.32],['Blauwal',30],['Fußballfeld',105],['Golden Gate Bridge',2737],['Marathon',42195],['Suezkanal',193000],['Rhein',1233000],['Nil',6650000],['Einmal um die Erde',40075000],['Bis zum Mond',384400000]],
-gewicht:[['Tischtennisball',2.7],['2-Euro-Münze',8.5],['Tafel Schokolade',100],['Liter Wasser',1000],['Kugel beim Kugelstoßen',7260],['Elefantenbaby',100000]],
+laenge:[['A4-Blatt',.297],['Fußballtor',7.32],['Blauwal',30],['Fußballfeld',105],['Golden Gate',2737],['Marathon',42195],['Suezkanal',193000],['Rhein',1233000],['Nil',6650000],['Erdumfang',40075000],['Bis zum Mond',384400000]],
+gewicht:[['Tischtennisball',2.7],['2-Euro-Münze',8.5],['Tafel Schokolade',100],['Liter Wasser',1000],['Stoßkugel',7260],['Elefantenbaby',100000]],
 tempo:[['Fußgänger',5],['Strauß',70],['Gepard',104],['ICE',300],['Schall',1235]],
-temperatur:[['Kälterekord der Erde',-89.2],['Wasser gefriert',0],['Wasser kocht',100],['Gold schmilzt',1064],['Eisen schmilzt',1538],['Sonnenoberfläche',5500]],
+temperatur:[['Kälterekord',-89.2],['Wasser gefriert',0],['Wasser kocht',100],['Gold schmilzt',1064],['Eisen schmilzt',1538],['Sonnenoberfläche',5500]],
 dauer:[['Fußballspiel',1/16],['1 Tag',1],['1 Woche',7],['Mondumlauf',27.3],['1 Jahr',365],['10 Jahre',3650],['100 Jahre',36500]],
 flaeche:[['Fußballfeld',.00714],['Bodensee',536],['Bayern',70542],['Österreich',83900],['Deutschland',357600],['Sahara',9200000]],
-energie:[['100 g Gurke',15],['100 g Apfel',52],['100 g Banane',89],['100 g Reis, gekocht',130],['100 g Gummibärchen',343],['100 g Nutella',539],['100 g Butter',740],['100 g Olivenöl',884]],
-jahr:[['Pompeji',79],['Kaiser Karl der Große',800],['Kolumbus',1492],['Luthers Thesen',1517],['Französische Revolution',1789],['Eiffelturm',1889],['Mondlandung',1969],['Mauerfall',1989],['Erstes iPhone',2007]],
+energie:[['100 g Gurke',15],['100 g Apfel',52],['100 g Banane',89],['100 g Reis',130],['100 g Zucker',400],['100 g Nutella',539],['100 g Butter',740],['100 g Olivenöl',884]],
+jahr:[['Pompeji',79],['Karl der Große',800],['Kolumbus',1492],['Luthers Thesen',1517],['Frz. Revolution',1789],['Eiffelturm',1889],['Mondlandung',1969],['Mauerfall',1989],['Erstes iPhone',2007]],
 anteil:[],menge:[]};
 // Einheit der Frage → [Art, Faktor zur Grundeinheit]; bei Längen entscheidet zusätzlich der Fragetext (hoch, tief)
 const AREINH={'mm':['laenge',.001],'cm':['laenge',.01],'m':['laenge',1],'km':['laenge',1000],'Mio. km':['laenge',1e9],'Billionen km':['laenge',1e15],
