@@ -24,8 +24,8 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await H.waitForFunction(()=>NET.on&&NET.host,null,{timeout:8000}).catch(()=>{});
  ok(await H.evaluate(c=>NET.on&&NET.host&&NET.code===c&&NET.m.length===1&&NET.m[0].name==='Hosti',code),'Nach dem Neuladen ist der Host wieder in seiner Lobby (gleicher Code '+code+')');
  t=await H.evaluate(()=>document.body.innerText);
- ok(t.includes('Lobby')&&t.includes(code)&&t.includes('Hosti'),'Host sieht seinen Lobby-Bildschirm mit Code');
- ok(await H.evaluate(()=>!!document.querySelector('.toast')&&document.querySelector('.toast').textContent.includes('wiederhergestellt')),'Hinweis „Lobby wiederhergestellt“');
+ ok(t.includes('Raum')&&t.includes(code)&&t.includes('Hosti'),'Host sieht seinen Lobby-Bildschirm mit Code');
+ ok(await H.evaluate(()=>!!document.querySelector('.toast')&&document.querySelector('.toast').textContent.includes('wiederhergestellt')),'Hinweis „Raum wiederhergestellt“');
  // Mitspieler warten und verbinden sich still neu
  for(const p of [A,B])await p.evaluate(()=>{NET.lastHost=Date.now()-20000;hbTick();NET.wait.t0=Date.now()-11000});
  await sleep(6500);
@@ -36,14 +36,14 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await A.evaluate(()=>document.querySelectorAll('.ttc').length===9),'Danach läuft ein Spiel wieder ganz normal');
  // Spiel mitten drin: Neuladen -> Lobby, Spiel weg, Spieler warten
  await H.reload();await H.waitForSelector('#app .screen');await H.waitForFunction(()=>NET.on&&NET.host,null,{timeout:8000}).catch(()=>{});
- ok(await H.evaluate(()=>NET.on&&NET.host&&!NET.inGame&&document.body.innerText.includes('Lobby')),'Mitten im Spiel neu geladen: Host landet in der Lobby (Spiel ist weg)');
+ ok(await H.evaluate(()=>NET.on&&NET.host&&!NET.inGame&&document.body.innerText.includes('Raum')),'Mitten im Spiel neu geladen: Host landet in der Lobby (Spiel ist weg)');
  // Lobby bewusst schließen vergisst alles
  await H.evaluate(()=>lobbyScreen());await sleep(200);
- await H.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Lobby schließen/.test(b.textContent)).click());await sleep(150);
+ await H.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Raum schließen/.test(b.textContent)).click());await sleep(150);
  await H.evaluate(()=>[...document.querySelectorAll('#lcd button')].find(b=>!b.classList.contains('sec')).click());await sleep(500);
- ok(await H.evaluate(()=>localStorage.getItem('pb_host')===null),'„Lobby schließen“ löscht den Merker');
+ ok(await H.evaluate(()=>localStorage.getItem('pb_host')===null),'„Raum schließen“ löscht den Merker');
  await H.reload();await H.waitForSelector('#app .screen');await sleep(500);
- ok(await H.evaluate(()=>!NET.on&&!!document.querySelector('.gt')&&S.names.join()==='Lokal1,Lokal2'),'Nach dem Schließen: kein automatisches Wiederaufbauen, eigene Spielerliste zurück');
+ ok(await H.evaluate(()=>!NET.on&&!!document.querySelector('.start')&&S.names.join()==='Lokal1,Lokal2'),'Nach dem Schließen: kein automatisches Wiederaufbauen, eigene Spielerliste zurück');
  // abgelaufen
  await H.evaluate(()=>{localStorage.setItem('pb_host',JSON.stringify({code:'ABCDE',name:'Alt',t:Date.now()-4*36e5}))});
  await H.reload();await H.waitForSelector('#app .screen');await sleep(500);
@@ -51,6 +51,6 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  // Link-Beitritt hat Vorrang
  await H.evaluate(()=>{localStorage.setItem('pb_host',JSON.stringify({code:'ABCDE',name:'Alt',t:Date.now()}))});
  await H.goto('http://127.0.0.1:8765/index.html?x=1#ZZZZZ');await H.waitForSelector('#app .screen');await sleep(500);
- ok(await H.evaluate(()=>!NET.on&&document.body.innerText.includes('Beitreten')),'Mit Beitritts-Link wird nicht wiederhergestellt, sondern beigetreten');
+ ok(await H.evaluate(()=>!NET.on&&document.body.innerText.includes('Mitspielen')&&document.body.innerText.includes('ZZZZZ')),'Mit Beitritts-Link wird nicht wiederhergestellt, sondern beigetreten');
  console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
 })().catch(e=>{console.error('Abbruch',e);process.exit(2)});

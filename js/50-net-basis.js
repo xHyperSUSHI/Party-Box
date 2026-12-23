@@ -208,9 +208,10 @@ function fxSend(o){if(!NET.host)return;NET.m.forEach((m,i)=>{if(i>0&&m.view==='m
 /* Warteraum für Mitspieler: solange kein Spiel läuft, sehen sie nicht das Menü des Hosts, sondern wer da ist und worauf gewartet wird */
 function roomHTML(i){
   const me=NET.m[i];if(!me)return '';
-  const st=NET.scr==='lobby'?'Alle versammeln sich – der Host startet gleich ein Spiel.':NET.scr==='settings'?'Der Host ist gerade in den Einstellungen …':(CUR&&GAMES[CUR]?`Der Host richtet <b>${esc(GAMES[CUR].name)}</b> ein …`:(NET.scr==='home'?'Der Host sucht ein Spiel aus …':'Der Host ist gerade im Menü …'));
-  return `<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}">${logo('Lobby',1)}
-  <div class="card room"><div class="roomme"><div class="rmfig">${figSVG(me.av,{pose:'wave',ini:me.name})}</div><div><div class="sm">Du bist dabei als</div><b style="font-size:22px">${esc(me.name)}</b><div class="sm">Lobby-Code <b class="rmcode">${esc(NET.code)}</b></div></div></div>
+  const h='<b>'+esc(NET.m[0].name)+'</b>';
+  const st=NET.scr==='lobby'?`Alle versammeln sich – ${h} startet gleich ein Spiel.`:NET.scr==='settings'?`${h} ist gerade in den Einstellungen …`:(CUR&&GAMES[CUR]?`${h} richtet <b>${esc(GAMES[CUR].name)}</b> ein …`:(NET.scr==='home'?`${h} sucht ein Spiel aus …`:`${h} ist gerade im Menü …`));
+  return `<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}">${logo('Raum',1)}
+  <div class="card room"><div class="roomme"><div class="rmfig">${figSVG(me.av,{pose:'wave',ini:me.name})}</div><div><div class="sm">Du bist dabei als</div><b style="font-size:22px">${esc(me.name)}</b><div class="sm">Raum-Code <b class="rmcode">${esc(NET.code)}</b></div></div></div>
   <div class="roomst"><span class="rdots"><i></i><i></i><i></i></span><span>${st}</span></div></div>
   ${roomScene(i)}
   <p class="sm" style="text-align:center;margin:8px 0 0">Lass die App offen – es geht gleich los. 🎉</p></div>`;

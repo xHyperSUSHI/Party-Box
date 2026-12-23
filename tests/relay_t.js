@@ -37,7 +37,7 @@ const raw=(hello,origin)=>new Promise(res=>{const w=new WebSocket('ws://127.0.0.
  const H=await mk('Host');ok(await H.evaluate(()=>RELAY),'Eigener Dienst wird benutzt');
  await H.evaluate(()=>onlineMenu());await H.fill('#myn','Anna');await H.evaluate(()=>netHostStart());
  await H.waitForFunction(()=>NET.on&&NET.host&&NET.code,null,{timeout:8000}).catch(async e=>{console.log(await H.evaluate(()=>document.body.innerText.slice(0,300)));throw e});const code=await H.evaluate(()=>NET.code);
- const G=[];for(const n of ['Ben','Cem']){const p=await mk(n,'#'+code);await p.fill('#myn',n);await p.click('button:has-text("Beitreten")');G.push(p)}
+ const G=[];for(const n of ['Ben','Cem']){const p=await mk(n,'#'+code);await p.fill('#myn',n);await p.click('button:has-text("Mitspielen")');G.push(p)}
  const all=()=>H.waitForFunction(()=>NET.m.length===3&&NET.m.slice(1).every(isOpen),null,{timeout:30000}).then(()=>true,()=>false);
  ok(await all(),'Zwei Handys treten per Link bei');
  await H.evaluate(()=>{OPT.arsch.rounds=5;OPT.arsch.timer=0;home();pickGame('arsch');startSession('arsch')});
@@ -60,11 +60,11 @@ const raw=(hello,origin)=>new Promise(res=>{const w=new WebSocket('ws://127.0.0.
  if(shot){await H.evaluate(()=>lobbyScreen());await sleep(600);await H.screenshot({path:shot+'/lobby.png'})}
 
  console.log('== Rand ==');
- const W=await mk('Falsch','#ZZZZZ');await W.fill('#myn','Dora');await W.click('button:has-text("Beitreten")');
+ const W=await mk('Falsch','#ZZZZZ');await W.fill('#myn','Dora');await W.click('button:has-text("Mitspielen")');
  await W.waitForFunction(()=>/Stimmt der Code/.test(document.body.innerText),null,{timeout:8000}).then(()=>ok(true,'Falscher Code: sofort verständliche Meldung'),()=>ok(false,'Falscher Code: sofort verständliche Meldung'));
  await W.evaluate(()=>netDiag());await W.waitForFunction(()=>/Alles gut/.test(document.body.innerText),null,{timeout:8000}).then(()=>ok(true,'Verbindungstest meldet Erfolg'),()=>ok(false,'Verbindungstest meldet Erfolg'));
  await H.evaluate(()=>lobYes());
- await G[0].waitForFunction(()=>/Lobby geschlossen/.test(document.body.innerText),null,{timeout:8000}).then(()=>ok(true,'Lobby schließen kommt an'),()=>ok(false,'Lobby schließen kommt an'));
+ await G[0].waitForFunction(()=>/Raum wurde geschlossen/.test(document.body.innerText),null,{timeout:8000}).then(()=>ok(true,'Raum schließen kommt an'),()=>ok(false,'Raum schließen kommt an'));
  console.log('Fehler im Browser: '+(errs.join('\n')||'keine'));if(errs.length)fails++;
  console.log(fails?'FEHLGESCHLAGEN':'alles ok');await b.close();await down();web.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('Abbruch',e.message,errs);try{R.kill()}catch(_){}process.exit(1)});

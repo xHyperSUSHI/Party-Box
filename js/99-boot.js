@@ -7,6 +7,6 @@ applyTheme();
   // Host war gerade noch in einer Lobby (Seite wurde neu geladen): Lobby unter demselben Code wieder aufbauen
   const hs=hostGet();
   if(window.Peer&&hs&&hh.length!==APP_CODE_LEN){netHostRestore(hs);return}
-  if(hh.length===APP_CODE_LEN&&window.Peer)joinScreen(hh);else home();
+  if(hh.length===APP_CODE_LEN&&window.Peer)joinScreen(hh);else startScreen();
 })();
 

@@ -262,7 +262,7 @@ function profEdit(){
     <button class="sec" onclick="chRand()">🎲 Zufällig</button></div>
    <div class="mode2 chtabs">${tabs.map(([t,l])=>`<button class="${t===tab?'':'sec'} sg" onclick="chTab('${t}')">${l}</button>`).join('')}</div>
    <div class="card">${CH_PARTS.filter(p=>p[3]===tab).map(part).join('')}</div>
-   <p class="sm">${me?'Dein Profil bleibt auf diesem Gerät. Online sehen alle in der Lobby deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
+   <p class="sm">${me?'Dein Profil bleibt auf diesem Gerät. Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
    <button onclick="profSave()">✓ Speichern</button></div></div>`);
 }
 function profCancel(){const b=PED&&PED.back;PED=null;profBack(b)}
@@ -285,7 +285,7 @@ function profSave(){
 /* Kleiner Profil-Knopf (Online-Menü, Beitreten): eigener Charakter + „Charakter gestalten“ */
 function profMini(back){
   const p=profGet(),c=p.av;
-  return `<div class="pmini" onclick="saveMyn();profOpen('${back}')">${c?charAv(c,'',44):`<div class="av" style="width:44px;height:44px;background:#2a2f45;font-size:20px">🙂</div>`}<div><b>${c?'Charakter ändern':'Charakter gestalten'}</b><small>${c?'So sehen dich die anderen':'Damit dich alle in der Lobby erkennen'}</small></div><em>›</em></div>`;
+  return `<div class="pmini" onclick="saveMyn();profOpen('${back}')">${c?charAv(c,'',44):`<div class="av" style="width:44px;height:44px;background:#2a2f45;font-size:20px">🙂</div>`}<div><b>${c?'Charakter ändern':'Charakter gestalten'}</b><small>${c?'So sehen dich die anderen':'Damit dich alle im Raum erkennen'}</small></div><em>›</em></div>`;
 }
 /* Getippten Namen merken, bevor der Editor öffnet */
 function saveMyn(){const e=$('myn');if(e){const n=cleanName(e.value,'');if(n&&!chDefault(n)){setMyName(n);const p=profGet();if(!p.n){p.n=n;profSet(p)}}}}
@@ -309,7 +309,7 @@ function roomScene(meIdx){
     if(pose==='walk')return `<div class="lrf lrw${on?'':' off'}" style="left:${x}%;bottom:${b}%;animation-duration:${dur}s;animation-delay:-${(i*7)%dur}s"><div class="lrflip" style="animation-duration:${dur}s;animation-delay:-${(i*7)%dur}s">${svg('walk')}</div>${tag}</div>`;
     return `<div class="lrf${on?'':' off'}" style="left:${x}%;bottom:${b}%">${svg(pose)}${tag}</div>`;
   }).join('');
-  const lab=`<div class="lrlab">In der Lobby (${all})${ms[0]?' · Host: '+esc(ms[0].name):''}${all<2?'<br><small>Warte auf Mitspieler …</small>':''}</div>`;
+  const lab=`<div class="lrlab">Im Raum (${all})${ms[0]?' · Gastgeber: '+esc(ms[0].name):''}${all<2?'<br><small>Warte auf Mitspieler …</small>':''}</div>`;
   return `<div class="lroom" aria-label="Wohnzimmer">${lab}<div class="lrwin"><i></i></div><div class="lrlamp"></div><div class="lrpic"></div><div class="lrplant"><i></i><i></i><i></i></div>
   <div class="lrrug"></div><div class="lrsofa"><i class="lb"></i><i class="ls"></i><i class="la1"></i><i class="la2"></i></div>${figs}</div>`;
 }

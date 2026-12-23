@@ -1,15 +1,24 @@
 /* ================= Client ================= */
+/* Mitspielen: mit Code (QR-Code/Link) nur noch der Name, ohne Code zuerst das Code-Feld */
+let JCODE='';   // getippter Code, bleibt beim Abstecher in den Charakter-Editor stehen
 function joinScreen(code){
-  setLive(false);stopAll();TH=['var(--red2)','var(--red)'];
-  scr(`${logo('Beitreten')}<div class="card"><div class="sm">Lobby</div><div class="big" style="letter-spacing:5px">${esc(code)}</div>
-  <h2 style="margin-top:14px">Dein Name</h2><input id="myn" maxlength="16" value="${esc(myName())}" placeholder="Name" autocomplete="off">${profMini('join:'+esc(code))}
-  <button onclick="netJoinStart('${esc(code)}')">Beitreten</button></div><button class="sec" onclick="history.replaceState(null,'',location.pathname);home()">Abbrechen</button>`);
+  setLive(false);stopAll();TH=['var(--red2)','var(--red)'];const nm=myName();
+  scr(`<button class="sec back" onclick="joinCancel()">← Zurück</button>${logo('Mitspielen',1)}<div class="card">
+  ${code?`<div class="sm">Raum</div><div class="big" style="letter-spacing:5px">${esc(code)}</div>`:`<h2>Raum-Code</h2><input id="jc" class="jc" maxlength="${APP_CODE_LEN}" value="${esc(JCODE)}" placeholder="${'•'.repeat(APP_CODE_LEN)}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-label="Raum-Code" oninput="jcIn(this)"><p class="sm" style="margin:6px 0 0">Der Code steht auf dem Handy, das den Raum geöffnet hat.</p>`}
+  <h2 style="margin-top:16px">Wie heißt du?</h2><input id="myn" maxlength="16" value="${esc(nm)}" placeholder="Dein Name" autocomplete="off" enterkeyhint="go">
+  <button onclick="netJoinStart('${esc(code)}')">🙋 Mitspielen</button>${profMini('join:'+esc(code))}</div>`);
+  const e=$(code?'myn':'jc');if(e&&!e.value)e.focus();
+}
+function joinCancel(){JCODE='';history.replaceState(null,'',location.pathname);startScreen()}
+function jcIn(e){   // Code vollständig → weiter zum Namen (falls noch keiner da ist)
+  JCODE=e.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(JCODE.length===APP_CODE_LEN){const n=$('myn');if(n&&!n.value)n.focus()}
 }
 function netJoinStart(code){
-  const nm=cleanName(($('myn')||{}).value,'');
+  const e=$('myn'),nm=cleanName((e||{}).value,'');
   if(!code)code=(($('jc')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!nm){toast('Bitte einen Namen eingeben');return}
-  if(code.length!==APP_CODE_LEN){toast('Bitte den '+APP_CODE_LEN+'-stelligen Code eingeben');return}
+  if(code.length!==APP_CODE_LEN){toast('Bitte den '+APP_CODE_LEN+'-stelligen Code eingeben');if($('jc'))$('jc').focus();return}
+  if(!nm){toast('Bitte einen Namen eingeben');if(e)e.focus();return}
   if(!window.Peer){toast('Online ist hier nicht verfügbar');return}
   setMyName(nm);netJoin(code,nm);
 }
@@ -29,14 +38,14 @@ function netJoin(code,name,quiet){
   const oc=NET.conn,op=NET.peer;NET.conn=null;NET.peer=null;hbStop();
   try{oc&&oc.close()}catch(e){}try{op&&op.destroy()}catch(e){}
   const jid=NET.jid=(NET.jid||0)+1;
-  if(!quiet)netStatus('Verbinde mit Lobby '+esc(code)+' …','netLeave()');
+  if(!quiet)netStatus('Verbinde mit Raum '+esc(code)+' …','netLeave()');
   NET.on=true;NET.client=true;NET.host=false;NET.code=code;NET.name=name;NET.perm=true;NET.lastHost=Date.now();if(!quiet)NET.got=false;
   document.body.classList.add('cl','live');
   let p;try{p=newPeer()}catch(e){netClientFail('Verbindung nicht möglich.');return}
   NET.peer=p;
   const iceFail=()=>{if(jid===NET.jid&&!NET.got){clearTimeout(to);netClientFail(NET_BLOCK_MSG)}};
   const to=setTimeout(iceFail,25000);
-  p.on('error',e=>{if(jid===NET.jid&&!NET.got){clearTimeout(to);netClientFail('Verbindung fehlgeschlagen ('+((e&&e.type)||'Fehler')+').<br><span class="sm">Stimmt der Code? Läuft die Lobby noch?</span>')}});
+  p.on('error',e=>{if(jid===NET.jid&&!NET.got){clearTimeout(to);netClientFail('Verbindung fehlgeschlagen ('+((e&&e.type)||'Fehler')+').<br><span class="sm">Stimmt der Code? Ist der Raum noch offen?</span>')}});
   p.on('open',()=>{
     if(jid!==NET.jid)return;
     const c=p.connect(PRE+code,{reliable:true,serialization:'json'});NET.conn=c;
@@ -50,8 +59,9 @@ function netJoin(code,name,quiet){
 }
 function netClientFail(msg){
   sessClear();netCleanup();
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">😕</div><p style="margin:8px 0 0">${msg}</p></div><button onclick="history.replaceState(null,'',location.pathname);home()">← Zurück</button>`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">😕</div><p style="margin:8px 0 0">${msg}</p></div><button onclick="joinRetry()">Code nochmal eingeben</button><button class="sec" onclick="joinCancel()">← Zurück</button>`);
 }
+function joinRetry(){history.replaceState(null,'',location.pathname);joinScreen('')}
 let lostInfo=null;
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&NET.client&&NET.got&&!NET.wait){
@@ -63,11 +73,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function netClientLost(){
   const code=NET.code,name=NET.name;
   netCleanup();lostInfo={code,name};
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">📡</div><p style="margin:8px 0 0">Verbindung zur Lobby getrennt.</p></div><button onclick="netJoin('${esc(code)}','${esc(name)}')">Erneut verbinden</button><button class="sec" onclick="history.replaceState(null,'',location.pathname);home()">Beenden</button>`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">📡</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin('${esc(code)}','${esc(name)}')">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
 }
 function netLeave(){
   if(!NET.client)return;lostInfo=null;sessClear();
-  netCleanup();history.replaceState(null,'',location.pathname);home();
+  netCleanup();joinCancel();
 }
 function netCleanup(){
   hbStop();netWaitStop();tmrHide();
@@ -140,7 +150,7 @@ function netClientData0(d){
       else if(d.k==='vib')vib.apply(null,d.a);
     }catch(e){}
   }
-  else if(d.t==='bye'){const w=d.why||'Die Lobby wurde beendet.';sessClear();netCleanup();scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">👋</div><p style="margin:8px 0 0">${esc(w)}</p></div><button onclick="history.replaceState(null,'',location.pathname);home()">← Zurück</button>`)}
+  else if(d.t==='bye'){const w=d.why||'Der Raum wurde geschlossen.';sessClear();netCleanup();scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">👋</div><p style="margin:8px 0 0">${esc(w)}</p></div><button onclick="joinCancel()">← Zurück</button>`)}
 }
 /* Reflex: Zeit auf dem Client messen (ab Grün auf diesem Gerät) */
 let RXT=0;
@@ -192,7 +202,7 @@ document.addEventListener('keydown',e=>{
 });
 
 
-const NET_BLOCK_MSG=RELAY?'Keine Verbindung zur Lobby.<br><span class="sm">Ist dein Internet an, und hat der Host die App noch offen? Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>':'Keine direkte Verbindung zum Host.<br><span class="sm">Die Lobby wurde gefunden, aber das Netzwerk lässt die Verbindung nicht durch – das passiert vor allem, wenn ihr in <b>verschiedenen WLANs</b> seid (strenger Router, Schul-/Firmen-/Hotel-WLAN). Tipp: alle ins selbe WLAN oder ein Handy als Hotspot nutzen. Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>';
+const NET_BLOCK_MSG=RELAY?'Keine Verbindung zum Raum.<br><span class="sm">Ist dein Internet an, und ist die Party Box beim Gastgeber noch offen? Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>':'Keine direkte Verbindung zum Raum.<br><span class="sm">Der Raum wurde gefunden, aber das Netzwerk lässt die Verbindung nicht durch – das passiert vor allem, wenn ihr in <b>verschiedenen WLANs</b> seid (strenger Router, Schul-/Firmen-/Hotel-WLAN). Tipp: alle ins selbe WLAN oder ein Handy als Hotspot nutzen. Mehr zeigt der <a onclick="netDiag()" style="text-decoration:underline;cursor:pointer">Verbindungstest</a>.</span>';
 /* ---------- Verbindungstest (Einstellungen): prüft auf DIESEM Gerät im aktuellen Netz Vermittlungsserver, STUN und TURN ---------- */
 let DIAG=0;
 function netDiag(){

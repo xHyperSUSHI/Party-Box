@@ -1,21 +1,23 @@
 /* ---------- Host: Lobby ---------- */
 function goLocal(){if(NET.on)netStop();home()}
-function goOnline(){if(NET.on)lobbyScreen();else onlineMenu()}
+function goOnline(){if(NET.on)lobbyScreen();else startScreen()}
 function onlineMenu(){
   setLive(false);stopAll();ACT=null;PERM=null;NET.scr=null;TH=['var(--red2)','var(--red)'];
   const nm=myName()||(/^Spieler \d+$/.test((S.names[0]||'').trim())?'':(S.names[0]||''));
-  scr(`<button class="sec back" onclick="home()">← Zurück</button>${logo('Online')}
-  <div class="card"><h2>Dein Name</h2><input id="myn" maxlength="16" value="${esc(nm)}" placeholder="Name" autocomplete="off">${profMini('online')}</div>
-  <div class="card"><h2>Lobby erstellen</h2><p class="sm" style="margin-top:-4px">Dein Gerät ist der Host: Es steuert das Spiel und muss geöffnet bleiben. Die anderen scannen den QR-Code.</p><button onclick="netHostStart()">🎉 Lobby erstellen</button></div>
-  <div class="card"><h2>Beitreten</h2><input id="jc" maxlength="${APP_CODE_LEN}" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;text-align:center;letter-spacing:4px;font-size:22px"><button class="sec" onclick="netJoinStart()">Beitreten</button></div>`);
+  scr(`<button class="sec back" onclick="startScreen()">← Zurück</button>${logo('Raum öffnen',1)}
+  <div class="card"><h2>Wie heißt du?</h2><input id="myn" maxlength="16" value="${esc(nm)}" placeholder="Dein Name" autocomplete="off" enterkeyhint="go"><button onclick="netHostStart()">🎉 Raum öffnen</button>${profMini('online')}</div>
+  <p class="sm">Danach bekommst du einen QR-Code für die anderen. Lass die Party Box auf deinem Handy offen, solange ihr spielt.</p>`);
+  if(!nm){const e=$('myn');if(e)e.focus()}
 }
 function netStatus(txt,back){
   scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">🌐</div><p style="margin:8px 0 0">${txt}</p></div>${back?`<button class="sec" onclick="${back}">← Zurück</button>`:''}`);
 }
-function netHostStart(){
-  const n=cleanName($('myn').value,'Host');setMyName(n);
+function netHostStart(name){   // name: schon bekannt (Einstieg), sonst aus dem Feld
+  const e=$('myn'),n=cleanName(name||(e?e.value:''),'');
+  if(!n){toast('Bitte einen Namen eingeben');if(e)e.focus();return}
+  setMyName(n);
   if(!window.Peer){toast('Online ist hier nicht verfügbar');return}
-  netStatus('Lobby wird erstellt …');
+  netStatus('Raum wird geöffnet …');
   netTryHost(0,n);
 }
 function netTryHost(tries,name){
@@ -23,7 +25,7 @@ function netTryHost(tries,name){
   let p;try{p=newPeer(PRE+code)}catch(e){netStatus('Verbindung nicht möglich.','onlineMenu()');return}
   p.on('error',e=>{
     if(e&&e.type==='unavailable-id'&&tries<6){try{p.destroy()}catch(_){}netTryHost(tries+1,name);return}
-    if(!opened)netStatus('Keine Verbindung zum Vermittlungsserver ('+((e&&e.type)||'Fehler')+').<br><span class="sm">Prüfe dein Internet und versuche es nochmal.</span>','onlineMenu()');
+    if(!opened)netStatus('Keine Verbindung zum Server ('+((e&&e.type)||'Fehler')+').<br><span class="sm">Prüfe dein Internet und versuche es nochmal.</span>','onlineMenu()');
     else toast('Netzwerk: '+((e&&e.type)||'Fehler'));
   });
   p.on('disconnected',()=>{if(opened&&NET.peer===p){try{p.reconnect()}catch(e){}}});
@@ -44,14 +46,14 @@ function hostGet(){try{const x=JSON.parse(localStorage.getItem('pb_host')||'null
 function hostRestoreCancel(){hostClear();home()}
 function netHostRestore(h,tries){
   tries=tries||0;
-  if(tries===0)netStatus('Lobby '+esc(h.code)+' wird wiederhergestellt …<br><span class="sm">Deine Mitspieler warten und kommen gleich zurück.</span>','hostRestoreCancel()');
+  if(tries===0)netStatus('Raum '+esc(h.code)+' wird wiederhergestellt …<br><span class="sm">Deine Mitspieler warten und kommen gleich zurück.</span>','hostRestoreCancel()');
   let p;try{p=newPeer(PRE+h.code)}catch(e){hostClear();home();return}
   let opened=false;
   p.on('error',e=>{
     if(opened){if(!(e&&e.type==='unavailable-id'))toast('Netzwerk: '+((e&&e.type)||'Fehler'));return}
     try{p.destroy()}catch(_){}
     if(e&&e.type==='unavailable-id'&&tries<20){setTimeout(()=>{if(!NET.on&&hostGet())netHostRestore(h,tries+1)},3000);return}   // der alte Eintrag beim Vermittlungsserver braucht einen Moment
-    hostClear();toast('Lobby konnte nicht wiederhergestellt werden');home();
+    hostClear();toast('Raum konnte nicht wiederhergestellt werden');home();
   });
   p.on('disconnected',()=>{if(opened&&NET.peer===p){try{p.reconnect()}catch(e){}}});
   p.on('open',()=>{
@@ -60,7 +62,7 @@ function netHostRestore(h,tries){
     NET.m=[{name:h.name,av:charLocal(h.name),conn:null,last:Date.now(),view:'mirror',perm:true}];S.names=[h.name];
     startMirror();wake();hbStart();
     p.on('connection',netOnConn);
-    hostSave();lobbyScreen();toast('🔄 Lobby '+h.code+' wiederhergestellt – deine Mitspieler kommen gleich zurück');
+    hostSave();lobbyScreen();toast('🔄 Raum '+h.code+' wiederhergestellt – deine Mitspieler kommen gleich zurück');
   });
 }
 function netOnConn(c){
@@ -75,7 +77,7 @@ function netOnConn(c){
       let m=(cid&&NET.m.find((x,i)=>i>0&&x.cid===cid))||NET.m.find((x,i)=>i>0&&x.name===nm0&&!isOpen(x));
       if(m){const oc=m.conn;m.conn=null;try{oc&&oc.close()}catch(e){}if(cid)m.cid=cid}
       else{
-        if(NET.m.length>=10){try{c.send({t:'bye',why:'Die Lobby ist voll (max. 10).'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
+        if(NET.m.length>=10){try{c.send({t:'bye',why:'Der Raum ist voll (max. 10).'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
         let nm=nm0,k=2;while(NET.m.some(x=>x.name===nm))nm=nm0.slice(0,13)+' '+(k++);
         m={name:nm,cid};NET.m.push(m);
       }
@@ -106,30 +108,31 @@ function netPrune(){
 function lobbyScreen(){
   setLive(false);ACT=null;parEnd();PERM=null;NET.scr='lobby';NET.setup=false;TH=['var(--red2)','var(--red)'];stopAll();S.P=null;
   const link=location.href.split('#')[0]+'#'+NET.code;
+  const addr=(location.host+location.pathname).replace(/(index\.html)?$/,'').replace(/\/$/,'');
   let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){}
-  scr(`<div class="lbtop"><button class="sec back" onclick="home()">← Spiele</button>${logo('Lobby',1)}</div>
-  <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Lobby-Code</div><div class="big">${NET.code}</div><p class="sm">QR-Code scannen oder Link öffnen und den Code eingeben.</p><button class="sec" onclick="netShare()">🔗 Link teilen</button></div></div>
+  scr(`<div class="lbtop"><button class="sec back" onclick="home()">← Spiele</button>${logo('Euer Raum',1)}</div>
+  <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.</p><button class="sec" onclick="netShare()">🔗 Link teilen</button></div></div>
   ${roomScene()}
-  <div class="lbbtn"><button onclick="home()">Spiel auswählen ➜</button><button class="sec" onclick="lobClose()">🚪 Lobby schließen</button></div></div>`);
+  <div class="lbbtn"><button onclick="home()">Spiel auswählen ➜</button><button class="sec" onclick="lobClose()">🚪 Raum schließen</button></div></div>`);
   if(NET.host)syncViews();
 }
 function lobClose(){
   if(document.getElementById('lcd'))return;
   const d=document.createElement('div');d.className='pk';d.id='lcd';d.style.zIndex=70;
-  d.innerHTML=`<div><h2>Lobby schließen?</h2><p style="margin-top:-4px">Alle Mitspieler werden getrennt, die Lobby ${esc(NET.code)} ist danach weg.</p><button class="sec" onclick="lobNo()">Abbrechen</button><button onclick="lobYes()">Lobby schließen</button></div>`;
+  d.innerHTML=`<div><h2>Raum schließen?</h2><p style="margin-top:-4px">Alle Mitspieler werden getrennt, der Raum ${esc(NET.code)} ist danach weg.</p><button class="sec" onclick="lobNo()">Abbrechen</button><button onclick="lobYes()">Raum schließen</button></div>`;
   document.body.appendChild(d);setTimeout(()=>{const b=d.querySelector('button.sec');if(b)b.focus()},30);
 }
 function lobNo(){const d=document.getElementById('lcd');if(d)d.remove()}
-function lobYes(){lobNo();netStop();home();toast('Lobby geschlossen')}
+function lobYes(){lobNo();netStop();home();toast('Raum geschlossen')}
 function netShare(){
   const link=location.href.split('#')[0]+'#'+NET.code;
-  try{if(navigator.share){navigator.share({title:'Party Box',text:'Komm in meine Lobby ('+NET.code+')',url:link}).catch(()=>{});return}}catch(e){}
+  try{if(navigator.share){navigator.share({title:'Party Box',text:'Spiel mit in der Party Box! Raum-Code: '+NET.code,url:link}).catch(()=>{});return}}catch(e){}
   try{navigator.clipboard.writeText(link).then(()=>toast('Link kopiert'),()=>toast(link))}catch(e){toast(link)}
 }
 function netStop(){
   hostClear();
   if(NET.host){
-    NET.m.forEach((m,i)=>{if(i>0&&isOpen(m)){sendTo(m,{t:'bye',why:'Der Host hat die Lobby geschlossen.'});setTimeout(()=>{try{m.conn.close()}catch(e){}},300)}});
+    NET.m.forEach((m,i)=>{if(i>0&&isOpen(m)){sendTo(m,{t:'bye',why:'Der Raum wurde geschlossen.'});setTimeout(()=>{try{m.conn.close()}catch(e){}},300)}});
     stopMirror();hbStop();
     try{NET.peer&&NET.peer.destroy()}catch(e){}
     if(NET.localNames)S.names=NET.localNames;
@@ -216,7 +219,7 @@ function netWaitBanner(on,ms){
   if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement('div');b.id='hwait';document.body.appendChild(b)}
   const left=Math.max(0,Math.round((NET_GRACE-(ms||0))/1000));
-  b.textContent='⏳ Der Host ist kurz weg – ich warte … (noch '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')';
+  b.textContent='⏳ Der Gastgeber ist kurz weg – ich warte … (noch '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')';
 }
 function netWaitStart(){
   if(!NET.client||NET.wait)return;

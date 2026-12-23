@@ -88,13 +88,13 @@ function countUp(el,to,d,ms){
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function stopAll(){tmrHide();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
-/* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Lobby verlassen") ---------- */
+/* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Raum verlassen") ---------- */
 let LIVE=false;
 function setLive(v){LIVE=!!v;document.body.classList.toggle('live',LIVE||NET.client)}
 function hmAsk(){
   if(document.getElementById('hmc'))return;
   const d=document.createElement('div');d.className='pk';d.id='hmc';d.style.zIndex=70;
-  d.innerHTML=`<div><h2>Zurück ins Hauptmenü?</h2><p style="margin-top:-4px">${NET.client?'Du verlässt die Lobby, die anderen spielen weiter.':'Das laufende Spiel wird beendet'+(NET.host?' – für alle Mitspieler':'')+'.'}</p><button class="sec" onclick="hmNo()">Weiter spielen</button><button onclick="hmGo()">${NET.client?'Ja, Lobby verlassen':'Ja, ins Hauptmenü'}</button></div>`;
+  d.innerHTML=`<div><h2>Zurück ins Hauptmenü?</h2><p style="margin-top:-4px">${NET.client?'Du verlässt den Raum, die anderen spielen weiter.':'Das laufende Spiel wird beendet'+(NET.host?' – für alle Mitspieler':'')+'.'}</p><button class="sec" onclick="hmNo()">Weiter spielen</button><button onclick="hmGo()">${NET.client?'Ja, Raum verlassen':'Ja, ins Hauptmenü'}</button></div>`;
   document.body.appendChild(d);
   setTimeout(()=>{const b=d.querySelector('button.sec');if(b)b.focus()},30);   // Standard: Weiter spielen (Enter beendet nichts aus Versehen)
 }

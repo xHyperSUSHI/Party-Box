@@ -12,7 +12,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  const H=await mk(cH,'Host');await H.evaluate(()=>onlineMenu());await H.fill('#myn','Hosti');await H.evaluate(()=>netHostStart());
  await H.waitForFunction(()=>NET.on&&NET.host&&NET.code);const code=await H.evaluate(()=>NET.code);
  const A=await mk(cA,'Anna','#'+code);await A.fill('#myn','Anna');await A.evaluate(c=>netJoinStart(c),code);
- const B=await mk(cB,'Ben');await B.evaluate(()=>onlineMenu());await B.fill('#myn','Ben');await B.fill('#jc',code);await B.evaluate(()=>netJoinStart());
+ const B=await mk(cB,'Ben');await B.evaluate(()=>joinScreen(''));await B.fill('#myn','Ben');await B.fill('#jc',code);await B.evaluate(()=>netJoinStart());
  await H.waitForFunction(()=>NET.m.length===3&&NET.m.every((m,i)=>i===0||m.conn&&m.conn.open));await sleep(300);
  const names=()=>H.evaluate(()=>NET.m.map(m=>m.name));
  ok(await A.evaluate(()=>!!localStorage.getItem('pb_sess')),'Sitzung wird auf Annas Gerät gemerkt');
@@ -41,7 +41,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
 
  console.log('5) Host schließt die Lobby: kein Wiederverbinden');
  await H.evaluate(()=>netStop());await sleep(600);
- ok(await A.evaluate(()=>!localStorage.getItem('pb_sess')),'Anna: Sitzung nach "Lobby geschlossen" vergessen');
+ ok(await A.evaluate(()=>!localStorage.getItem('pb_sess')),'Anna: Sitzung nach "Raum geschlossen" vergessen');
  await A.reload();await A.waitForSelector('#app .screen');await sleep(300);
  ok(await A.evaluate(()=>!NET.on),'Anna landet auf der Startseite');
 
