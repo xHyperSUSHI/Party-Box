@@ -22,7 +22,7 @@ function kaOpts(){
   const o=OPT.krimi,z=kaZeiten();if(!KAO[o.ort])o.ort=KAIDS[0];const st=KAO[o.ort].stufe,da=kaVon(st);
   return `${NET.on?`<p class="sm" style="margin:0 0 8px">Wenn der Erste fertig ist, haben die anderen noch</p>${seg('krimi','rest',[1,3,0],v=>v?v+' Min.':'Kein Limit')}`:''}
   <div class="kaw"><div class="chips">${KAST.map(s=>`<button class="chip kx${s===st?' on':''}" aria-pressed="${s===st}" onclick="kaStufe('${s}')">${s}</button>`).join('')}</div>
-  <div class="kao">${da.map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div><p class="sm">${da.filter(i=>z[i]).length} von ${da.length} gelöst</p></div>
+  <div class="kao">${da.map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b${KAO[i].n.length>13?' class="lang"':''}>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div><p class="sm">${da.filter(i=>z[i]).length} von ${da.length} gelöst</p></div>
   <div class="kaun" data-kv="${o.ort}"><p><b>${KAO[o.ort].n}</b> ${KAO[o.ort].satz}</p><button class="go" onclick="startSession('krimi')">Los geht's</button></div>`;
 }
 /* Karte starten: Wettrennen, sobald im Raum mehr als einer mitspielt, sonst ein gemeinsamer Bildschirm */
