@@ -1,6 +1,7 @@
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 applyTheme();
 optLoad();
+cupLoad();
 kBoot();
 (function(){
   if(OWI){ownImport();return}   // geöffnet über einen Link mit eigenen Fragen (js/10-eigene-fragen.js)
@@ -11,6 +12,6 @@ kBoot();
   // Host war gerade noch in einer Lobby (Seite wurde neu geladen): Lobby unter demselben Code wieder aufbauen
   const hs=hostGet();
   if(window.Peer&&hs&&hh.length!==APP_CODE_LEN){netHostRestore(hs);return}
-  if(hh.length===APP_CODE_LEN&&window.Peer)joinScreen(hh);else startScreen();
+  if(hh.length===APP_CODE_LEN&&window.Peer)joinScreen(hh);else if(!cupBoot())startScreen();
 })();
 window.addEventListener('load',()=>setTimeout(figPreload,3000));
