@@ -3,7 +3,7 @@ const SP=[['Heiß','Kalt'],['Schlechter Film','Guter Film'],['Unnützes Hobby','
 SP.push(['Schlechtes Geschenk','Gutes Geschenk'],['Für Kinder','Für Erwachsene'],['Schwer zu lernen','Leicht zu lernen'],['Leicht','Schwer'],['Geht schnell kaputt','Hält ewig'],['Trocken','Nass'],['Ruhiger Ort','Lauter Ort'],['Schlechte Superkraft','Tolle Superkraft'],['Ungruselig','Gruselig'],['Unwichtig','Wichtig'],['Riecht schlecht','Riecht gut'],['Schlechter Tag','Perfekter Tag'],['Hat jeder','Hat keiner'],['Früh aufstehen','Lange schlafen'],['Stadt','Land'],['Strand','Berge'],['Rund','Eckig'],['Unbequem','Bequem'],['Schlechte Ausrede','Gute Ausrede'],['Macht dreckig','Macht sauber'],['Unbekannt','Weltberühmt'],['Kurz','Lang'],['Schwach','Stark'],['Nervig','Angenehm'],['Einfarbig','Bunt'],['Braucht man allein','Braucht man zu zweit'],['Unlogisch','Logisch'],['Mild','Scharf'],['Zu früh für Weihnachten','Genau richtig für Weihnachten'],['Für drinnen','Für draußen'],['Nicht süß','Zum Knuddeln'],['Schlechter Rat','Guter Rat'],['Macht müde','Macht wach'],['Dinosaurierzeit','Ferne Zukunft'],['Nie im Leben','Sofort']);
 GAMES.wave={name:'Wellenlänge',e:'📡',tag:'Auf einer Wellenlänge sein',c:['#f59e0b','#ef4444'],min:3,teams:true,
   desc:'Eine Skala zwischen zwei Gegensätzen, ein geheimer Punkt. Gib einen Hinweis – und hoffe, dass die anderen auf deiner Wellenlänge liegen.',
-  rules:'Der Hinweisgeber sieht, wo auf der Skala der geheime Punkt liegt, und nennt <b>einen</b> Begriff oder Satz, der dazu passt (zum Beispiel „Pizza“ bei Ekelhaft ↔ Lecker). Die anderen schieben den Regler dorthin, wo sie den Punkt vermuten. <b>Volltreffer 4, nah dran 3, in der Gegend 2 Punkte.</b> Einzeln: der Hinweisgeber punktet. Im Teammodus punktet sein Team, und ein anderes Team kann mit „links oder rechts?“ einen Bonuspunkt klauen.',
+  rules:'Der Hinweisgeber sieht, wo auf der Skala der geheime Punkt liegt, und nennt <b>einen</b> Begriff oder Satz, der dazu passt (zum Beispiel „Pizza“ bei Ekelhaft ↔ Lecker). Die anderen schieben den Regler dorthin, wo sie den Punkt vermuten. <b>Volltreffer 4, nah dran 3, in der Gegend 2 Punkte.</b> Einzeln an einem Gerät: Ihr ratet gemeinsam, der Hinweisgeber punktet. Einzeln im Raum: Jeder stellt heimlich seinen eigenen Regler und bekommt die Punkte dafür, der Hinweisgeber den Durchschnitt aller. Im Teammodus punktet sein Team, und ein anderes Team kann mit „links oder rechts?“ einen Bonuspunkt klauen.',
   opts:()=>`<p class="sm" style="margin:0 0 8px">Durchgänge (so oft gibt jeder einen Hinweis)</p>${seg('wave','rounds',[1,2,3])}`,
   start:waStart};
 function waStart(){G.plan=plan(G.o.rounds);G.t=0;G.sp=ordered(SP,s=>s[0]+'|'+s[1],'s');waHand()}
@@ -32,14 +32,39 @@ function waSecret(){
   <p style="margin:10px 0 0">Der goldene Bereich ist der Volltreffer. Denk dir <b>einen Hinweis</b> aus, der genau dorthin passt, und sag ihn laut – ohne die Position zu verraten.</p></div>
   <button onclick="waGuess()">Verstecken &amp; raten lassen</button>`);
 }
+/* Im Raum, jeder gegen jeden: Jeder rät für sich auf dem eigenen Handy. Punkte je nach Nähe, der Hinweisgeber bekommt den Durchschnitt. */
+let WAG_MS=60000;
+const waPts=d=>d<=4?4:d<=9?3:d<=15?2:0;
+function waPar(){
+  G.gs=S.P.map(()=>null);
+  parBegin({head:()=>prg(G.t,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`),skip:G.a,skipMsg:'hat den Hinweis gegeben.',dur:[WAG_MS],msg:'Alle raten gleichzeitig auf ihrem Handy …',steps:[
+    {k:'g',html:pi=>`<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:12px">${av(pi)}<span class="sm">${esc(S.P[pi])} rät</span></div><div class="q">Wo liegt der Hinweis von ${esc(S.P[G.a])}?</div>
+      <div class="wl"><span>${esc(G.pair[0])}</span><span>${esc(G.pair[1])}</span></div><input class="wrg" type="range" min="0" max="100" step="0.5" value="50" data-f="g" data-enter="g" aria-label="${esc(G.pair[0])} bis ${esc(G.pair[1])}"><button data-sub="g">Festlegen</button></div>`,
+     sub:(pi,d)=>{const s=String((d.f||{}).g==null?'':d.f.g).trim(),v=Number(s);if(!s||!isFinite(v)||v<0||v>100)return 'Schiebe zuerst den Regler.';G.gs[pi]=v;return true}}
+  ],done:waRevealAll});
+}
+function waRevealAll(){
+  const ok=S.P.map((_,i)=>i).filter(i=>i!==G.a&&G.gs[i]!=null),gain=S.P.map((_,i)=>i!==G.a&&G.gs[i]!=null?waPts(Math.abs(G.gs[i]-G.target)):0);
+  if(ok.length)gain[G.a]=Math.round(ok.reduce((s,i)=>s+gain[i],0)/ok.length);
+  gain.forEach((g,i)=>{G.pts[i]+=g});
+  const last=G.t+1>=G.plan.length,ord=S.P.map((_,i)=>i).filter(i=>i!==G.a).sort((a,b)=>gain[b]-gain[a]),txt=g=>g===4?'Volltreffer':g===3?'richtig nah':g===2?'in der Gegend':'daneben';
+  const pins=ok.slice().sort((a,b)=>G.gs[a]-G.gs[b]);let px=-99,lv=0;
+  const pin=pins.map(i=>{lv=G.gs[i]-px<9?(lv+1)%3:0;px=G.gs[i];return `<div class="wpin" style="left:${G.gs[i]}%;--lv:${lv}">${av(i,'',24)}</div>`}).join('');
+  scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="two"><div><div class="card wall">${specBar({target:G.target})}<div class="wpins">${pin}</div>
+  <div class="legend"><span><i style="background:#ffc83d"></i>4</span><span><i style="background:rgba(255,255,255,.7)"></i>3</span><span><i style="background:rgba(255,255,255,.35)"></i>2</span></div></div>${boardHTML(G.pts)}</div><div>
+  ${ord.concat(G.a).map((i,k)=>`<div class="res ${gain[i]===4&&i!==G.a?'best':''}" style="--d:${(.3+k*.12).toFixed(2)}s"><div class="rh">${av(i,'',34)}<div class="nm">${esc(S.P[i])} <span class="sm">${i===G.a?'Hinweis, Durchschnitt aller':G.gs[i]==null?'nicht geraten':txt(gain[i])}</span></div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div></div>`).join('')}
+  <button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button></div></div>`);
+  if(gain.some(g=>g===4)){confetti(110,GOLD);sfx.win()}else if(gain.some(Boolean))sfx.ok();else sfx.bad();
+}
 function waGuess(){
+  if(NET.host&&!G.team){waPar();return}
   G.guess=50;G.drag=false;G.ag=new Set();G.lastg=50;
   G.gu=G.team?G.tm[G.e].filter(p=>p!==G.a):S.P.map((_,i)=>i).filter(p=>p!==G.a);
   if(!G.gu.length)G.gu=S.P.map((_,i)=>i).filter(p=>p!==G.a);
-  scr(`${prg(G.t,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card"><div class="sm">${esc(S.P[G.a])} hat den Hinweis gegeben. ${G.team?'Das Team rät:':'Rät gemeinsam:'}</div>
+  scr(`${prg(G.t,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card"><div class="sm">${esc(S.P[G.a])} hat den Hinweis gegeben. ${G.team?'Das Team rät:':'Ihr ratet gemeinsam:'}</div>
   ${specBar({live:true,guess:50})}
   <div class="row" style="align-items:center;margin-top:12px"><button class="sec ib" style="margin:0" onclick="waNudge(-1)">◀</button><p class="sm" style="flex:1;text-align:center;margin:0">Ziehe den Marker auf dem Balken dorthin, wo der Hinweis liegt – oder feinjustiere mit den Pfeilen.</p><button class="sec ib" style="margin:0" onclick="waNudge(1)">▶</button></div></div>
-  ${NET.host?`<div id="wag" style="margin-top:12px"></div><button id="wab" onclick="waAgree()">${ic('ok')} Ich stimme zu</button>`:`<button onclick="waLock()">Einloggen</button>`}`);
+  ${NET.host?`<div id="wag" style="margin-top:12px"></div><button id="wab" onclick="waAgree()">${ic('ok')} Ich stimme zu</button><style>${S.P.map((_,i)=>i).filter(i=>!G.gu.includes(i)).map(i=>i?`body.cl[data-me="${i}"] #wab`:'body:not(.cl) #wab').concat('#wab.nie').join()}{display:none}</style>`:`<button onclick="waLock()">Einloggen</button>`}`);
   waBind();if(NET.host)waAgreeUI();
 }
 // Online: Jeder Rater muss dem aktuellen Marker zustimmen; wer ihn verschiebt, setzt alle Zustimmungen zurück
@@ -54,7 +79,7 @@ function waAgree(){
 }
 function waAgreeUI(){
   const e=$('wag');if(!e)return;
-  e.innerHTML=waReq().map(p=>`<span class="chip ${G.ag.has(p)?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.ag.has(p)?ic('ok'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+'<div class="sm" style="margin-top:6px">Alle Rater müssen dem Marker zustimmen. Wer ihn verschiebt, setzt alle Zustimmungen zurück.</div>';
+  e.innerHTML='<div class="chips">'+waReq().map(p=>`<span class="chip ${G.ag.has(p)?'on':''}" style="cursor:default">${G.ag.has(p)?ic('ok'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+'</div><div class="sm" style="margin-top:6px">Alle Rater müssen dem Marker zustimmen. Wer ihn verschiebt, setzt alle Zustimmungen zurück.</div>';
 }
 /* Jemand ist gegangen oder wieder da: Wartet die Runde nur noch auf ihn, geht es weiter */
 function waCheck(){
@@ -84,10 +109,10 @@ function waSide(dir){
 function waSideUI(){
   const e=$('wlr');if(!e)return;const req=waSideReq(),vs=req.map(p=>G.lr[p]);
   const split=vs.every(v=>v)&&req.length>1&&!vs.every(v=>v===vs[0]);
-  e.innerHTML=req.map(p=>`<span class="chip ${G.lr[p]?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.lr[p]?(G.lr[p]==='L'?'◀':'▶'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+`<div class="sm" style="margin-top:6px">${split?ic('warn')+' Noch nicht einig – wer umentscheidet, tippt die andere Seite.':'Alle im Team müssen dieselbe Seite wählen.'}</div>`;
+  e.innerHTML='<div class="chips">'+req.map(p=>`<span class="chip ${G.lr[p]?'on':''}" style="cursor:default">${G.lr[p]?(G.lr[p]==='L'?'◀':'▶'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+`</div><div class="sm" style="margin-top:6px">${split?ic('warn')+' Noch nicht einig – wer umentscheidet, tippt die andere Seite.':'Alle im Team müssen dieselbe Seite wählen.'}</div>`;
 }
 function waReveal(dir){
-  const diff=Math.abs(G.guess-G.target),pts=diff<=4?4:diff<=9?3:diff<=15?2:0;
+  const diff=Math.abs(G.guess-G.target),pts=waPts(diff);
   G.pts[G.e]+=pts;
   let bonus='';
   if(dir){const right=dir==='L'?G.target<G.guess:G.target>G.guess;if(right&&diff>0){G.pts[G.ot]++;bonus=`<p style="margin:8px 0 0">Team ${TN[G.ot][0]} ${TN[G.ot][1]} lag richtig: <b style="color:var(--ok)">+1 Bonus</b></p>`}else bonus=`<p style="margin:8px 0 0" class="sm">Bonus-Tipp daneben.</p>`}

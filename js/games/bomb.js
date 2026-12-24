@@ -5,7 +5,7 @@ const FUSE={kurz:[10,22],mittel:[20,40],lang:[35,65]};
 GAMES.bomb={name:'Heiße Bombe',e:'💣',tag:'Schnell antworten, sonst Bumm',c:['#f97316','#dc2626'],min:2,teams:true,
   desc:'Eine Kategorie, eine tickende Bombe. Sag etwas Passendes und gib das Handy weiter – wie lang die Zündschnur ist, weiß keiner.',
   rules:'Eine Kategorie erscheint, die Bombe tickt. Wer dran ist, nennt <b>laut</b> einen passenden Begriff (nichts doppelt, nichts wiederholen) und tippt „Weitergeben“. Wenn die Bombe explodiert, hat der aktuelle Spieler (oder sein Team) einen Knall kassiert. Am Ende gewinnt, wer die <b>wenigsten Explosionen</b> hat. Im Teammodus wechseln sich die Teams ab.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Bomben (Runden)</p>${seg('bomb','rounds',[3,5,8,12])}<p class="sm" style="margin:14px 0 8px">Zündschnur</p>${seg('bomb','fuse',['kurz','mittel','lang'],v=>({kurz:'Kurz',mittel:'Mittel',lang:'Lang'})[v])}`,
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Bomben (Runden)</p>${seg('bomb','rounds',[3,5,8,12])}<p class="sm" style="margin:14px 0 8px">Zündschnur</p>${seg('bomb','fuse',['kurz','mittel','lang'],v=>({kurz:'Kurz',mittel:'Mittel',lang:'Lang'})[v])}<p class="sm" style="margin:14px 0 0">Am besten mit Ton. Hört ihr kein Ticken, ist das Handy leise oder stumm geschaltet.</p>`,
   start:boStart};
 function boStart(){G.r=0;G.rounds=G.o.rounds;G.cats=ordered(famList(BC),c=>c,'c');boRound()}
 function boRound(){

@@ -119,12 +119,12 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await B.evaluate(()=>!!document.querySelector('#app .ic-no')),'Ben sieht die Auflösung');
 
  await H.evaluate(()=>{OPT.taboo.secs=45;OPT.taboo.rounds=1;home();pickGame('taboo');startSession('taboo')});await sleep(600);
- ok((await txt(A)).includes('Gerade dran')&&(await txt(B)).includes('Gerade dran'),'Tabu online: Hosti erklärt, die anderen sehen nur "Gerade dran"');
+ ok((await txt(A)).includes('Ratet laut mit')&&(await txt(B)).includes('Ratet laut mit'),'Tabu online: Hosti erklärt, die anderen sehen nur „Ratet laut mit“');
  await H.evaluate(()=>tEnd());await sleep(500);
  await H.evaluate(()=>tHand());await sleep(600);       // Anna erklärt
  const cardTerm=await H.evaluate(()=>G.card[1][0]);
  ok(await A.evaluate(t=>document.body.innerText.includes(t)&&document.querySelectorAll('#w .tbw i').length===5,cardTerm),'Anna sieht ihre Karte mit Begriff und verbotenen Wörtern');
- const bt=await txt(B);ok(!bt.includes(cardTerm)&&bt.includes('Gerade dran'),'Ben sieht den Begriff NICHT (Privatsphäre)');
+ const bt=await txt(B);ok(!bt.includes(cardTerm)&&bt.includes('Ratet laut mit'),'Ben sieht den Begriff NICHT (Privatsphäre)');
  await A.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Tabu!/.test(b.textContent)).click());await sleep(500);
  ok(await H.evaluate(()=>G.tabu===1),'Annas Tabu-Knopf wirkt auf dem Host (Zähler 1)');
  console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);

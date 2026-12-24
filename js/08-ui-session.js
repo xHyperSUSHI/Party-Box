@@ -50,7 +50,7 @@ function wheelDone(){
 function startSession(id){
   const d=GAMES[id];
   if(S.names.length<d.min){toast(`${d.name} geht erst ab ${d.min} Spielern`);home();return}   // z. B. jemand hat den Raum verlassen
-  setLive(true);
+  setLive(true);optSave();
   S.P=S.names.map((n,i)=>n.trim()||'Spieler '+(i+1));
   CUR=id;TH=d.c;
   if(!sipsOn()&&OPT[id]&&OPT[id].drink)OPT[id].drink=false;
@@ -79,7 +79,7 @@ function hand(pi,msg,go,pr,tag){
 }
 function boardHTML(vals,o){
   o=o||{};const m=Math.max(1,...vals);
-  return `<div class="card"><div class="sm" style="margin-bottom:6px">${o.label||(G.team?'Teamwertung':'Punktestand')}</div>${G.ents.map((e,i)=>`<div class="sb">${e.av(26)}<span class="nm">${esc(e.name.replace(/^Team /,''))}</span><div class="bar"><i style="width:${vals[i]/m*100}%"></i></div><span class="pt">${vals[i]}${o.unit||' P'}</span></div>`).join('')}</div>`;
+  return `<div class="card"><div class="sm" style="margin-bottom:6px">${o.label||(G.team?'Teamwertung':'Punktestand')}</div>${G.ents.map((e,i)=>`<div class="sb">${e.av(26)}<span class="nm">${esc(e.name.replace(/^Team /,''))}</span><div class="bar"><i style="width:${vals[i]/m*100}%"></i></div><span class="pt">${vals[i]}${o.unit??' P'}</span></div>`).join('')}</div>`;
 }
 const STU={bomb:ic('boom'),c4:'Siege',never:ic('drink')};
 function statExtra(pi){
@@ -111,7 +111,7 @@ function finish(o){
   const idx=G.ents.map((_,i)=>i).sort((a,b)=>o.asc?vals[a]-vals[b]:vals[b]-vals[a]);
   const top=idx[0],tie=G.ents.length>1&&vals[idx[1]]===vals[top];
   recordStats(vals,top);
-  const m=Math.max(1,...vals),unit=o.unit||' P';
+  const m=Math.max(1,...vals),unit=o.unit??' P';
   const pod=!G.team&&G.ents.length>=2; // Siegerehrung mit Charakteren auf dem Podest
   scr(`${logo(G.def.name,1)}
   <div class="two"><div><div class="card win">${pod?podiumHTML(idx,vals,unit):`<div class="crown">${G.team?G.ents[top].emoji:gico('pokal',84)}</div>${G.ents[top].av(0,'l')}`}${pod?`<div class="sm">${tie?'Gleichstand an der Spitze':'Gewinner: '+esc(G.ents[top].name)}</div>`:`<div class="sm">${tie?'Gleichstand an der Spitze':(G.team?'Siegerteam':'Gewinner')}</div><div class="big">${esc(G.ents[top].name)}</div><div class="sm">${esc(G.ents[top].sub)}${G.ents[top].sub?' · ':''}${vals[top]}${unit}</div>`}</div>

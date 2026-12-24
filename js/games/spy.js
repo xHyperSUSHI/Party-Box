@@ -11,9 +11,9 @@ function spyProg(){return prg(G.r,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
 // Online: jeder sieht seine Karte gleichzeitig auf dem eigenen Gerät
 function spyPar(){
   parBegin({head:spyProg,msg:'Alle schauen heimlich auf ihre Karte …',steps:[
-    {k:'ok',html:pi=>{const sp=pi===G.spy;return `<div class="card word flipin" style="margin-top:14px">${sp
-      ?`<small>Deine Rolle</small><div style="font-size:70px">${gico('spy',96)}</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
-      :`<small>Der geheime Ort</small><div style="font-size:70px">${G.loc[1]}</div><span>${G.loc[0]}</span><p>Du bist kein Spion. Stelle clevere Fragen, ohne den Ort zu verraten.</p>`}</div>
+    {k:'ok',html:pi=>{const sp=pi===G.spy;return `<div class="card word flipin" data-keep style="margin-top:14px">${sp
+      ?`<small>Deine Rolle</small><div class="spyi">${gico('spy',96)}</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
+      :`<small>Der geheime Ort</small><div class="spyi">${G.loc[1]}</div><span>${G.loc[0]}</span><p>Du bist kein Spion. Stelle clevere Fragen, ohne den Ort zu verraten.</p>`}</div>
       <button data-sub="ok">Verdecken &amp; fertig</button>`},
      sub:()=>true}
   ],done:spyTalk});
@@ -27,8 +27,8 @@ function spyRound(){
 function spyShow(){
   const sp=G.i===G.spy;
   scr(`${spyProg()}<div class="card word flipin" style="margin-top:14px">${sp
-    ?`<small>Deine Rolle</small><div style="font-size:70px">${gico('spy',96)}</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
-    :`<small>Der geheime Ort</small><div style="font-size:70px">${G.loc[1]}</div><span>${G.loc[0]}</span><p>Du bist kein Spion. Stelle clevere Fragen, ohne den Ort zu verraten.</p>`}</div>
+    ?`<small>Deine Rolle</small><div class="spyi">${gico('spy',96)}</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
+    :`<small>Der geheime Ort</small><div class="spyi">${G.loc[1]}</div><span>${G.loc[0]}</span><p>Du bist kein Spion. Stelle clevere Fragen, ohne den Ort zu verraten.</p>`}</div>
   <button onclick="spyNext()">Verdecken &amp; weitergeben</button>`);
 }
 function spyNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Schau dir deine Karte an – niemand sonst!',spyShow,spyProg());else spyTalk()}
@@ -37,7 +37,9 @@ function spyTalk(){
   scr(`${spyProg()}<div class="card ans"><div style="font-size:48px">${gico('spy',96)}</div><div class="big">Fragerunde</div><p style="margin:0">${esc(S.P[starter])} beginnt: Stellt reihum Fragen an eine andere Person. Die Antwort darf den Ort nicht verraten – aber der Spion darf nicht auffliegen.</p></div>
   <div class="ringw" id="rw"><svg viewBox="0 0 120 120"><defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="54"/><circle id="rg" class="rfg" cx="60" cy="60" r="54" stroke-dasharray="${PGR}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="rt" id="tt" style="font-size:34px"></div></div>
   <button onclick="spyVote()">Abstimmen: Wer ist der Spion?</button>
-  <button class="sec" onclick="spySelf()">Ich bin der Spion – Ort raten</button>`);
+  ${NET.host?`<button type="button" class="sec" data-tg="karte">${ic('eye')} Meine Karte nochmal ansehen</button>`:''}
+  <button class="sec" onclick="spySelf()">Ich bin der Spion – Ort raten</button>
+  <div class="card spyo"><details><summary>Mögliche Orte</summary><p class="sm">${famList(LOCS,l=>l[0]).map(l=>esc(l[0])).sort((a,b)=>a.localeCompare(b,'de')).join(' · ')}</p></details></div>`);
   clearInterval(G.iv);G.iv=setInterval(()=>{
     const left=Math.max(0,(G.end-Date.now())/1000),rg=$('rg');
     if(!rg){clearInterval(G.iv);return}

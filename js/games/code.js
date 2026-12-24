@@ -1,5 +1,6 @@
 /* ---------- Codeknacker ---------- */
-const CKC=['🔴','🟠','🟡','🟢','🔵','🟣'];
+/* Farben als Scheibe mit Ziffer: auch mit Rot-Grün-Schwäche unterscheidbar, die Ziffer ist zugleich die Taste */
+const CKC=['#e5484d','#f28a2e','#f5d547','#3fae6b','#4a86e8','#9b6be0'].map((c,i)=>`<em class="cks" style="background:${c}">${i+1}</em>`);
 OPT.code={rounds:1};
 GAMES.code={name:'Codeknacker',e:'🔐',tag:'Knack den Farbcode',c:['#14b8a6','#2563eb'],min:1,teams:false,
   desc:'Ein geheimer Code aus vier Farben – knacke ihn mit möglichst wenigen Versuchen.',

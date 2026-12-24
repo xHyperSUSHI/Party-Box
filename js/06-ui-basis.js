@@ -31,14 +31,14 @@ function setOpt(g,k,v){OPT[g][k]=v;keepScroll(()=>gameSetup(g))}
 function playersScreen(){
   setLive(false);S.P=null;TH=['var(--red2)','var(--red)'];profSync();const pn=NET.on?'':profGet().n;
   scr(`${topb('savePlayers()','Wer spielt mit?')}
-  <div class="card"><div id="pl"></div><div class="row"><button class="sec" onclick="addP()">+ Spieler</button><button class="sec" onclick="delP()">− Spieler</button></div></div><button onclick="savePlayers()">Weiter zu den Spielen</button>
+  <div class="card"><div id="pl"></div>${S.names.length<10?'<button class="sec" onclick="addP()">+ Spieler</button>':''}</div><button onclick="savePlayers()">Weiter zu den Spielen</button>
   <p class="sm">Bis zu 10 Spieler. Tipp aufs Bild, um einen Charakter zu gestalten.</p>`);
   const pl=$('pl');
-  S.names.forEach((n,i)=>pl.insertAdjacentHTML('beforeend',`<div class="row" style="align-items:center;margin-top:10px"><div class="avb" onclick="charOpen(${i})" aria-label="Charakter bearbeiten">${av(i)}<i>✎</i></div>${i===0&&pn?'<div class="pme" onclick="profOpen(\'players\')"><b>'+esc(pn)+'</b><small>Das bist du · Name und Charakter im Profil</small></div>':''}<input style="margin:0${i===0&&pn?';display:none':''}" data-i="${i}" value="${esc(/^Spieler \d+$/.test(n.trim())?'':n)}" maxlength="16" placeholder="Spieler ${i+1}"></div>`));
+  S.names.forEach((n,i)=>pl.insertAdjacentHTML('beforeend',`<div class="row" style="align-items:center;margin-top:10px"><div class="avb" onclick="charOpen(${i})" aria-label="Charakter bearbeiten">${av(i)}<i>✎</i></div>${i===0&&pn?'<div class="pme" onclick="profOpen(\'players\')"><b>'+esc(pn)+'</b><small>Das bist du · Name und Charakter im Profil</small></div>':''}<input style="margin:0${i===0&&pn?';display:none':''}" data-i="${i}" value="${esc(/^Spieler \d+$/.test(n.trim())?'':n)}" maxlength="16" placeholder="Spieler ${i+1}">${S.names.length>1&&!(i===0&&pn)?`<button class="sec ib plx" onclick="delP(${i})" aria-label="Spieler ${i+1} entfernen">${ic('no')}</button>`:''}</div>`));
 }
 function saveNames(){document.querySelectorAll('#pl input').forEach(e=>S.names[+e.dataset.i]=e.value)}
-function addP(){saveNames();if(S.names.length<10)S.names.push('Spieler '+(S.names.length+1));playersScreen()}
-function delP(){saveNames();if(S.names.length>1)S.names.pop();playersScreen()}
+function addP(){saveNames();if(S.names.length<10)S.names.push('Spieler '+(S.names.length+1));playersScreen();const e=document.querySelector('#pl input[data-i="'+(S.names.length-1)+'"]');if(e)e.focus()}
+function delP(i){saveNames();if(S.names.length>1){S.names.splice(i==null?-1:i,1);S.names=S.names.map((n,k)=>/^Spieler \d+$/.test(n.trim())?'Spieler '+(k+1):n)}playersScreen()}
 function savePlayers(){saveNames();S.names=S.names.map((n,i)=>n.trim()||'Spieler '+(i+1));saveCfg();home()}
 
 /* ---------- Statistik ---------- */

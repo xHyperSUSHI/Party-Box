@@ -31,7 +31,7 @@ function hgScreen(){
   const res=G.res?`<div class="card ans"><div style="font-size:46px">${G.res==='won'?gico('pokal',96):gico('hang',96)}</div><div class="big" style="font-size:26px">${G.res==='won'?`${esc(S.P[G.cur])} löst das Wort!`:'Das Männchen ist fertig'}</div><div class="sm">Gesucht war: <b>${w}</b></div><button onclick="hgNext()">${last?'Endergebnis':'Nächstes Wort'}</button></div>`:'';
   scr(`${prg(G.r+(G.res?1:0),G.rounds,`Wort ${G.r+1} von ${G.rounds} · ${esc(oe(G.cat))}`)}${n>1?clsHead(' P'):`<div class="sm" style="margin:6px 0">Punkte: <b>${G.pts[0]}</b></div>`}
   <div id="hg"><div class="row" style="align-items:center;justify-content:center;gap:14px"><div class="hgw">${gal}</div><div class="sm">Fehler<br><b style="font-size:26px;color:var(--tx)">${G.wr}</b> / 8</div></div>
-  <div class="hword">${word}</div>
+  <div class="hword" style="--l:${w.length}">${word}</div>
   ${G.res?'':`<div class="sm" style="text-align:center;margin:2px 0 10px">${n>1?`${esc(S.P[G.cur])} ist dran`:'Tippe einen Buchstaben'}</div>`}
   ${keys}</div>${res}`,'hang');
 }

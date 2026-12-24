@@ -5,6 +5,25 @@ document.addEventListener('click',e=>{
   i.hidden=!i.hidden;t.classList.toggle('on',!i.hidden);
 });
 
+/* Der Spion im Raum: Jedes Gerät merkt sich seine eigene Karte (nur im Speicher) und kann sie nochmal zeigen. Es wird nichts verschickt. */
+const KARTE={};
+function karteMerken(root){root.querySelectorAll('[data-p] [data-keep]').forEach(e=>{KARTE[e.closest('[data-p]').getAttribute('data-p')]=e.outerHTML})}
+function karteZu(){const d=$('krt');if(d)d.remove()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tg="karte"]');if(!t||$('krt'))return;
+  const h=KARTE[NET.client?NET.idx:0],d=document.createElement('div');d.className='pk';d.id='krt';d.style.zIndex=69;
+  d.innerHTML=`<div>${h||'<p>Deine Karte ist nach dem Neuladen nicht mehr da. In der nächsten Runde bekommst du eine neue.</p>'}<button class="ok">Verdecken</button></div>`;
+  d.addEventListener('click',x=>{if(x.target===d||x.target.closest('button'))karteZu()});
+  document.body.appendChild(d);
+});
+
+/* Schieberegler auf dem eigenen Handy (Wellenlänge): Tippen und Ziehen an jeder Stelle, auch auf dem iPhone, wo sonst nur der Knopf selbst greift */
+let WRG=null;
+const wrgSet=x=>{const r=WRG.getBoundingClientRect();if(!r.width)return;WRG.value=Math.max(0,Math.min(100,(x-r.left)/r.width*100));WRG.dispatchEvent(new Event('input',{bubbles:true}))};
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('input.wrg');if(!t)return;WRG=t;try{t.setPointerCapture(e.pointerId)}catch(_){}wrgSet(e.clientX);e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(WRG)wrgSet(e.clientX)});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{WRG=null}));
+
 /* Zahlenfeld (npad): Tasten schreiben rein lokal ins Eingabefeld der Karte, das Handy zeigt dafür keine eigene Tastatur (inputmode=none) */
 const npad=()=>`<div class="np">${['1','2','3','4','5','6','7','8','9',',','0','del'].map(k=>`<button type="button" class="kx npk" data-np="${k}"${k==='del'?' aria-label="Löschen"':''}>${k==='del'?'⌫':k}</button>`).join('')}</div>`;
 function npType(v,k){
