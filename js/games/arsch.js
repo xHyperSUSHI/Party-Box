@@ -112,11 +112,12 @@ function arResult(){
   const sc=arScene(G.q,gs,best,worst),E=sc.end;
   const names=f=>S.P.filter((_,i)=>f[i]).map(esc).join(', '),one=f=>f.indexOf(true);
   const sum=(cls,f,t,x)=>f.some(Boolean)?`<div class="ard ${cls}"><div><b>${names(f)}</b><small>${t}</small></div>${x}</div>`:'';
+  const fg=(f,pose,sonst)=>f.filter(Boolean).length===1?`<span class="ardf">${figOf(one(f),pose)}</span>`:sonst;   // bei Gleichstand reicht der Platz nicht für mehrere Figuren
   const knapp=n===2&&best.some(Boolean)&&worst.some(Boolean)&&gs.every(g=>g!=null);   // zu zweit sagen die beiden Karten schon alles, die Liste entfällt
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
   <div class="two top"><div class="gl"><div class="q arq">${esc(G.q[0])}</div>
   <div class="arsc${E?'':' still'}" id="arsc">${sc.html}</div></div><div>
-  <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?arDiffTxt(gs[one(best)],G.q):'','<em>+2</em>')}${sum('w',worst,'Arschkarte'+(knapp?'<br>'+arDiffTxt(gs[one(worst)],G.q):''),gico('arsch',48))}</div>
+  <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?'<em>+2</em>'+arDiffTxt(gs[one(best)],G.q):'',fg(best,'cheer',''))}${sum('w',worst,'Arschkarte'+(knapp?'<br>'+arDiffTxt(gs[one(worst)],G.q):''),fg(worst,'oh',gico('arsch',48)))}</div>
   <button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>
   ${E?'<button class="sec arre" onclick="arReplay()">Nochmal abspielen</button>':''}
   ${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke`:'')).filter(Boolean)):''}</div>

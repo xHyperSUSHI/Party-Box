@@ -58,8 +58,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(a.n==='533'&&h.n==='533','Am Ende steht bei beiden 533');
  await H.evaluate(()=>arReplay());await sleep(500);ok((await see(A)).n!=='533','„Nochmal abspielen“ startet auch bei Anna neu');
  await sleep(4800);ok((await see(A)).n==='533','... und endet wieder bei 533');
+ ok(await A.evaluate(()=>!!document.querySelector('.ard.b .p-cheer')&&!!document.querySelector('.ard.w .p-oh')),'Karten bei Anna: Beste jubelt, Arschkarte mit „Oh nein“');
  await H.evaluate(()=>{setC('fx',false);G.g=[1200,500];G.pts=[0,0];arResult()});await sleep(300);
  ok((await see(H)).n==='533'&&await H.evaluate(()=>!document.querySelector('.arre')),'Effekte aus: Lösung steht sofort da');
+ await H.evaluate(()=>{G.g=[500,500];G.pts=[0,0];arResult()});await sleep(300);
+ ok(await H.evaluate(()=>!!document.querySelector('.ard.b')&&!document.querySelector('.ardf')),'Gleichstand: Karte ohne einzelne Figur');
 
  console.log('Fehler im Browser:',errs.length?errs:'keine');if(errs.length)fails++;
  console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
