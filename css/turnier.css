@@ -1,0 +1,35 @@
+/* Turnier (js/42-turnier.js): Zeile in der Übersicht, Vorbereitung, Tabelle, Punkte je Spiel */
+.cupr{display:flex;align-items:center;gap:0 10px;height:60px;margin:10px 0 0;padding:0 16px 0 8px;border-radius:14px;background:var(--pan);cursor:pointer;font-size:16.5px}
+.cupr>div{flex:1;min-width:0}.cupr b{display:block;font-weight:700}.cupr small{display:block;font-size:13.5px;color:var(--mu)}
+.cupr em{font-style:normal;color:var(--mu);font-size:24px}.cupr:active{transform:scale(.98)}
+.cupr.on{box-shadow:inset 0 0 0 2px var(--ac)}
+.cuph{display:flex;align-items:center;gap:14px;margin-top:8px}.cuph p{margin:0;color:var(--tx)}.cuph .gi{flex:none}
+.cupl{display:block;font:500 12.5px/1.3 "Red Hat Text",system-ui,sans-serif;letter-spacing:0;margin-top:2px}
+.cupf{border:0;padding-bottom:0;margin-top:6px}
+.cups{gap:8px;padding:8px 0}.cupn{width:22px;flex:none;color:var(--mu);font-weight:700}
+.cupg{flex:1;min-width:0}.cupg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cups .cupg b{white-space:normal;line-height:1.15}
+.cups .ib{width:40px;height:40px;font-size:17px}
+.cupa{margin-top:12px}
+/* Tabelle: feste Zeilenhöhe (CUPH = 54), damit das Umsortieren passt */
+.cupt{padding:12px 14px;overflow:hidden}
+.cupk{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;padding:0 4px 6px}
+.cupz{position:relative;display:flex;align-items:center;gap:9px;height:54px;padding:0 8px 0 6px;border-top:1px solid var(--line);background:var(--pan)}
+.cupz .cupg small{display:block;color:var(--mu);font-size:12.5px}
+.cupz strong{min-width:34px;text-align:right;font:800 21px/1 var(--hf);font-variant-numeric:tabular-nums}
+.cupz.top strong,.cupz.top .cupn{color:var(--gold)}
+.cupz.weg{opacity:.5}
+.cupp{font-weight:700;font-size:14px;color:var(--ok)}
+.cupm{font-size:12px;font-weight:700;color:var(--mu)}.cupm.up{color:var(--ok)}.cupm.dn{color:var(--red2)}
+/* Nächstes Spiel */
+.cupw{display:flex;align-items:center;gap:14px;margin-top:10px;padding:12px 16px;border-radius:20px;background:radial-gradient(circle at 18% 45%,var(--t2) 0%,var(--t1) 75%)}
+.cupw .gi{flex:none}.cupw h2{margin:2px 0;font-size:25px;line-height:1.1}.cupw p,.cupw small{margin:0;color:#f1e8ee}.cupw small{font-size:14px;font-weight:700}
+/* Punkte je Spiel */
+.cupx table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.cupx th{padding:0 0 6px;font-size:11px;vertical-align:bottom}.cupx th .gi{display:block;margin:auto}.cupx th i{font-style:normal;color:var(--gold)}
+.cupx th:first-child{width:32%}
+.cupx td{padding:8px 0;border-top:1px solid var(--line);text-align:center;color:var(--mu);font-size:15px}
+.cupx td:first-child{text-align:left;color:var(--tx);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.cupx td.b{color:var(--gold);font-weight:800}
+/* Haupt-Knopf klebt unten wie überall, aber ohne den Schatten nach oben (darüber steht hier gleich Text) */
+.screen .two>div>button.cupb.go{box-shadow:0 0 0 6px var(--bg);margin-top:16px}.screen .two>div>button.cupb.st{position:relative;bottom:auto;box-shadow:none}

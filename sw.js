@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v34';
+const CACHE='pbox-v35';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
 const FIGUR='pbox-figur-v1';
@@ -16,6 +16,7 @@ const ASSETS=[
   'css/raum.css',
   'css/geraete.css',
   'css/ablauf.css',
+  'css/turnier.css',
   'css/fonts/red-hat-display.woff2',
   'css/fonts/red-hat-text.woff2',
   'css/bild/arsch.webp',
@@ -100,6 +101,7 @@ const ASSETS=[
   'js/games/never.js',
   'js/games/kings.js',
   'js/41-startseite.js',
+  'js/42-turnier.js',
   'js/49-net-relay.js',
   'js/50-net-basis.js',
   'js/51-net-rechte.js',
