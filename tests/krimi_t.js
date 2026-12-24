@@ -22,7 +22,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(!d.f.length,d.n+' Karten geprüft: je ein Fall, genau eine Lösung, ohne Raten lösbar, Bilder da '+d.f.join('; '));
  console.log('== Allein ==');
  await L.evaluate(()=>{S.names=['Anna'];home();pickGame('krimi')});await sleep(300);
- ok((await txt(L)).includes('Bäckerei')&&await L.evaluate(()=>document.querySelectorAll('.kao button').length===KAIDS.length),'Setup zeigt alle Karten');await bild(L,'setup');
+ ok((await txt(L)).includes('Bäckerei')&&await L.evaluate(()=>{const l=[];for(const c of KAST){kaStufe(c);l.push(...[...document.querySelectorAll('.kao button b')].map(e=>e.textContent))}kaStufe(KAST[0]);return l.length===KAIDS.length&&new Set(l).size===KAIDS.length}),'Setup zeigt alle Karten, nach Stufen sortiert');await bild(L,'setup');
  await L.click('.kao button:nth-child(2)');ok((await L.textContent('.kaun')).includes('Bäckerei'),'Karte ausgewählt');await bild(L,'setup2');
  await L.click('.kaun .go');await L.waitForSelector('.kag button');
  const pos=await L.evaluate(()=>KAG.C.pos),op=await L.evaluate(()=>KAG.C.opfer),al=pos.map((_,i)=>i),vd=al.filter(i=>i!==op);
