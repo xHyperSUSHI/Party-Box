@@ -29,7 +29,7 @@ function rxRemote(idx,d){
   }
 }
 function rxTap(ext){   // ext = vom Gerät des Spielers gemessene Zeit (Online); sonst hier messen
-  const el=$('rx');if(!el)return;
+  const el=$('rx');if(!el)return;G.td=performance.now();
   if(G.rs==='wait'){
     clearTimeout(G.iv2);G.rs='done';G.times[G.i]=Infinity;sfx.bad();vib([80,40,80]);
     el.className='rx d';el.innerHTML='<div><div style="font-size:60px">'+ic('no')+'</div>Zu früh!<div class="sm" style="margin-top:6px">Fehlstart</div><button onclick="rxNext()" style="margin-top:18px">Weiter</button></div>';
@@ -41,16 +41,17 @@ function rxTap(ext){   // ext = vom Gerät des Spielers gemessene Zeit (Online);
   }
 }
 function rxNext(){
+  if(performance.now()-G.td<250)return;   // derselbe Tipp darf nicht gleich „Weiter“ treffen
   G.i++;
   if(G.i<S.P.length)rxHand();else rxResult();
 }
 function rxResult(){
   const idx=S.P.map((_,i)=>i).sort((a,b)=>G.times[a]-G.times[b]);
   const gain=S.P.map(()=>0);
-  idx.forEach((pi,rank)=>{const g=G.times[pi]===Infinity?0:Math.max(0,3-rank);gain[pi]=g;G.pts[eOf(pi)]+=g});
+  idx.forEach(pi=>{const rank=G.times.filter(t=>t<G.times[pi]).length,g=G.times[pi]===Infinity?0:Math.max(0,3-rank);gain[pi]=g;G.pts[eOf(pi)]+=g});
   const last=G.r+1>=G.rounds;
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card"><h2>Ergebnis</h2>${figRow([[idx[0],G.times[idx[0]]===Infinity?-1:1,'']].concat(idx.length>1?[[idx[idx.length-1],-1,'']]:[]),.2+idx.length*.35)}${idx.map((pi,k)=>`<div class="res ${k===0&&G.times[pi]!==Infinity?'best':''}" style="--d:${(k*.35).toFixed(2)}s"><div class="rh">${av(pi,'',38)}<div class="nm">${esc(S.P[pi])}${G.team?` <span class="sm">${TN[eOf(pi)][0]}</span>`:''}</div><div style="font-weight:850;font-size:20px">${G.times[pi]===Infinity?'Fehlstart':G.times[pi]+' ms'}</div><div class="gain ${gain[pi]?'':'z'}" style="--d:${(k*.35).toFixed(2)}s">+${gain[pi]}</div></div></div>`).join('')}</div>
-  <div class="late" style="--d:${idx.length*.35+.2}s">${G.o.drink?drinkBox(rxDrink(idx)):''}${boardHTML(G.pts)}<button onclick="${last?'rxFinish()':'G.r++;rxRound()'}">${last?'Endergebnis':'Nächste Runde'}</button></div>`);
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card"><h2>Ergebnis</h2>${figRow([[idx[0],G.times[idx[0]]===Infinity?-1:1,'']].concat(idx.length>1?[[idx[idx.length-1],-1,'']]:[]),.2+idx.length*.35)}${idx.map((pi,k)=>`<div class="res ${k===0&&G.times[pi]!==Infinity?'best':''}" style="--d:${(k*.35).toFixed(2)}s"><div class="rh">${av(pi,'',38)}<div class="nm">${esc(S.P[pi])}${G.team?` <span class="sm">${TN[eOf(pi)][0]}</span>`:''}</div><div style="font-weight:850;font-size:20px">${G.times[pi]===Infinity?'Fehlstart':G.times[pi]+' ms'}</div><div class="gain ${gain[pi]?'':'z'}" style="--d:${(k*.35).toFixed(2)}s">+${gain[pi]}</div></div></div>`).join('')}</div></div><div>
+  <div class="late" style="--d:${idx.length*.35+.2}s">${G.o.drink?drinkBox(rxDrink(idx)):''}${boardHTML(G.pts)}<button onclick="${last?'rxFinish()':'G.r++;rxRound()'}">${last?'Endergebnis':'Nächste Runde'}</button></div></div></div>`);
   setTimeout(()=>{confetti(50,GOLD);sfx.ok()},300);
 }
 function rxFinish(){

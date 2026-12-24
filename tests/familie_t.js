@@ -42,14 +42,14 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await L.evaluate(()=>!OPT.arsch.drink),'Eine eingeschaltete Trink-Variante geht aus');
  await L.locator('.trow',{hasText:'Mit Kindern oder Oma'}).scrollIntoViewIfNeeded();await L.screenshot({path:os.tmpdir()+'/familie-einstellung.png'});
  await L.evaluate(()=>home());await sleep(200);
- ok(await L.evaluate(()=>HCAT==='all'&&document.querySelectorAll('.gt').length===18&&!/Trink|Königsrunde|noch nie/.test(app.innerText)),'Startseite: 18 Spiele, keine Trinkspiele');
+ ok(await L.evaluate(()=>HCAT==='all'&&document.querySelectorAll('.gt').length===19&&!/Trink|Königsrunde|noch nie/.test(app.innerText)),'Startseite: 19 Spiele, keine Trinkspiele');
  await L.screenshot({path:os.tmpdir()+'/familie-start.png'});
  ok(await L.evaluate(()=>DRKV.every(g=>{gameSetup(g);return !/Trink-Variante|Schlucke/.test(app.innerText)})),'Kein Spiel bietet Schlucke an');
  ok(await L.evaluate(()=>{OPT.slf.sel={Stadt:1,Land:1,Fluss:1,Cocktail:1,Laster:1};gameSetup('slf');return !/Cocktail|Laster|Date|Spicy/.test(app.innerText)&&slfAll().join()==='Stadt,Land,Fluss'}),'Stadt, Land, Fluss: Kategorien ab 18 weg, auch wenn sie gewählt waren');
  ok(await L.evaluate(()=>{for(let i=0;i<30;i++){OPT.bluff.rounds=12;OPT.bluff.cats={};startSession('bluff');if(G.qs.some(q=>FAMNO.has(q[0])))return 'bluff';startSession('spy');if(G.locs.some(l=>FAMNO.has(l[0])))return 'spy';spyGuess('self');if(/Casino|Bierzelt|Weinkeller/.test(app.innerText))return 'raten';startSession('taboo');if(G.pool.some(c=>FAMNO.has(c[1][0])))return 'tabu';startSession('pant');if(G.pool.some(c=>FAMNO.has(c[0])))return 'pant';OPT.arsch.cats={'Essen & Trinken 🍕':true};if(buildDeck(40).some(q=>FAMNO.has(q[0])))return 'arsch'}OPT.arsch.cats={};home();return true})===true,'30 Spielstarts: gesperrte Inhalte kommen nie vor');
  await L.reload();await L.waitForSelector('#app .screen');
  ok(await L.evaluate(()=>C.fam===true&&famOn()),'Bleibt nach Neuladen an');
- await L.evaluate(()=>{setC('fam',false);setHCat('all')});const n=await L.evaluate(()=>[document.querySelectorAll('.gt').length,HCAT,C.fam,C.drink]+'');ok(n.startsWith('20,'),'Ausschalten bringt alles zurück');
+ await L.evaluate(()=>{setC('fam',false);setHCat('all')});const n=await L.evaluate(()=>[document.querySelectorAll('.gt').length,HCAT,C.fam,C.drink]+'');ok(n.startsWith('21,'),'Ausschalten bringt alles zurück');
 
  console.log('== Raum ==');
  const H=await mk('Host');await H.evaluate(()=>onlineMenu());await H.fill('#myn','Hosti');await H.evaluate(()=>netHostStart());

@@ -20,7 +20,7 @@ function mmScreen(){
   const solo=S.P.length<2,cols=G.cards.length>16?6:4;
   scr(`${logo('Memory',1)}${solo?`<div class="sm" style="margin:6px 0">Züge: <b>${G.moves}</b> · Paare: <b>${G.pts[0]}</b> / ${G.pts[0]+G.left}</div>`:clsHead(' Paare')}
   <div class="sm" style="margin:4px 0;text-align:center">${solo?'Finde alle Paare mit möglichst wenigen Zügen':`${esc(S.P[G.cur])} ist dran`}</div>
-  <div class="mmb" style="--cols:${cols}">${G.cards.map((e,i)=>{const s=G.st[i];return `<button class="mc kx ${s?'up':''} ${s===2?'done':''}" ${s===2&&!solo?`style="--oc:${hueC(G.own[i])}"`:''} onclick="mmFlip(${i})" aria-label="Karte ${i+1}">${s?e:'?'}</button>`}).join('')}</div>`);
+  <div class="mmb" style="--cols:${cols}">${G.cards.map((e,i)=>{const s=G.st[i];return `<button class="mc kx ${s?'up':''} ${s===2?'done':''}" ${s===2&&!solo?`style="--oc:${hueC(G.own[i])}"`:''} onclick="mmFlip(${i})" aria-label="Karte ${i+1}">${s?e:'?'}</button>`}).join('')}</div>`,'memo');
 }
 function mmFlip(i){
   if(G.busy||G.st[i]!==0)return;

@@ -81,9 +81,10 @@ function arTip(){
   ${S.P.map((p,i)=>i===me||i===G.au?'':`<button class="opt" style="--k:${i}" onclick="arPick(${i},this)">${av(i)}<span>${esc(p)}</span></button>`).join('')}</div>`);
 }
 function arPick(t,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   btn.classList.add('sel');vib(30);sfx.pop();
   document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.t[G.i]=t;arStep();if(G.i<S.P.length)hand(G.i,'Schätzen und tippen – niemand schaut mit!',arGuess,arProg());else arResult()},420);
+  setTimeout(()=>{if(G!==g)return;G.t[G.i]=t;arStep();if(G.i<S.P.length)hand(G.i,'Schätzen und tippen – niemand schaut mit!',arGuess,arProg());else arResult()},420);
 }
 // Abstand zwischen Schätzung und Antwort: Jahreszahlen absolut (in Jahren), sonst im Verhältnis (zu hoch und zu niedrig zählen gleich)
 const arAbs=q=>q[2]==='Jahr'||q[1]<=0;
@@ -112,8 +113,8 @@ function arResult(){
   const names=f=>S.P.filter((_,i)=>f[i]).map(esc).join(', '),one=f=>f.indexOf(true);
   const sum=(cls,f,t,x)=>f.some(Boolean)?`<div class="ard ${cls}"><div><b>${names(f)}</b><small>${t}</small></div>${x}</div>`:'';
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
-  <div class="q arq">${esc(G.q[0])}</div>
-  <div class="arsc${E?'':' still'}" id="arsc">${sc.html}</div>
+  <div class="two top"><div class="gl"><div class="q arq">${esc(G.q[0])}</div>
+  <div class="arsc${E?'':' still'}" id="arsc">${sc.html}</div></div><div>
   <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?arDiffTxt(gs[one(best)],G.q):'','<em>+2</em>')}${sum('w',worst,'Arschkarte',gico('arsch',48))}</div>
   <button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>
   ${E?'<button class="sec arre" onclick="arReplay()">Nochmal abspielen</button>':''}
@@ -121,7 +122,7 @@ function arResult(){
   <div>${order.map((i,k)=>`<div class="res ${best[i]?'best':''} ${worst[i]?'worst':''}" style="--d:${(E+.5+k*.08).toFixed(2)}s">
       <div class="rh">${av(i)}<div class="nm">${esc(S.P[i])}${best[i]?'<span class="tag b">am nächsten</span>':''}${worst[i]?'<span class="tag w">Arschkarte</span>':''}</div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div>
       <div class="sm">${i===G.au?ic('pen')+' <b style="color:var(--tx)">Hat die Frage geschrieben</b> und setzt aus':gs[i]==null?ic('clock')+' <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip&&i!==G.au?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`).join('')}</div>
-  <div class="late" style="--d:${E+.5}s">${boardHTML(G.pts)}${G.q.own?'':rpBtn('arsch',G.q[0],G.q[2]==='Jahr'?String(a):fmt(a)+(G.q[2]?' '+G.q[2]:''))}</div>`);
+  <div class="late" style="--d:${E+.5}s">${boardHTML(G.pts)}${G.q.own?'':rpBtn('arsch',G.q[0],G.q[2]==='Jahr'?String(a):fmt(a)+(G.q[2]?' '+G.q[2]:''))}</div></div></div>`);
   G.rv={from:sc.from,to:a,d,at:sc.at,end:E};arCount();
   const el=$('arsc');
   setTimeout(()=>{if($('arsc')!==el)return;if(best.some(Boolean)){confetti(110,GOLD);sfx.ok();vib(40)}},E*1000+200);

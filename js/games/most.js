@@ -36,8 +36,9 @@ function moCard(pi,online){
 function moVote(){scr(`${moProg()}${moCard(G.i,false)}`);if(G.o.timer)tmrShow(G.o.timer*1000,moTimeUp)}
 function moNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Stimme geheim ab – niemand schaut mit!',moVote,moProg());else moResult()}
 function moPick(t,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.v[G.i]=t;moNext()},400);
+  setTimeout(()=>{if(G!==g)return;G.v[G.i]=t;moNext()},400);
 }
 function moTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.v[G.i]=null;toast('Zeit um – keine Stimme');moNext()}
 function moPar(){
@@ -53,11 +54,11 @@ function moResult(){
   gain.forEach((g,i)=>G.pts[i]+=g);tops.forEach(i=>G.chosen[i]++);cnt.forEach((c,i)=>G.tot[i]+=c);
   const order=S.P.map((_,i)=>i).sort((a,b)=>cnt[b]-cnt[a]);
   const nv=S.P.map((_,i)=>i).filter(i=>G.v[i]==null),last=G.r+1>=G.rounds;
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="sm">Wer würde am ehesten …</div><div class="q" style="margin-top:6px">${esc(G.st)}</div></div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card ans"><div class="sm">Wer würde am ehesten …</div><div class="q" style="margin-top:6px">${esc(G.st)}</div></div>
   ${tops.length?'':'<div class="card"><p style="margin:0">Niemand hat abgestimmt.</p></div>'}
   <div>${order.map((i,k)=>`<div class="res ${tops.includes(i)?'best':''}" style="--d:${(.3+k*.4).toFixed(2)}s"><div class="rh">${av(i)}<div class="nm">${esc(S.P[i])}${tops.includes(i)?'<span class="tag b">gewählt</span>':''}</div><div style="font-weight:850;font-size:22px">${cnt[i]}</div></div>
-    <div class="sm" style="margin-top:6px">Gewählt von: ${S.P.filter((_,j)=>G.v[j]===i).map(esc).join(', ')||'niemandem'}</div></div>`).join('')}</div>
-  <div class="late" style="--d:${(.3+n*.4+.3).toFixed(2)}s">${G.o.drink?drinkBox(tops.map(i=>`${esc(S.P[i])} trinkt ${Math.min(3,cnt[i])} Schlucke`)):''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${S.P.map((p,i)=>gain[i]?`<span class="tag t" style="margin:2px 4px 2px 0">${esc(p)} +1</span>`:'').join('')}${boardHTML(G.pts)}<button onclick="${last?'moFinish()':'G.r++;moRound()'}">${last?'Endergebnis':'Nächste Aussage'}</button></div>`);
+    <div class="sm" style="margin-top:6px">Gewählt von: ${S.P.filter((_,j)=>G.v[j]===i).map(esc).join(', ')||'niemandem'}</div></div>`).join('')}</div></div><div>
+  <div class="late" style="--d:${(.3+n*.4+.3).toFixed(2)}s">${G.o.drink?drinkBox(tops.map(i=>`${esc(S.P[i])} trinkt ${Math.min(3,cnt[i])} Schlucke`)):''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${S.P.map((p,i)=>gain[i]?`<span class="tag t" style="margin:2px 4px 2px 0">${esc(p)} +1</span>`:'').join('')}${boardHTML(G.pts)}<button onclick="${last?'moFinish()':'G.r++;moRound()'}">${last?'Endergebnis':'Nächste Aussage'}</button></div></div></div>`);
   if(tops.length){setTimeout(()=>{confetti(50,GOLD);sfx.ok()},400)}
 }
 function moFinish(){

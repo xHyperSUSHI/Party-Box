@@ -1,5 +1,5 @@
 /* Party Box – Verbindungsdienst: reicht Nachrichten zwischen Host und Mitspielern einer Lobby weiter (WebSocket).
-   Schreibt keine Namen, Inhalte oder IP-Adressen ins Protokoll. Gespeichert werden nur gemeldete Fragen (ohne Namen), siehe unten. Gegenstück: js/49-net-relay.js.
+   Schreibt keine Namen, Inhalte oder IP-Adressen ins Protokoll. Gespeichert werden nur gemeldete Fragen und Tagessummen je Spiel (beides ohne Namen), siehe unten. Gegenstück: js/49-net-relay.js.
    Start:  RELAY_LISTEN=/run/partybox/relay.sock node server/relay.js   (oder eine Portnummer, dann nur auf 127.0.0.1) */
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -29,6 +29,30 @@ if(DATA)try{
   if(!KEY.test(listKey)){const k=crypto.randomBytes(16).toString('hex');save(KEY_F,k+'\n');listKey=k}
   try{reps=JSON.parse(fs.readFileSync(REP_F,'utf8'))}catch(e){if(e.code!=='ENOENT'){fs.renameSync(REP_F,REP_F+'.kaputt');reps=[]}}
 }catch(e){listKey='';console.log('Meldungen sind aus: '+e.code)}
+/* Spiele zählen (js/66-zaehlen.js): nur Summen pro Tag in zahlen.json, für die Verwaltung (server/verwaltung.js). Kein Name, keine IP, keine Uhrzeit.
+   {v:1,d:{'2026-12-24':{r:Räume,g:{arsch:{s:gestartet,f:zu Ende,p:Mitspieler zusammen,o:davon im Raum}}}}} */
+const CNT_F=path.join(DATA,'zahlen.json'),CNT_IP=400,CNT_TAGE=800,cntN=new Map();
+let cnt=null;
+if(DATA)try{cnt=JSON.parse(fs.readFileSync(CNT_F,'utf8'));if(!cnt||typeof cnt.d!=='object'||!cnt.d)throw {code:'KAPUTT'}}
+catch(e){try{if(e.code!=='ENOENT')fs.renameSync(CNT_F,CNT_F+'.kaputt');cnt={v:1,d:{}}}catch(x){cnt=null;console.log('Zählung ist aus: '+x.code)}}
+const tagVon=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+function tally(s,m){
+  if(!cnt||!Array.isArray(m.l)||m.l.length>20)return false;
+  const alt=tagVon(Date.now()-14*864e5),neu=tagVon(Date.now()+864e5);let da=false;   // nachgereicht wird höchstens 14 Tage
+  for(const x of m.l){
+    if(!x||typeof x.d!=='string'||!/^\d{4}-\d\d-\d\d$/.test(x.d)||x.d<alt||x.d>neu||many(cntN,s.ip,CNT_IP))continue;
+    const spiel=x.e==='s'||x.e==='f';
+    if(spiel?!(typeof x.g==='string'&&/^[a-z][a-z0-9]{0,11}$/.test(x.g)&&Number.isInteger(x.n)&&x.n>0&&x.n<=10):x.e!=='r')continue;
+    const t=cnt.d[x.d]=cnt.d[x.d]||{r:0,g:{}};
+    if(spiel&&!Object.hasOwn(t.g,x.g)&&Object.keys(t.g).length>=60)continue;
+    count(cntN,s.ip);da=true;
+    if(!spiel){t.r++;continue}
+    if(!Object.hasOwn(t.g,x.g))t.g[x.g]={s:0,f:0,p:0,o:0};
+    const g=t.g[x.g];if(x.e==='f')g.f++;else{g.s++;g.p+=x.n;if(x.o===1)g.o++}
+  }
+  if(da){const k=Object.keys(cnt.d).sort();while(k.length>CNT_TAGE)delete cnt.d[k.shift()];save(CNT_F,JSON.stringify(cnt))}
+  return true;   // Unbrauchbares gilt als erledigt, sonst schickt das Gerät es ewig
+}
 const many=(map,ip,max)=>{const e=map.get(ip);return !!e&&e.t>Date.now()&&e.n>=max};
 const count=(map,ip)=>{const e=map.get(ip);if(e&&e.t>Date.now())e.n++;else map.set(ip,{n:1,t:Date.now()+REP_MS})};
 const str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n):'';
@@ -49,7 +73,8 @@ function owner(s,m){   // geheimer Schlüssel richtig? Falsche Versuche sind beg
 function lists(s,m){
   let ok=false,items;
   try{
-    if(m.k==='rep')ok=report(s,m);
+    if(m.k==='cnt')ok=tally(s,m);
+    else if(m.k==='rep')ok=report(s,m);
     else if(owner(s,m)){
       if(m.k==='list')items=reps.slice().sort((a,b)=>b.t-a.t);
       else{reps=reps.filter(i=>i.id!==m.id);save(REP_F,JSON.stringify(reps))}
@@ -78,7 +103,7 @@ function handle(s,m){
     held.delete(m.id);s.id=m.id;s.key=key;peers.set(s.id,s);return tx(s,{k:'open',id:s.id});
   }
   if(m.k==='bye'){leave(s,true);return s.close()}
-  if(m.k==='rep'||m.k==='list'||m.k==='done')return lists(s,m);
+  if(m.k==='cnt'||m.k==='rep'||m.k==='list'||m.k==='done')return lists(s,m);
   if(!CID.test(m.cid))return;
   if(m.k==='req'){
     const e=miss.get(s.ip),n=e&&e.t>Date.now()?e.n:0,t=n<MISS_MAX&&typeof m.to==='string'&&ID.test(m.to)?peers.get(m.to):null;
@@ -94,7 +119,17 @@ function handle(s,m){
   else if(m.k==='close')unlink(m.cid,s);
 }
 
-const server=http.createServer((q,r)=>{r.writeHead(q.url==='/ws/health'?200:404,{'Content-Type':'text/plain'});r.end(q.url==='/ws/health'?'ok':'')});
+const server=http.createServer((q,r)=>{
+  const out=(c,t)=>{r.writeHead(c,{'Content-Type':'text/plain'});r.end(t)},u=new URL(q.url,'http://x');
+  if(u.pathname==='/ws/health')return out(200,'ok');
+  // /intern/…: nur für server/verwaltung.js auf demselben Rechner, Caddy leitet ausschließlich /ws weiter
+  if(u.pathname==='/intern/stand'){let raum=0;for(const id of peers.keys())if(ID.test(id))raum++;return out(200,JSON.stringify({raum,gast:links.size}))}
+  if(u.pathname==='/intern/erledigt'&&q.method==='POST'){
+    if(!owner({ip:'intern'},{key:q.headers['x-schluessel']}))return out(403,'');
+    try{reps=reps.filter(i=>i.id!==u.searchParams.get('id'));save(REP_F,JSON.stringify(reps));return out(200,'ok')}catch(e){return out(500,'')}
+  }
+  out(404,'');
+});
 const wss=new WebSocketServer({noServer:true,maxPayload:MAX_MSG,perMessageDeflate:false});
 server.on('upgrade',(q,sock,head)=>{
   sock.on('error',()=>{});
@@ -121,7 +156,7 @@ setInterval(()=>{
   for(const s of wss.clients){if(!s.alive){s.terminate();continue}s.alive=false;s.ping()}
   const now=Date.now();
   for(const [k,v] of held)if(v.t<now)held.delete(k);
-  for(const map of [miss,repN,keyN])for(const [k,v] of map)if(v.t<now)map.delete(k);
+  for(const map of [miss,repN,keyN,cntN])for(const [k,v] of map)if(v.t<now)map.delete(k);
 },PING_MS);
 
 /* Neue Version aus dem Repo: beenden, sobald niemand spielt – systemd startet den Dienst sofort neu */

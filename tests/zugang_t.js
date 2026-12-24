@@ -10,7 +10,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zugang-')),cf=path.join(dir,'Caddyfile'),SHOT=process.env.SHOT;
 /* Die echte Datei, nur Adresse, Pfad und Socket auf den Testrechner umgebogen */
 const conf=code=>fs.writeFileSync(cf,'{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\n'+fs.readFileSync(ROOT+'/server/Caddyfile','utf8').replace(/^\{[\s\S]*?^\}\n/m,'')
-  .replace('__DOMAIN__ {','http://party.localhost:'+WP+' {').replace('bind __IP__','bind 127.0.0.1').replace(/__CODE__/g,code).replace(/\/srv\/partybox\/app/g,ROOT).replace('unix//run/partybox/relay.sock','127.0.0.1:'+RP));
+  .replace('__DOMAIN__ {','http://party.localhost:'+WP+' {').replace('bind __IP__','bind 127.0.0.1').replace(/__CODE__/g,code).replace(/\/srv\/partybox\/app/g,ROOT).replace('unix//run/partybox/relay.sock','127.0.0.1:'+RP).replace(/unix\/\/run\/partybox-konten\/konten\.sock/g,'127.0.0.1:1'));
 let W,R;const webUp=async c=>{conf(c);W=spawn(CADDY,['run','--adapter','caddyfile','--config',cf],{stdio:'ignore',env:{...process.env,HOME:dir}});for(let i=0;i<50;i++){await sleep(100);if((await get('/'))[0])return}throw Error('Caddy startet nicht')};
 const webDown=()=>new Promise(r=>{W.once('exit',r);W.kill()});
 const get=(p,cookie,h)=>new Promise(r=>http.get({host:'127.0.0.1',port:WP,path:p,headers:{Host:HOST,...(cookie?{Cookie:cookie}:{}),...h}},s=>{let b='';s.on('data',d=>b+=d);s.on('end',()=>r([s.statusCode,b,s.headers]))}).on('upgrade',(s,k)=>{k.destroy();r([101,'',{}])}).on('error',()=>r([0,'',{}])));
@@ -31,13 +31,13 @@ const WS={Connection:'Upgrade',Upgrade:'websocket','Sec-WebSocket-Version':'13',
  r=await get('/f/'+CODE+'/app.webmanifest');let man={};try{man=JSON.parse(r[1])}catch(e){}ok(man.start_url==='/f/'+CODE&&man.scope==='/'&&/manifest\+json/.test(r[2]['content-type']),'App auf dem Home-Bildschirm startet über den Familien-Link');
 
  const b=await chromium.launch({args:['--no-sandbox']});
- const mk=async(l,p)=>{const c=await b.newContext({...devices['iPhone 13']});const s=await c.newPage();s.on('pageerror',e=>errs.push(l+': '+e.message));s.on('console',m=>{if(m.type()==='error'&&!/403|WebSocket|ERR_INTERNET/.test(m.text()))errs.push(l+': '+m.text())});await s.goto(U+p);return s};
+ const mk=async(l,p)=>{const c=await b.newContext({...devices['iPhone 13']});const s=await c.newPage();s.on('pageerror',e=>errs.push(l+': '+e.message));s.on('console',m=>{if(m.type()==='error'&&!/\/konto\/|\/css\/figur\//.test(m.location().url)&&!/403|WebSocket|ERR_INTERNET/.test(m.text()))errs.push(l+': '+m.text())});await s.goto(U+p);return s};
  console.log('== Sperrseite ==');
  const X=await mk('Fremd','/');if(SHOT)await X.screenshot({path:SHOT+'/gesperrt.png'});
  const msg=()=>X.evaluate(()=>document.getElementById('m').textContent);
- await X.fill('#c','ABCDE');await X.click('button');ok(/Raum-Code/.test(await msg()),'Raum-Code eingetippt: verständlicher Hinweis');
- await X.fill('#c','falsch22');await X.click('button');await X.waitForURL('**/f/FALSCH22');ok(/stimmt nicht/.test(await msg()),'Falscher Code: Meldung');
- await X.fill('#c',CODE.toLowerCase());await X.click('button');await X.waitForSelector('.start');ok(new URL(X.url()).pathname==='/','Richtiger Code (klein getippt): Spiel öffnet');
+ await X.fill('#c','ABCDE');await X.click('#f button');ok(/Raum-Code/.test(await msg()),'Raum-Code eingetippt: verständlicher Hinweis');
+ await X.fill('#c','falsch22');await X.click('#f button');await X.waitForURL('**/f/FALSCH22');ok(/stimmt nicht/.test(await msg()),'Falscher Code: Meldung');
+ await X.fill('#c',CODE.toLowerCase());await X.click('#f button');await X.waitForSelector('.start');ok(new URL(X.url()).pathname==='/','Richtiger Code (klein getippt): Spiel öffnet');
  console.log('== Raum ==');
  const H=await mk('Host','/f/'+CODE);await H.waitForSelector('.start');
  await H.evaluate(()=>onlineMenu());await H.fill('#myn','Anna');await H.evaluate(()=>netHostStart());await H.waitForFunction(()=>NET.host&&NET.code&&document.querySelector('.lbcode'));
@@ -46,7 +46,7 @@ const WS={Connection:'Upgrade',Upgrade:'websocket','Sec-WebSocket-Version':'13',
  if(SHOT)await H.screenshot({path:SHOT+'/raum.png'});
  const G=await mk('Gast',link.slice(U.length));await G.fill('#myn','Ben');await G.click('button:has-text("Mitspielen")');
  ok(await H.waitForFunction(()=>NET.m.length===2&&isOpen(NET.m[1]),null,{timeout:15000}).then(()=>true,()=>false),'Neuer Gast scannt den QR-Code und ist sofort im Raum');
- const D=await mk('Tipper','/#'+rc);await D.fill('#c',CODE);await D.click('button');await D.waitForSelector('#myn');ok(await D.evaluate(c=>location.hash==='#'+c,rc),'Raum-Code im Link übersteht das Freischalten');
+ const D=await mk('Tipper','/#'+rc);await D.fill('#c',CODE);await D.click('#f button');await D.waitForSelector('#myn');ok(await D.evaluate(c=>location.hash==='#'+c,rc),'Raum-Code im Link übersteht das Freischalten');
  console.log('== Offline und neuer Code ==');
  await X.evaluate(()=>navigator.serviceWorker.ready);await X.reload();await X.waitForSelector('.start');
  ok(await X.evaluate(()=>!!navigator.serviceWorker.controller&&document.querySelector('link[rel=manifest]').getAttribute('href').startsWith('/f/')),'Service Worker aktiv, eigenes Manifest gesetzt');

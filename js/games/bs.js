@@ -71,7 +71,7 @@ function bsPlace(){
   const left=G.ships.length-P.placed.length;
   let grid='<div></div>'+Array.from({length:n},(_,c)=>`<div class="bl">${BSL[c]}</div>`).join('');
   for(let r=0;r<n;r++){grid+=`<div class="bl">${r+1}</div>`;for(let c=0;c<n;c++){const i=r*n+c;grid+=`<button class="bc kx ${occ.has(i)?'sx sp'+bsNb(map,i,n):''}" onclick="bsPut(${r},${c})" aria-label="${bsLab(n,i)}"></button>`}}
-  scr(`${bsProg()}<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:8px">${av(G.pi[P.e])}<span class="sm">${esc(S.P[G.pi[P.e]])} platziert die Flotte</span></div>
+  scr(`${bsProg()}<div class="card bspl"><div class="row" style="align-items:center;gap:10px;margin-bottom:8px">${av(G.pi[P.e])}<span class="sm">${esc(S.P[G.pi[P.e]])} platziert die Flotte</span></div>
   <div class="bsf" style="margin-bottom:10px">${G.ships.map((l,i)=>`<span class="fl ${i<P.placed.length?'ok':''}">${'<i></i>'.repeat(l)}</span>`).join('')}</div>
   <p class="sm" style="margin:0 0 8px">${left?`Tippe auf das Startfeld für das Schiff mit ${G.ships[P.placed.length]} Feldern (es liegt ${P.dir==='h'?'nach rechts':'nach unten'}).`:'Alle Schiffe liegen. Prüfe die Flotte und tippe auf „Fertig“.'}</p>
   <div class="bsg" style="--n:${n}">${grid}</div>
@@ -108,7 +108,7 @@ function bsTurn(){
   <div class="sm" style="text-align:center;margin:8px 0">${G.over?'':`${esc(G.ents[t].name)} ${G.cpu&&t===1?'zielt …':'schießt auf das Gitter von '+esc(G.ents[e].name)}`}</div>
   ${G.msg?`<div class="bsm ${G.mc||''}">${G.msg}</div>`:''}
   <div class="bsg" style="--n:${n}">${grid}</div>
-  <div class="bsf" style="margin-top:10px"><span class="sm" style="margin-right:4px">Gegnerische Flotte</span>${G.fl[e].map(s=>`<span class="fl ${s.sunk?'sk':''}">${'<i></i>'.repeat(s.len)}</span>`).join('')}</div>${res}`);
+  <div class="bsf" style="margin-top:10px"><span class="sm" style="margin-right:4px">Gegnerische Flotte</span>${G.fl[e].map(s=>`<span class="fl ${s.sunk?'sk':''}">${'<i></i>'.repeat(s.len)}</span>`).join('')}</div>${res}`,'bs');
   if(!G.over&&G.cpu&&t===1&&!G.cb){G.cb=true;const g=G;setTimeout(()=>{if(G!==g||G.over)return;G.cb=false;G.cpuGo=true;bsShoot(bsCpuPick())},800)}
 }
 function bsApply(t,i){   // Schuss von Spieler t auf Feld i beim Gegner

@@ -17,14 +17,20 @@ function applyUpdate(){
 function settings(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];
   scr(`${topb('home()','Einstellungen')}
+  <div class="two top"><div><div class="card"><h2>Familienmodus</h2>${tg('fam','Mit Kindern oder Oma spielen','An = keine Trinkspiele, keine Schlucke und keine Fragen und Begriffe rund um Alkohol oder Derbes')}</div>
+  <div class="card"><h2>Effekte</h2>${tg('fx','Animationen &amp; Konfetti','Aus = ruhiger und akkuschonender')}${navigator.vibrate?tg('vib','Vibration'):''}${tg('sound','Ton','Ticken, Knall &amp; Jingles')}</div>
+  <div class="card"><h2>Farbwelt</h2><div class="chips">${[['feuer','Gold'],['neon','Flieder'],['ozean','Ozean']].map(t=>`<span class="chip ${C.theme===t[0]?'on':''}" onclick="setC('theme','${t[0]}')">${t[1]}</span>`).join('')}</div></div>
+  ${famOn()?'':`<div class="card"><h2>Trinkspiele (ab 18)</h2>${tg('drink','Kategorie „Trinkspiele“ anzeigen','Aus = Ich hab noch nie und Königsrunde verschwinden von der Startseite')}${tg('sips','Funktion „Schlucke verteilen“','Aus = keine Trink-Variante bei Arschkarte, Bluff, Wer würde am ehesten, Bombe, Reflex')}</div>`}
+  </div><div><div class="card"><h2>Eigene Fragen</h2><p class="sm" style="margin-top:-4px">Schreibt Fragen über eure Familie und Freunde. Sie kommen bei Arschkarte und Bluff dran.</p><button class="sec" onclick="ownScreen('')">${ic('pen')} Fragen schreiben${ownGet().length?' ('+ownGet().length+')':''}</button></div>
   <div class="card"><h2>Wiederholungssperre</h2><p class="sm" style="margin-top:-4px">Neues kommt immer zuerst. Was ihr schon hattet, ist so viele Tage gesperrt; ist nicht genug Auswahl da, kommt das am längsten Zurückliegende. Im Raum zählt auch, was die anderen Handys schon hatten.</p>
   <div class="row">${[0,3,7,15,30].map(d=>`<button class="${C.days===d?'':'sec'} sg" onclick="setC('days',${d})">${d?d+' Tage':'Aus'}</button>`).join('')}</div>
   <p class="sm" style="margin:12px 0 0">Gerade gesperrt: <b style="color:var(--tx)">${blocked()}</b> Einträge</p>
   <button class="sec" onclick="clearHist();toast('Verlauf zurückgesetzt');settings()">Verlauf zurücksetzen</button></div>
-  <div class="card"><h2>Eigene Fragen</h2><p class="sm" style="margin-top:-4px">Schreibt Fragen über eure Familie und Freunde. Sie kommen bei Arschkarte und Bluff dran.</p><button class="sec" onclick="ownScreen('')">${ic('pen')} Fragen schreiben${ownGet().length?' ('+ownGet().length+')':''}</button></div>
-  <div class="card"><h2>Familienmodus</h2>${tg('fam','Mit Kindern oder Oma spielen','An = keine Trinkspiele, keine Schlucke und keine Fragen und Begriffe rund um Alkohol oder Derbes')}</div>
-  ${famOn()?'':`<div class="card"><h2>Trinkspiele (ab 18)</h2>${tg('drink','Kategorie „Trinkspiele“ anzeigen','Aus = Ich hab noch nie und Königsrunde verschwinden von der Startseite')}${tg('sips','Funktion „Schlucke verteilen“','Aus = keine Trink-Variante bei Arschkarte, Bluff, Wer würde am ehesten, Bombe, Reflex')}</div>`}
-  <div class="card"><h2>Tastatur</h2><p class="sm" style="margin-top:-4px">Mit Magic Keyboard am iPad, am Mac und am PC:</p>
+  <div class="card"><h2>App &amp; Fragen</h2><p class="sm" style="margin-top:-4px">Version <b style="color:var(--tx)">${APP_VERSION}</b> · ${[].concat(Q,...Object.values(QX)).length} feste Fragen plus automatisch erzeugte · ${BQ.length} Bluff-Fragen · ${Object.values(PW).reduce((a,l)=>a+l.length,0)} Pantomime-Begriffe</p>
+  <div id="upd" class="sm" style="margin:8px 0"></div><button class="sec" onclick="checkUpdate()">${ic('sync')} Auf Update prüfen</button></div>
+  ${rpKey()?`<div class="card"><h2>Gemeldete Fragen</h2><p class="sm" style="margin-top:-4px">Nur auf deinem Gerät sichtbar.</p><button class="sec" onclick="rpList()">${ic('flag')} Liste ansehen</button></div>`:''}
+  <div class="card"><h2>Online</h2><p class="sm" style="margin-top:-4px">Klappt das Zusammenspielen nicht (z.&nbsp;B. in verschiedenen WLANs)? Der Test zeigt, ob dieses Netz die Verbindung durchlässt.</p><button class="sec" onclick="netDiag()">${ic('wifi')} Verbindungstest</button></div>
+  <div class="card tast"><h2>Tastatur</h2><p class="sm" style="margin-top:-4px">Mit Magic Keyboard am iPad, am Mac und am PC:</p>
   <div class="sm" style="line-height:2.1">
   <span class="kbd">Tab</span> springt durch Knöpfe, <span class="kbd">Enter</span> / <span class="kbd">Leertaste</span> löst aus<br>
   <span class="kbd">Enter</span> Haupt-Knopf (Weiter, Los geht's, Nächste Frage …)<br>
@@ -34,26 +40,21 @@ function settings(){
   Galgenmännchen: Buchstaben tippen · Codeknacker: <span class="kbd">1</span>–<span class="kbd">6</span> Farbe, <span class="kbd">⌫</span> löschen · Drei gewinnt: <span class="kbd">1</span>–<span class="kbd">9</span> Feld<br>
   Wellenlänge: <span class="kbd">←</span> <span class="kbd">→</span> Marker (mit <span class="kbd">Shift</span> in 5er-Schritten)<br>
   <span class="kbd">I</span> Info (?), <span class="kbd">S</span> Überspringen, <span class="kbd">T</span> Tabu, <span class="kbd">F</span> Falsch (Bombe)<br>
-  <span class="kbd">Esc</span> Hauptmenü / Fenster schließen</div></div>
-  <div class="card"><h2>Effekte</h2>${tg('fx','Animationen &amp; Konfetti','Aus = ruhiger und akkuschonender')}${tg('vib','Vibration')}${tg('sound','Ton','Ticken, Knall &amp; Jingles')}</div>
-  <div class="card"><h2>App &amp; Fragen</h2><p class="sm" style="margin-top:-4px">Version <b style="color:var(--tx)">${APP_VERSION}</b> · ${[].concat(Q,...Object.values(QX)).length} feste Fragen plus automatisch erzeugte · ${BQ.length} Bluff-Fragen · ${Object.values(PW).reduce((a,l)=>a+l.length,0)} Pantomime-Begriffe</p>
-  <div id="upd" class="sm" style="margin:8px 0"></div><button class="sec" onclick="checkUpdate()">${ic('sync')} Auf Update prüfen</button></div>
-  ${rpKey()?`<div class="card"><h2>Gemeldete Fragen</h2><p class="sm" style="margin-top:-4px">Nur auf deinem Gerät sichtbar.</p><button class="sec" onclick="rpList()">${ic('flag')} Liste ansehen</button></div>`:''}
-  <div class="card"><h2>Online</h2><p class="sm" style="margin-top:-4px">Klappt das Zusammenspielen nicht (z.&nbsp;B. in verschiedenen WLANs)? Der Test zeigt, ob dieses Netz die Verbindung durchlässt.</p><button class="sec" onclick="netDiag()">${ic('wifi')} Verbindungstest</button></div>
-  <div class="card"><h2>Farbwelt</h2><div class="chips">${[['feuer','Gold'],['neon','Flieder'],['ozean','Ozean']].map(t=>`<span class="chip ${C.theme===t[0]?'on':''}" onclick="setC('theme','${t[0]}')">${t[1]}</span>`).join('')}</div></div>`);
+  <span class="kbd">Esc</span> Hauptmenü / Fenster schließen</div></div></div></div>`);
 }
 
 /* ---------- Spiel-Setup ---------- */
 function gameSetup(id){
   setLive(false);stopAll();CUR=id;const d=GAMES[id];TH=d.c;
   scr(`${topb('home()')}
-  <div class="gpan" style="${gbg(id)}">${gico(id,150)}<h1>${d.name}</h1><p>${d.tag}</p></div>
+  <div class="two top setup"><div class="gl"><div class="gpan" style="${gbg(id)}">${gico(id,150)}<h1>${d.name}</h1><p>${d.tag}</p></div>
   <button class="go" onclick="startSession('${id}')">Los geht's</button>
   <p class="gdesc">${d.desc}</p>
-  ${NET.host?'<p class="sm" style="text-align:center;margin:6px 0 0">'+ic('eye')+' Deine Mitspieler sehen live mit, was du hier einstellst – redet gern darüber!</p>':''}
-  ${d.teams?modeCard():''}
-  <div class="card"><h2>Einstellungen</h2>${d.opts()}${DRKV.includes(id)?drinkChip(id):''}</div>
-  <div class="card" style="padding:14px 18px"><details><summary>Regeln</summary>${d.rules}</details></div>`);
+  ${dauHTML(id)}
+  <div class="card grule" style="padding:14px 18px"><details><summary>Regeln</summary>${d.rules}</details></div>
+  ${NET.host?'<p class="sm honly" style="text-align:center;margin:6px 0 0">'+ic('eye')+' Deine Mitspieler sehen live mit, was du hier einstellst – redet gern darüber!</p>':''}
+  </div><div>${d.teams?modeCard():''}
+  <div class="card"><h2>Einstellungen</h2>${d.opts()}${DRKV.includes(id)?drinkChip(id):''}</div></div></div>`);
 }
 const teamOn=()=>S.mode==='team'&&S.names.length>=4&&CUR&&GAMES[CUR].teams;
 function setMode(m){S.mode=m;keepScroll(()=>gameSetup(CUR))}

@@ -46,7 +46,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
 
  console.log('== 2) Wellenlänge online: alle müssen zustimmen ==');
  await H.evaluate(()=>{OPT.wave.rounds=1;home();pickGame('wave');startSession('wave')});await sleep(500);
- await H.evaluate(()=>{waGuess()});await sleep(500);
+ await H.evaluate(()=>{G.team=true;G.tm=[[0,1,2]];G.tof=[0,0,0];G.ents=G.ents.slice(0,1);G.pts=[0];G.e=0;waGuess()});await sleep(500);   // ein Team rät gemeinsam (jeder gegen jeden: ablauf_t)
  ok(await H.evaluate(()=>G.a===0&&G.gu.join()==='1,2'),'Hinweisgeber ist Hosti, Rater sind Anna und Ben');
  ok(await A.evaluate(()=>!!document.getElementById('wab')),'Annas Bildschirm hat "Ich stimme zu"');
  await A.click('#wab');await sleep(400);
@@ -63,7 +63,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await H.evaluate(()=>G.pts.reduce((a,x)=>a+x,0)>=0),'Punkte vergeben');
  // getrennter Rater zählt nicht
  await H.evaluate(()=>{G.t++;waHand()});await sleep(400);
- await H.evaluate(()=>{G.a=0;waGuess()});await sleep(300);
+ await H.evaluate(()=>{G.a=0;G.e=0;waGuess()});await sleep(300);
  await B.evaluate(()=>NET.conn.close());await sleep(500);
  await A.click('#wab');await sleep(900);
  ok(await H.evaluate(()=>!document.getElementById('wab')),'Getrennter Rater (Ben) wird nicht abgewartet');

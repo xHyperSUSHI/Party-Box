@@ -34,7 +34,7 @@ const rep=(o,ip)=>call(Object.assign({k:'rep',g:'arsch',q:'Frage?',a:'42',r:0,x:
 
  console.log('== Im Spiel ==');
  const b=await chromium.launch({args:['--no-sandbox']});
- const mk=async(l,h,init)=>{const c=await b.newContext({...devices['iPhone 13']});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>errs.push(l+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/WebSocket|favicon/.test(m.text()))errs.push(l+': '+m.text())});await p.goto(URL+(h||''));await p.waitForSelector('#app .screen');return p};
+ const mk=async(l,h,init)=>{const c=await b.newContext({...devices['iPhone 13']});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>errs.push(l+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!m.location().url.includes('/konto/')&&!/WebSocket|favicon/.test(m.text()))errs.push(l+': '+m.text())});await p.goto(URL+(h||''));await p.waitForSelector('#app .screen');return p};
  const shot=async(p,n)=>{if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/'+n+'.png'})};
  const H=await mk('Host');await H.evaluate(()=>onlineMenu());await H.fill('#myn','Anna');await H.evaluate(()=>netHostStart());
  await H.waitForFunction(()=>NET.host&&NET.code);const code=await H.evaluate(()=>NET.code);

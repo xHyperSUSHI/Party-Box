@@ -1,8 +1,10 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v26';
+const CACHE='pbox-v35';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
-const FIGUR='pbox-figur-v2';
+const FIGUR='pbox-figur-v1';
+/* Karten von „Kein Alibi“ (css/bild/krimi/): ebenso, werden beim ersten Ansehen gespeichert. Ändert sich ein vorhandenes Bild, hier erhöhen. */
+const KARTEN='pbox-karten-v1';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -14,6 +16,9 @@ const ASSETS=[
   'css/style.css',
   'css/figur.css',
   'css/raum.css',
+  'css/geraete.css',
+  'css/ablauf.css',
+  'css/krimi.css',
   'css/fonts/red-hat-display.woff2',
   'css/fonts/red-hat-text.woff2',
   'css/bild/arsch.webp',
@@ -42,6 +47,7 @@ const ASSETS=[
   'css/bild/hang.webp',
   'css/bild/hero.webp',
   'css/bild/hilo.webp',
+  'css/bild/krimi.webp',
   'css/bild/kings.webp',
   'css/bild/memo.webp',
   'css/bild/most.webp',
@@ -62,6 +68,7 @@ const ASSETS=[
   'js/01-core.js',
   'js/02-fragen.js',
   'js/03-fragen-kategorien.js',
+  'js/03-vergleiche.js',
   'js/04-info.js',
   'js/05-woerter-twists.js',
   'js/05-familienmodus.js',
@@ -72,6 +79,7 @@ const ASSETS=[
   'js/09-charakter.js',
   'js/09-raum.js',
   'js/10-eigene-fragen.js',
+  'js/11-ablauf.js',
   'js/games/arsch.js',
   'js/games/pant.js',
   'js/games/spy.js',
@@ -92,6 +100,11 @@ const ASSETS=[
   'js/games/dots.js',
   'js/games/slf.js',
   'js/games/bs.js',
+  'js/games/krimi-orte.js',
+  'js/games/krimi-faelle.js',
+  'js/games/krimi-logik.js',
+  'js/games/krimi-bild.js',
+  'js/games/krimi.js',
   'js/40-kategorien-trinken.js',
   'js/games/never.js',
   'js/games/kings.js',
@@ -106,24 +119,27 @@ const ASSETS=[
   'js/62-diagnose.js',
   'js/63-eingaben.js',
   'js/64-melden.js',
+  'js/65-konto.js',
+  'js/66-zaehlen.js',
   'js/99-boot.js'
 ];
 const INDEX=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'no-cache'})).then(r=>{if(!r.ok)throw new Error(a);return c.put(new URL(a,self.registration.scope).href,r)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==FIGUR).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==FIGUR&&x!==KARTEN).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;   // PeerJS/WebSocket und alles Fremde läuft am Cache vorbei
   if(u.searchParams.has('c'))return;      // Update-Prüfung der App: immer echt ans Netz (offline soll sie scheitern)
-  if(u.pathname.includes('/css/figur/')){
-    e.respondWith(caches.open(FIGUR).then(async c=>{
+  const fest=u.pathname.includes('/css/figur/')?FIGUR:u.pathname.includes('/css/bild/krimi/')?KARTEN:'';
+  if(fest){
+    e.respondWith(caches.open(fest).then(async c=>{
       const hit=await c.match(r.url);if(hit)return hit;
       const res=await fetch(r);if(res.ok&&res.type==='basic')c.put(r.url,res.clone());return res;
     }));return;
   }
-  const isIndex=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
+  const isIndex=u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
     try{

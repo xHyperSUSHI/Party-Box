@@ -44,7 +44,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  console.log('== Falscher Code ==');
  const F=await mk('Falsch');await tap(F,'Mitspielen');await F.fill('#jc','ZZZZZ');await F.fill('#myn','Eva');await tap(F,'Mitspielen');await sleep(200);
  await F.evaluate(()=>netClientFail('Test'));await tap(F,'Code nochmal');ok(await F.evaluate(()=>document.getElementById('jc').value==='ZZZZZ'&&document.getElementById('myn').value==='Eva'),'Code nochmal eingeben: Eingaben sind noch da');
- await tap(F,'Zurück');ok(await F.evaluate(()=>!!document.querySelector('.start')),'Zurück führt zum Einstieg');
+ await F.locator('[aria-label="Zurück"]').first().tap();ok(await F.evaluate(()=>!!document.querySelector('.start')),'Zurück führt zum Einstieg');
 
  console.log('== Ein Handy ==');
  const L=await mk('Lokal');await tap(L,'Ein Handy');await sleep(300);await shot(L,'spieler');

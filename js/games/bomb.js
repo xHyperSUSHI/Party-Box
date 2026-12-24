@@ -5,7 +5,7 @@ const FUSE={kurz:[10,22],mittel:[20,40],lang:[35,65]};
 GAMES.bomb={name:'Heiße Bombe',e:'💣',tag:'Schnell antworten, sonst Bumm',c:['#f97316','#dc2626'],min:2,teams:true,
   desc:'Eine Kategorie, eine tickende Bombe. Sag etwas Passendes und gib das Handy weiter – wie lang die Zündschnur ist, weiß keiner.',
   rules:'Eine Kategorie erscheint, die Bombe tickt. Wer dran ist, nennt <b>laut</b> einen passenden Begriff (nichts doppelt, nichts wiederholen) und tippt „Weitergeben“. Wenn die Bombe explodiert, hat der aktuelle Spieler (oder sein Team) einen Knall kassiert. Am Ende gewinnt, wer die <b>wenigsten Explosionen</b> hat. Im Teammodus wechseln sich die Teams ab.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Bomben (Runden)</p>${seg('bomb','rounds',[3,5,8,12])}<p class="sm" style="margin:14px 0 8px">Zündschnur</p>${seg('bomb','fuse',['kurz','mittel','lang'],v=>({kurz:'Kurz',mittel:'Mittel',lang:'Lang'})[v])}`,
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Bomben (Runden)</p>${seg('bomb','rounds',[3,5,8,12])}<p class="sm" style="margin:14px 0 8px">Zündschnur</p>${seg('bomb','fuse',['kurz','mittel','lang'],v=>({kurz:'Kurz',mittel:'Mittel',lang:'Lang'})[v])}<p class="sm" style="margin:14px 0 0">Am besten mit Ton. Hört ihr kein Ticken, ist das Handy leise oder stumm geschaltet.</p>`,
   start:boStart};
 function boStart(){G.r=0;G.rounds=G.o.rounds;G.cats=ordered(famList(BC),c=>c,'c');boRound()}
 function boRound(){
@@ -59,9 +59,9 @@ function boBoom(){
   clearInterval(G.iv);flash('radial-gradient(circle,rgba(255,160,40,.8),rgba(255,46,77,.4) 50%,transparent 75%)');sfx.boom();
   const e=eOf(G.hold);G.pts[e]++;
   const last=G.r+1>=G.rounds;
-  scr(`${prg(G.r+1,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div style="font-size:90px;animation:pop .5s both">${gico('bomb',110)}</div>${figRow([[G.hold,-1,'']],.35)}<div class="big" style="color:var(--red2)">BUMM!</div><p style="margin:6px 0 0"><b style="color:var(--tx)">${esc(S.P[G.hold])}</b>${G.team?` (Team ${TN[e][1]})`:''} hatte die Bombe in der Hand.</p></div>
+  scr(`${prg(G.r+1,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card ans"><div style="font-size:90px;animation:pop .5s both">${gico('bomb',110)}</div>${figRow([[G.hold,-1,'']],.35)}<div class="big" style="color:var(--red2)">BUMM!</div><p style="margin:6px 0 0"><b style="color:var(--tx)">${esc(S.P[G.hold])}</b>${G.team?` (Team ${TN[e][1]})`:''} hatte die Bombe in der Hand.</p></div></div><div>
   ${G.o.drink?drinkBox([esc(S.P[G.hold])+' trinkt 2 Schlucke']):''}${boardHTML(G.pts,{label:'Explosionen (weniger ist besser)',unit:''})}
-  <button onclick="${last?'boFinish()':'G.r++;boRound()'}">${last?'Endergebnis':'Nächste Bombe'}</button>`);
+  <button onclick="${last?'boFinish()':'G.r++;boRound()'}">${last?'Endergebnis':'Nächste Bombe'}</button></div></div>`);
 }
 function boFinish(){finish({asc:true,unit:''})}
 

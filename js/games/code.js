@@ -1,5 +1,6 @@
 /* ---------- Codeknacker ---------- */
-const CKC=['🔴','🟠','🟡','🟢','🔵','🟣'];
+/* Farben als Scheibe mit Ziffer: auch mit Rot-Grün-Schwäche unterscheidbar, die Ziffer ist zugleich die Taste */
+const CKC=['#e5484d','#f28a2e','#f5d547','#3fae6b','#4a86e8','#9b6be0'].map((c,i)=>`<em class="cks" style="background:${c}">${i+1}</em>`);
 OPT.code={rounds:1};
 GAMES.code={name:'Codeknacker',e:'🔐',tag:'Knack den Farbcode',c:['#14b8a6','#2563eb'],min:1,teams:false,
   desc:'Ein geheimer Code aus vier Farben – knacke ihn mit möglichst wenigen Versuchen.',
@@ -25,10 +26,10 @@ function ckScreen(){
   const rows=G.hist.map((h,i)=>`<div class="ckr"><span class="sm" style="width:18px">${i+1}</span>${h.g.map(c=>`<i class="ckd">${CKC[c]}</i>`).join('')}${ckPegs(h)}</div>`).join('');
   const cur=`<div class="ckr cur"><span class="sm" style="width:18px">${G.hist.length+1}</span>${[0,1,2,3].map(i=>`<i class="ckd">${G.gu[i]!=null?CKC[G.gu[i]]:'<u></u>'}</i>`).join('')}</div>`;
   scr(`${ckProg()}<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:8px">${av(G.who)}<span class="sm">${esc(S.P[G.who])} · Versuch ${G.hist.length+1} von 10</span></div>
-  ${rows}${cur}
+  <div class="two top"><div>${rows}${cur}</div><div>
   <div class="ckpal">${CKC.map((e,c)=>`<button class="ckp kx" data-kn="${c+1}" onclick="ckPick(${c})" aria-label="Farbe ${c+1}">${e}</button>`).join('')}</div>
   <div class="row"><button class="sec" id="ckdel" onclick="ckDel()">⌫ Löschen</button><button class="ok" onclick="ckCheck()">Prüfen</button></div>
-  <p class="sm" style="margin:10px 0 0"><b class="pg b"></b> richtige Farbe, richtiger Platz · <b class="pg w"></b> richtige Farbe, falscher Platz</p></div>`);
+  <p class="sm" style="margin:10px 0 0"><b class="pg b"></b> richtige Farbe, richtiger Platz · <b class="pg w"></b> richtige Farbe, falscher Platz</p></div></div></div>`);
 }
 function ckPick(c){if(G.gu.length<4){G.gu.push(c);sfx.pop();ckScreen()}}
 function ckDel(){if(G.gu.length){G.gu.pop();ckScreen()}}
@@ -43,10 +44,10 @@ function ckDone(ok){
 }
 function ckResult(){
   const last=G.k+1>=G.rounds*G.n;
-  scr(`${ckProg()}<div class="card ans"><div style="font-size:46px">${G.okk?gico('code',96):ic('lock')}</div><div class="big" style="font-size:26px">${G.okk?`${esc(S.P[G.who])} knackt den Code in ${G.tries} ${G.tries==1?'Versuch':'Versuchen'}!`:`${esc(S.P[G.who])} schafft es nicht`}</div>
+  scr(`${ckProg()}<div class="two"><div><div class="card ans"><div style="font-size:46px">${G.okk?gico('code',96):ic('lock')}</div><div class="big" style="font-size:26px">${G.okk?`${esc(S.P[G.who])} knackt den Code in ${G.tries} ${G.tries==1?'Versuch':'Versuchen'}!`:`${esc(S.P[G.who])} schafft es nicht`}</div>
   <div class="ckr" style="justify-content:center">${G.sec.map(c=>`<i class="ckd">${CKC[c]}</i>`).join('')}</div><div class="sm">So lautete der Code</div></div>
-  ${boardHTML(G.pts,{label:'Versuche gesamt (weniger ist besser, nicht geknackt = 11)',unit:''})}
-  <button onclick="G.k++;ckNext()">${last?'Endergebnis':'Weiter'}</button>`);
+  </div><div>${boardHTML(G.pts,{label:'Versuche gesamt (weniger ist besser, nicht geknackt = 11)',unit:''})}
+  <button onclick="G.k++;ckNext()">${last?'Endergebnis':'Weiter'}</button></div></div>`);
   if(G.okk){sfx.win();confetti(60,GOLD)}else sfx.bad();
 }
 

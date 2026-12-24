@@ -36,7 +36,7 @@ function bSubmit(){
   G.fk.push({pi:G.i,text:v,n:norm(v)});tmrHide();bNextW();
 }
 function bBuild(){
-  const map={};
+  const map=Object.create(null);
   G.fk.forEach(f=>{(map[f.n]=map[f.n]||{text:f.text,real:false,authors:[]}).authors.push(f.pi)});
   G.opts=shuffle(Object.values(map).concat([{text:G.q[1],real:true,authors:[]}]));
   G.votes=[];G.i=G.au===0?1:0;   // Verfasser einer eigenen Frage kennt die Antwort und stimmt nicht ab
@@ -69,8 +69,9 @@ function bVote(){
 function bNextV(){G.i++;if(G.i===G.au)G.i++;if(G.i<S.P.length)hand(G.i,'Welche Antwort ist die echte?',bVote,bProg());else bResult()}
 function bVoteUp(){tmrHide();sfx.bad();vib([60,40,60]);G.votes[G.i]=null;toast('Zeit um – keine Stimme');bNextV()}
 function bPick(k,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.votes[G.i]=k;bNextV()},400);
+  setTimeout(()=>{if(G!==g)return;G.votes[G.i]=k;bNextV()},400);
 }
 function bResult(){
   const gain=S.P.map(()=>0);
@@ -79,11 +80,11 @@ function bResult(){
   gain.forEach((g,i)=>G.pts[i]+=g);
   const last=G.r+1>=G.rounds;
   const order=G.opts.map((o,k)=>k).sort((a,b)=>(G.opts[b].real?1:0)-(G.opts[a].real?1:0));
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card"><div class="q" style="font-size:19px">${esc(G.q[0])}</div></div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card"><div class="q" style="font-size:19px">${esc(G.q[0])}</div></div>
   ${order.map((k,j)=>{const o=G.opts[k],vs=G.votes.map((v,i)=>v===k?i:-1).filter(i=>i>=0);
     return `<div class="res ${o.real?'best':''}" style="--d:${(.3+j*.5).toFixed(2)}s"><div class="rh"><div class="nm" style="font-size:18px">${esc(o.text)}${o.real?'<span class="tag b">✓ ECHT</span>':''}</div></div>
-    <div class="sm" style="margin-top:6px">${o.real?'':`Erfunden von <b style="color:var(--tx)">${o.authors.map(a=>esc(S.P[a])).join(', ')}</b><br>`}Gewählt von: ${vs.length?vs.map(i=>esc(S.P[i])).join(', '):'niemandem'}</div></div>`}).join('')}
-  <div class="late" style="--d:${.3+order.length*.5+.3}s">${G.o.drink?drinkBox(bDrink()):''}${nw.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Antwort geschrieben: ${nw.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${figRow(S.P.map((p,i)=>{const o=G.votes[i]==null?null:G.opts[G.votes[i]];return [i,gain[i]?1:o&&!o.real?-1:0,gain[i]?`<em>+${gain[i]}</em>`:o&&!o.real?'reingefallen':'']}),.3+order.length*.5+.3)}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;bRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>${G.q.own?(G.au==null?'':`<p class="sm" style="text-align:center">${ic('pen')} Frage von ${esc(S.P[G.au])}, hat nicht mit abgestimmt</p>`):rpBtn('bluff',G.q[0],G.q[1])}</div>`);
+    <div class="sm" style="margin-top:6px">${o.real?'':`Erfunden von <b style="color:var(--tx)">${o.authors.map(a=>esc(S.P[a])).join(', ')}</b><br>`}Gewählt von: ${vs.length?vs.map(i=>esc(S.P[i])).join(', '):'niemandem'}</div></div>`}).join('')}</div><div>
+  <div class="late" style="--d:${.3+order.length*.5+.3}s">${G.o.drink?drinkBox(bDrink()):''}${nw.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Antwort geschrieben: ${nw.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${figRow(S.P.map((p,i)=>{const o=G.votes[i]==null?null:G.opts[G.votes[i]];return [i,gain[i]?1:o&&!o.real?-1:0,gain[i]?`<em>+${gain[i]}</em>`:o&&!o.real?'reingefallen':'']}),.3+order.length*.5+.3)}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;bRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>${G.q.own?(G.au==null?'':`<p class="sm" style="text-align:center">${ic('pen')} Frage von ${esc(S.P[G.au])}, hat nicht mit abgestimmt</p>`):rpBtn('bluff',G.q[0],G.q[1])}</div></div></div>`);
   setTimeout(()=>{confetti(60,GOLD);sfx.ok()},400);
 }
 

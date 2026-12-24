@@ -7,7 +7,7 @@ const FAMNO=new Set([
 // Bluff
 "Wie heißt das japanische Getränk aus vergorenem Reis?","Wie nennt man das Sammeln von Bierdeckeln?","Wie heißt die Krippenfigur aus Katalonien, die gerade ihr großes Geschäft verrichtet?","Wie nennt man die Lehre vom Wein?",
 "Vervollständige das Zitat: „Es ist ein Brauch von altersher: Wer Sorgen hat, hat auch …“","Vervollständige das Zitat: „Rotwein ist für alte Knaben eine von den besten …“",
-"Was bedeutet das Wort „Hurenkind“ laut Duden? (kurz erklären)","Was bedeutet das Wort „Techtelmechtel“ laut Duden? (kurz erklären)",
+"Was bedeutet das Wort „Hurenkind“? (kurz erklären)","Was bedeutet das Wort „Techtelmechtel“? (kurz erklären)",
 // Pantomime
 "Gipfelbier",
 // Tabu

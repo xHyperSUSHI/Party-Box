@@ -24,16 +24,16 @@ function hgRound(){const [c,w]=G.pool[G.r];mark('g',w);G.cat=c;G.word=w;G.gs=[];
 const HGP=['M10 132H80M30 132V14','M30 14H85M85 14V32','M85 32m-10 10a10 10 0 1 0 20 0a10 10 0 1 0 -20 0','M85 52V88','M85 60L68 76','M85 60L102 76','M85 88L70 112','M85 88L100 112'];
 function hgScreen(){
   const n=S.P.length,w=G.word,rows=['QWERTZUIOP','ASDFGHJKL','YXCVBNM'];
-  const gal=`<svg viewBox="0 0 120 140" class="hgs" aria-label="${G.wr} von 8 Fehlern" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${HGP.slice(0,G.wr).map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+  const gal=`<svg viewBox="0 0 120 140" class="hgs" aria-label="${G.wr} von 8 Fehlern" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${HGP.map((d,i)=>`<path d="${d}"${i<G.wr?'':' opacity=".13"'}/>`).join('')}</svg>`;
   const word=w.split('').map(ch=>{const up=G.gs.includes(ch);return `<span class="hl ${!up&&G.res==='lost'?'miss':''}">${up||G.res?ch:'&nbsp;'}</span>`}).join('');
   const keys=rows.map(r=>`<div class="hgr">${r.split('').map(L=>{const used=G.gs.includes(L),hit=used&&w.includes(L);return `<button class="hgk kx ${used?(hit?'hit':'bad'):''}" data-l="${L}" ${used||G.res?'disabled':''} onclick="hgGuess('${L}')">${L}</button>`}).join('')}</div>`).join('');
   const last=G.r+1>=G.rounds;
   const res=G.res?`<div class="card ans"><div style="font-size:46px">${G.res==='won'?gico('pokal',96):gico('hang',96)}</div><div class="big" style="font-size:26px">${G.res==='won'?`${esc(S.P[G.cur])} löst das Wort!`:'Das Männchen ist fertig'}</div><div class="sm">Gesucht war: <b>${w}</b></div><button onclick="hgNext()">${last?'Endergebnis':'Nächstes Wort'}</button></div>`:'';
   scr(`${prg(G.r+(G.res?1:0),G.rounds,`Wort ${G.r+1} von ${G.rounds} · ${esc(oe(G.cat))}`)}${n>1?clsHead(' P'):`<div class="sm" style="margin:6px 0">Punkte: <b>${G.pts[0]}</b></div>`}
   <div id="hg"><div class="row" style="align-items:center;justify-content:center;gap:14px"><div class="hgw">${gal}</div><div class="sm">Fehler<br><b style="font-size:26px;color:var(--tx)">${G.wr}</b> / 8</div></div>
-  <div class="hword">${word}</div>
+  <div class="hword" style="--l:${w.length}">${word}</div>
   ${G.res?'':`<div class="sm" style="text-align:center;margin:2px 0 10px">${n>1?`${esc(S.P[G.cur])} ist dran`:'Tippe einen Buchstaben'}</div>`}
-  ${keys}</div>${res}`);
+  ${keys}</div>${res}`,'hang');
 }
 function hgGuess(L){
   if(G.res||!/^[A-Z]$/.test(L)||G.gs.includes(L))return;

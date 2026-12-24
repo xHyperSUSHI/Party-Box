@@ -2,10 +2,10 @@
 const _hand=window.hand;
 window.hand=function(pi,msg,go,pr,tag){
   if(!NET.host)return _hand.apply(this,arguments);
-  ACT=pi;PERM=null;WAIT=waitHTML(pi,pr,tag);HF=go;
+  ACT=pi;PERM=null;WAITF=null;WAIT=waitHTML(pi,pr,tag);HF=go;
   go();syncViews();
 };
-const PUBW=['neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn'];
+const PUBW=['neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','waRevealAll','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn','kaRun','kaResult'];
 const PERMS={
   spyTalk:()=>'all',
   waGuess:()=>'all',

@@ -9,7 +9,7 @@ function joinScreen(code){
   <button onclick="netJoinStart('${esc(code)}')">Mitspielen</button>${profMini('join:'+esc(code))}</div>`);
   const e=$(code?'myn':'jc');if(e&&!e.value)e.focus();
 }
-function joinCancel(){JCODE='';history.replaceState(null,'',location.pathname);startScreen()}
+function joinCancel(){JCODE='';lostInfo=null;sessClear();history.replaceState(null,'',location.pathname);startScreen()}
 function jcIn(e){   // Code vollständig → weiter zum Namen (falls noch keiner da ist)
   JCODE=e.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(JCODE.length===APP_CODE_LEN){const n=$('myn');if(n&&!n.value)n.focus()}
@@ -73,18 +73,18 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function netClientLost(){
   const code=NET.code,name=NET.name;
   netCleanup();lostInfo={code,name};
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin('${esc(code)}','${esc(name)}')">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin(NET.code,NET.name)">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
 }
 function netLeave(){
   if(!NET.client)return;lostInfo=null;sessClear();
   netCleanup();joinCancel();
 }
 function netCleanup(){
-  hbStop();netWaitStop();tmrHide();
+  hbStop();netWaitStop();tmrHide();NET.jid=(NET.jid||0)+1;   // laufende Beitrittsversuche sind damit ungültig
   try{NET.conn&&NET.conn.close()}catch(e){}
   try{NET.peer&&NET.peer.destroy()}catch(e){}
   NET.on=false;NET.client=false;NET.conn=null;NET.peer=null;NET.got=false;
-  document.body.classList.remove('cl','noperm','live');$('lv').style.display='none';
+  document.body.classList.remove('cl','noperm','live');werZeigt('');$('lv').style.display='none';
 }
 /* HTML vom Host einsetzen: Handler entschärfen (Klicks gehen an den Host) */
 function strip(root){
@@ -99,10 +99,15 @@ function parseInto(el,html){
   strip(t.content);
   el.replaceChildren(t.content);
 }
+/* Kleiner Hinweis unten auf Mitspieler-Geräten: worauf gerade gewartet wird (erscheint verzögert, damit er bei schnellen Zügen nicht flackert) */
+function werZeigt(t){
+  let e=$('wer');if(e&&e.textContent===t)return;if(e)e.remove();if(!t)return;
+  e=document.createElement('div');e.id='wer';e.textContent=t;document.body.appendChild(e);
+}
 function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollbild anfordern, höchstens alle 3 s
   const n=Date.now();if(NET.rsT&&n-NET.rsT<3000)return;NET.rsT=n;NET.mm=0;sendC({ty:'resync'});
 }
-function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep()}
+function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep();kaSeek()}
 function netClientData0(d){
   if(!d||typeof d!=='object')return;
   NET.lastHost=Date.now();NET.got=true;if(NET.wait)netWaitStop();
@@ -113,13 +118,13 @@ function netClientData0(d){
     if(P.c===P.n){NET.parts=null;let o=null;try{o=JSON.parse(P.a.join(''))}catch(e){}if(o&&typeof o==='object'&&o.t!=='part')netClientData0(o)}
     return;
   }
-  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent=NET.code+' · '+d.name}sessSave()}
+  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;document.body.dataset.me=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent=NET.code+' · '+d.name}sessSave()}
   else if(d.t==='hb'){
     if(d.q!=null&&NET.rq!=null&&d.q!==NET.rq){if(++NET.mm>=2)netResync()}else NET.mm=0;
   }
   else if(d.t==='full'||d.t==='wait'){
     NET.rq=d.q==null?null:d.q;NET.mm=0;
-    parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;
+    const k=scrKey(),y=app.scrollTop;parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=k&&scrKey()===k?y:0;
     if(d.t==='full'&&NET.perm){const i=app.querySelector('input.num,input.txt');if(i)setTimeout(()=>{try{i.focus()}catch(e){}},120)}
   }
   else if(d.t==='mut'&&Array.isArray(d.ops)){
@@ -135,14 +140,15 @@ function netClientData0(d){
   }
   else if(d.t==='own'){
     NET.rq=d.q==null?null:d.q;NET.mm=0;
-    parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;
+    parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;karteMerken(app);
     setTimeout(()=>{const i=app.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},120);
   }
+  else if(d.t==='ka')kaRace(d.s);
   else if(d.t==='err'){toast(String(d.m||'Ungültig'));vib(60)}
   else if(d.t==='tm'){if(d.off)tmrHide();else tmrShow(+d.ms||0,()=>autoSub('#app'))}
   else if(d.t==='stat'&&d.r&&typeof d.r==='object'){statRecord(NET.name,String(d.g||''),{w:d.r.w?1:0,p:d.r.p,x:d.r.x&&typeof d.r.x==='object'?d.r.x:null})}
   else if(d.t==='seen'&&Array.isArray(d.k))d.k.slice(0,400).forEach(e=>{if(Array.isArray(e)&&HNS.includes(e[0])&&typeof e[1]==='string'&&e[1].length<=300)mark(e[0],e[1])});
-  else if(d.t==='perm'){NET.perm=!!d.ok;document.body.classList.toggle('noperm',!NET.perm)}
+  else if(d.t==='perm'){NET.perm=!!d.ok;NET.gid=typeof d.g==='string'?d.g:'';document.body.classList.toggle('noperm',!NET.perm);werZeigt(d.z?'Du bist ab dem nächsten Spiel dabei':typeof d.w==='string'?d.w.slice(0,40):'')}
   else if(d.t==='fx'){
     try{
       if(d.k==='s'&&sfx[d.a[0]])sfx[d.a[0]]();

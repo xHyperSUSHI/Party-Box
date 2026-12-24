@@ -94,10 +94,10 @@ function slfShow(){
   <div class="chips" style="justify-content:center">${G.cats.map(c=>`<span class="chip on">${esc(c)}</span>`).join('')}</div>
   <p class="sm">Schreibt zu jeder Kategorie ein Wort mit ${G.lt}. Wer fertig ist, ruft „Stopp!“.</p><button onclick="slfStop()">${ic('hand')} Stopp! Wir werten</button></div>`);
   sfx.pop();vib(40);
-  if(G.o.timer)tmrShow(G.o.timer*1000,slfStopT);
+  if(G.o.timer){tmrShow(G.o.timer*1000,slfStopT);if(NET.host)tmAll(G.o.timer*1000)}
 }
 function slfStop(timeUp){   // Zettel-Modus: online darf jeder „Stopp“ drücken, danach trägt jeder seine Punkte selbst ein
-  tmrHide();sfx.bad();
+  tmrHide();if(NET.tmA)tmAll();sfx.bad();
   if(NET.host&&NET.m.length>1){
     const who=timeUp===true?null:(NET.who==null?0:NET.who);
     slfScoreOnline(who==null?'Zeit abgelaufen!':'Stopp von '+S.P[who]+'!');
@@ -115,10 +115,10 @@ function slfScoreOnline(msg){
 }
 function slfScore(){
   const last=G.r+1>=G.rounds;
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds} · Buchstabe ${G.lt}`)}<div class="card"><div class="sm" style="margin-bottom:8px">${G.scOnline?'Das haben die Spieler eingetragen – du kannst es hier noch korrigieren (±5)':'Vergleicht eure Zettel und tragt die Punkte ein (10 · 5 · 20 pro Wort)'}</div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds} · Buchstabe ${G.lt}`)}<div class="two"><div><div class="card"><div class="sm" style="margin-bottom:8px">${G.scOnline?'Das haben die Spieler eingetragen – du kannst es hier noch korrigieren (±5)':'Vergleicht eure Zettel und tragt die Punkte ein (10 · 5 · 20 pro Wort)'}</div>
   ${S.P.map((p,i)=>`<div class="sb">${av(i,'',30)}<span class="nm">${esc(p)}</span><div class="bar" style="background:none"></div><div class="stp"><button class="sec ib" onclick="slfAdj(${i},-5)" aria-label="Minus 5">−</button><b id="sc${i}">${G.sc[i]}</b><button class="sec ib" onclick="slfAdj(${i},5)" aria-label="Plus 5">+</button></div></div>`).join('')}</div>
-  ${boardHTML(G.pts,{label:'Gesamt vor dieser Runde',unit:' P'})}
-  <button onclick="slfCommit()">${last?'Endergebnis':'Runde werten'}</button>`);
+  </div><div>${boardHTML(G.pts,{label:'Gesamt vor dieser Runde',unit:' P'})}
+  <button onclick="slfCommit()">${last?'Endergebnis':'Runde werten'}</button></div></div>`);
 }
 /* --- Digital tippen --- */
 const slfDProg=()=>prg(G.r+G.i/S.P.length,G.rounds,`Runde ${G.r+1} von ${G.rounds}`);
@@ -130,9 +130,9 @@ function slfDRound(){
   });
 }
 function slfForm(pi,online){
-  const n=G.cats.length,f=G.cats.map((c,k)=>`<label class="sm" style="display:block;margin:10px 0 4px">${esc(c)}</label><input class="txt" type="text" maxlength="30" autocomplete="off" autocapitalize="words" ${online?`data-f="c${k}"`:`id="sf${k}"`} ${k<n-1?'data-nx="1"':(online?'data-enter="w"':'')} placeholder="${esc(c)} mit ${G.lt} …">`).join('');
-  return `<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:4px">${av(pi)}<span class="sm">${esc(S.P[pi])} tippt</span></div>
-  <div style="text-align:center"><div class="sm">Der Buchstabe ist</div><div class="slfl" style="font-size:84px;margin:0 0 4px">${G.lt}</div></div>${G.o.stop?`<p class="sm" style="margin:0;text-align:center">${!online&&G.stopT!=null?`${esc(S.P[G.stopBy])} hat „Stopp“ gerufen – du hast ${G.stopT} s.`:ic('hand')+' Alle Felder ausgefüllt? Dann „Fertig“ – das beendet die Runde für alle.'}</p>`:''}${f}<div class="err" id="e"></div>
+  const n=G.cats.length,f=G.cats.map((c,k)=>`<div><label class="sm slfb">${esc(c)}</label><input class="txt" type="text" maxlength="30" autocomplete="off" autocapitalize="words" ${online?`data-f="c${k}"`:`id="sf${k}"`} ${k<n-1?'data-nx="1"':(online?'data-enter="w"':'')} aria-label="${esc(c)} mit ${G.lt}" placeholder="${G.lt} …"></div>`).join('');
+  return `<div class="card"><div class="row slfk">${av(pi)}<span class="sm">${esc(S.P[pi])}, dein Buchstabe ist</span><b class="slfl">${G.lt}</b></div>
+  ${G.o.stop?`<p class="sm" style="margin:0;text-align:center">${!online&&G.stopT!=null?`${esc(S.P[G.stopBy])} hat „Stopp“ gerufen – du hast ${G.stopT} s.`:ic('hand')+' Alle Felder ausgefüllt? Dann „Fertig“ – das beendet die Runde für alle.'}</p>`:''}<div class="slfg">${f}</div><div class="err" id="e"></div>
   <button ${online?'data-sub="w"':'onclick="slfDSubmit()"'}>Fertig ✓</button></div>`;
 }
 function slfDType(){
@@ -257,7 +257,7 @@ function slfReview(){
     return `<div class="card" style="padding:12px 14px"><div class="sm" style="margin-bottom:4px"><b style="color:var(--tx)">${esc(cat)}</b></div>${S.P.map((_,i)=>slfRow(k,i,c)).join('')}${empty?`<div class="sm" style="margin-top:6px;opacity:.6">Nichts: ${empty}</div>`:''}${sg}</div>`}).join('');
   let ok=0,unk=0;if(G.o.check!=='aus')G.cats.forEach((_,k)=>S.P.forEach((_,i)=>{const x=slfChk(k,i);if(x==='ok')ok++;else if(x)unk++}));
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds} · Buchstabe ${G.lt}`)}<div class="rvbar">${S.P.map((p,i)=>`<span><b>${esc(p)}</b> ${c.pts[i]}</span>`).join('')}</div>
-  <p class="sm" style="margin:4px 0 0">${G.stopBy!=null?`${ic('hand')} Stopp: <b style="color:var(--tx)">${esc(S.P[G.stopBy])}</b> · `:''}✕ streicht ein Wort, ✎ korrigiert die Schreibweise.${G.o.check!=='aus'&&(ok||unk)?` ✓ ${ok} in der Liste${unk?`, ${ic('help')} ${unk} prüfen`:''}.`:''}</p>${rows}
+  <p class="sm" style="margin:4px 0 0">${G.stopBy!=null?`${ic('hand')} Stopp: <b style="color:var(--tx)">${esc(S.P[G.stopBy])}</b> · `:''}✕ streicht ein Wort, ✎ korrigiert die Schreibweise.${G.o.check!=='aus'&&(ok||unk)?` ✓ ${ok} in der Liste${unk?`, ${ic('help')} ${unk} prüfen`:''}.`:''}</p><div class="slfg">${rows}</div>
   <button onclick="slfDCommit()">${last?'Endergebnis':'Runde werten'}</button>`);
   if(G.edit){const e=$('slfe');if(e)setTimeout(()=>{try{e.focus();e.select()}catch(x){}},60)}
 }

@@ -40,8 +40,8 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await L.evaluate(()=>!document.getElementById('hmc')&&G.id==='arsch'),'Enter dort = Weiter spielen (nichts wird beendet)');
  await K.press('Escape');await sleep(100);await K.press('Escape');await sleep(100);
  ok(await L.evaluate(()=>!document.getElementById('hmc')),'Zweites Esc schließt die Rückfrage');
- await K.press('Escape');await sleep(100);await K.press('Tab');await K.press('Enter');await sleep(300);
- ok(await L.evaluate(()=>!!document.querySelector('#app .hgrid')),'Esc, Tab, Enter → Hauptmenü');
+ await K.press('Escape');await sleep(100);await K.press('Tab');await K.press('Tab');await K.press('Tab');await K.press('Enter');await sleep(300);
+ ok(await L.evaluate(()=>!!document.querySelector('#app .hgrid')),'Esc, bis „Beenden“ weiter, Enter → Hauptmenü');
 
  console.log('== Einstellungen: Schalter per Tastatur ==');
  await L.evaluate(()=>settings());await sleep(200);

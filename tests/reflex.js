@@ -19,7 +19,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  const tapEl=async p=>{const r=await p.evaluate(()=>{const e=document.getElementById('rx').getBoundingClientRect();return [e.left+e.width/2,e.top+40]});await p.mouse.move(r[0],r[1]);await p.mouse.down();await p.mouse.up()};
 
  console.log('== Runde 1: Host, Anna (400 ms Verzögerung), Ben (früh) ==');
- await waitGo();await sleep(150);await H.evaluate(()=>rxTap());await sleep(200);
+ await waitGo();await sleep(150);await H.evaluate(()=>rxTap());await sleep(350);
  ok(await H.evaluate(()=>G.times[0]>=100&&G.times[0]<400),'Host (Spieler 1): lokal gemessen: '+await H.evaluate(()=>G.times[0])+' ms');
  await H.evaluate(()=>rxNext());await sleep(300);
  // Anna: Grün abwarten, dann ~300 ms später tippen
@@ -40,7 +40,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
 
  console.log('== Runde 2: Prüfungen gegen Schummeln ==');
  ok(await H.evaluate(()=>G.r===1&&G.i===0),'Runde 2 läuft');
- await waitGo();await H.evaluate(()=>rxTap());await H.evaluate(()=>rxNext());await sleep(300);        // Host fertig, Anna dran
+ await waitGo();await H.evaluate(()=>rxTap());await sleep(350);await H.evaluate(()=>rxNext());await sleep(300);        // Host fertig, Anna dran
  await B.evaluate(()=>sendC({ty:'rx',k:'ms',v:150}));await sleep(500);                         // Ben ist nicht dran
  ok(await H.evaluate(()=>G.times[1]===undefined),'Ben (nicht dran) kann nichts eintragen');
  await H.waitForFunction(()=>G.rs==='go',null,{timeout:9000});await sleep(500);

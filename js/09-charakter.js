@@ -281,7 +281,7 @@ function profEdit(){
     <button class="sec" onclick="chRand()">${ic('dice')} Zufällig</button></div>
    <div class="mode2 chtabs">${tabs.map(([t,l])=>`<button class="${t===tab?'':'sec'} sg" onclick="chTab('${t}')">${l}</button>`).join('')}</div>
    <div class="card">${[...CH_ORDER].map(k=>CH_PARTS.find(p=>p[0]===k)).filter(p=>p[3]===tab).map(part).join('')}</div>
-   <p class="sm">${me?'Dein Profil bleibt auf diesem Gerät. Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
+   <p class="sm">${me?(K&&!K.out?'Dein Profil ist in deinem Account und auf allen deinen Geräten gleich.':'Dein Profil bleibt auf diesem Gerät.')+' Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
    <button class="chsave" onclick="profSave()">Speichern</button></div></div>`);
 }
 function profCancel(){const b=PED&&PED.back;PED=null;profBack(b)}
@@ -298,6 +298,7 @@ function profSave(){
     const old=profGet().n;profSet({n,av:c});setMyName(n);
     // Spieler 1 übernimmt den Profilnamen, wenn dort noch der Standardname oder der alte Profilname steht
     if(!NET.on&&S.names.length&&(chDefault(S.names[0])||(old&&chKey(S.names[0])===chKey(old)))){S.names[0]=n;saveCfg()}
+    if(NET.host&&NET.m[0]){NET.m[0].av=c;if(!NET.m.some((x,i)=>i>0&&chKey(x.name)===chKey(n)))NET.m[0].name=S.names[0]=n;hostSave()}   // offener Raum: gilt sofort
   }else charsSet(PED.n,c);
   sfx.pop();toast('✓ Gespeichert');const b=PED.back;PED=null;profBack(b);
 }
@@ -326,11 +327,12 @@ function podRun(n,win){
   if(el)el.podEnd=end;
 }
 function podSkip(e){if(e.classList.contains('auf'))return;const s=e.closest('.screen');e.classList.add('auf');if(s)s.classList.add('auf');if(e.podEnd)e.podEnd()}
-function podiumHTML(idx,vals,unit){
+function podiumHTML(idx,vals,unit){   // idx = Plätze in G.ents; bei Duellen steht der Spieler dazu in G.pi (-1 = Computer)
+  const fig=(i,pose)=>{const p=G.pi?G.pi[i]:i;return p<0?`<div class="pbot">${botAv(84)}</div>`:figOf(p,pose)};
   const pl=idx.slice(0,3),ord=pl.length>2?[pl[1],pl[0],pl[2]]:pl.length>1?[pl[1],pl[0]]:[pl[0]];
   const rank=i=>{let r=1;for(const j of idx){if(vals[j]===vals[i])return r;r++}return r};
   const t=podTimes(pl.length);
-  return `<div class="podi" onclick="podSkip(this)">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}" style="--d:${t[pos]}s">${pos===0?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${figOf(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(nameOf(i)||'')}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
+  return `<div class="podi" onclick="podSkip(this)">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}" style="--d:${t[pos]}s">${pos===0?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${fig(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(G.ents[i].name)}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
 }
 /* Das eigene Profil spielt immer mit (nur „Ein Gerät“): Profilname steht als Spieler 1 in S.names.
    Steht dort noch ein Standardname, wird er ersetzt; fehlt das Profil, kommt es nach vorne; steht es weiter hinten, rückt es nach vorne. */

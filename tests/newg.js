@@ -21,7 +21,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(c.mq.n>=70&&c.mq.dup===0,`Wer würde am ehesten: ${c.mq.n} Aussagen, keine doppelt`);
  ok(c.tb.n>=140&&!c.tb.bad.length&&!c.tb.selfword.length&&!c.tb.dupInner.length&&!c.tb.dupTerm.length,`Tabu: ${c.tb.n} Karten, jede mit Begriff + 5 verbotenen Wörtern, keine Doppelten/Selbstverbote`+JSON.stringify([c.tb.bad,c.tb.selfword,c.tb.dupInner,c.tb.dupTerm]));
  ok(c.hi.n===0,'Mehr oder weniger: 2500 zufällige Duelle gültig, Werte ausreichend verschieden'+(c.hi.n?JSON.stringify(c.hi.bad):''));
- ok(await L.evaluate(()=>Object.keys(GAMES).length===20&&['most','taboo','hilo','never','kings'].every(k=>GAMES[k])),'Neue Spiele vorhanden, insgesamt 20 Spiele');
+ ok(await L.evaluate(()=>Object.keys(GAMES).length===21&&['most','taboo','hilo','never','kings'].every(k=>GAMES[k])),'Neue Spiele vorhanden, insgesamt 21 Spiele');
 
  console.log('== Wer würde am ehesten (lokal) ==');
  await L.evaluate(()=>{S.names=['Anna','Ben','Cem'];OPT.most.timer=0;OPT.most.rounds=5;OPT.most.cats={};pickGame('most')});await sleep(250);
@@ -119,12 +119,12 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await B.evaluate(()=>!!document.querySelector('#app .ic-no')),'Ben sieht die Auflösung');
 
  await H.evaluate(()=>{OPT.taboo.secs=45;OPT.taboo.rounds=1;home();pickGame('taboo');startSession('taboo')});await sleep(600);
- ok((await txt(A)).includes('Gerade dran')&&(await txt(B)).includes('Gerade dran'),'Tabu online: Hosti erklärt, die anderen sehen nur "Gerade dran"');
+ ok((await txt(A)).includes('Ratet laut mit')&&(await txt(B)).includes('Ratet laut mit'),'Tabu online: Hosti erklärt, die anderen sehen nur „Ratet laut mit“');
  await H.evaluate(()=>tEnd());await sleep(500);
  await H.evaluate(()=>tHand());await sleep(600);       // Anna erklärt
  const cardTerm=await H.evaluate(()=>G.card[1][0]);
  ok(await A.evaluate(t=>document.body.innerText.includes(t)&&document.querySelectorAll('#w .tbw i').length===5,cardTerm),'Anna sieht ihre Karte mit Begriff und verbotenen Wörtern');
- const bt=await txt(B);ok(!bt.includes(cardTerm)&&bt.includes('Gerade dran'),'Ben sieht den Begriff NICHT (Privatsphäre)');
+ const bt=await txt(B);ok(!bt.includes(cardTerm)&&bt.includes('Ratet laut mit'),'Ben sieht den Begriff NICHT (Privatsphäre)');
  await A.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Tabu!/.test(b.textContent)).click());await sleep(500);
  ok(await H.evaluate(()=>G.tabu===1),'Annas Tabu-Knopf wirkt auf dem Host (Zähler 1)');
  console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
