@@ -17,7 +17,23 @@ function schilder(K,scene){
   return `<svg class="kas" viewBox="-9 -9 ${G+18} ${G+18}" aria-hidden="true">${Object.keys(ort.raum).map(schild).join('')}</svg>`}
 /* Felder, über deren unterem Rand ein Schild liegt: Buchstaben rücken dort nach oben */
 const unter=K=>{const s=new Set();for(const k in K.ort.raum){const [n,,c,o]=K.ort.raum[k];if(!o)for(let i=0;i<=(2+(n.length*10.2+14)*K.N/6)/100&&c%K.N+i<K.N;i++)s.add(c+i)}return s};
-const draw=K=>{const G=K.N*100+18;return `<svg viewBox="-9 -9 ${G} ${G}" aria-hidden="true"><image href="${K.ort.bild}/karte.webp" x="-9" y="-9" width="${G}" height="${G}"/></svg>`};
+const PX={6:1236,7:1292,8:1309,9:1331};   // Kantenlänge von karte.webp je Kartengröße
+const draw=K=>`<canvas class="kam" width="${PX[K.N]}" height="${PX[K.N]}" data-km="${K.ort.bild.split('/').pop()}" aria-hidden="true"></canvas>`;
+/* Die Karte malt jedes Gerät selbst auf canvas.kam, und zwar aus Bildern, die im Speicher bleiben: Safari holte sie sonst bei jedem neuen Bildschirm
+   wieder über das Netz, und die Personen standen sekundenlang ohne Karte da. [data-kv=id] lädt eine Karte schon vorher.
+   Solange eine Karte fehlt, trägt der body „kawarte“ (steht außerhalb der Spiegelung), dann ist das ganze Brett verdeckt. Hier nie Attribute in #app ändern. */
+const BI={};
+function hol(id){
+  if(BI[id])return BI[id];
+  const o=KAO[id],b=BI[id]=new Image();b.onload=mal;b.onerror=()=>setTimeout(()=>{delete BI[id];mal()},2000);b.src=o.bild+'/karte.webp';
+  b.leg=Object.keys(o.ding).map(k=>{const i=new Image();i.src=`${o.bild}/${k}.webp`;return i});return b}
+function mal(){
+  let w=false;
+  document.querySelectorAll('canvas.kam').forEach(cv=>{const id=cv.getAttribute('data-km');if(cv.km===id||!KAO[id])return;
+    const b=hol(id);if(b.complete&&b.naturalWidth){cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height);cv.km=id}else w=true});
+  document.querySelectorAll('[data-kv]').forEach(e=>{const id=e.getAttribute('data-kv');if(KAO[id])hol(id)});
+  if(document.body)document.body.classList.toggle('kawarte',w)}
+new MutationObserver(mal).observe(document.documentElement,{childList:true,subtree:true});
 /* Neun Porträts: flache Flächen, klare Gesichter */
 const D='#33213f',ln=(d,w=2.4,c=D)=>pa(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
 const leib=(c,d='')=>pa('M8 104Q10 82 34 78L66 78Q90 82 92 104Z',c)+d;

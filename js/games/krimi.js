@@ -23,7 +23,7 @@ function kaOpts(){
   return `${NET.on?`<p class="sm" style="margin:0 0 8px">Wenn der Erste fertig ist, haben die anderen noch</p>${seg('krimi','rest',[1,3,0],v=>v?v+' Min.':'Kein Limit')}`:''}
   <div class="kaw"><div class="chips">${KAST.map(s=>`<button class="chip kx${s===st?' on':''}" aria-pressed="${s===st}" onclick="kaStufe('${s}')">${s}</button>`).join('')}</div>
   <div class="kao">${da.map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div><p class="sm">${da.filter(i=>z[i]).length} von ${da.length} gelöst</p></div>
-  <div class="kaun"><p><b>${KAO[o.ort].n}</b> ${KAO[o.ort].satz}</p><button class="go" onclick="startSession('krimi')">Los geht's</button></div>`;
+  <div class="kaun" data-kv="${o.ort}"><p><b>${KAO[o.ort].n}</b> ${KAO[o.ort].satz}</p><button class="go" onclick="startSession('krimi')">Los geht's</button></div>`;
 }
 /* Karte starten: Wettrennen, sobald im Raum mehr als einer mitspielt, sonst ein gemeinsamer Bildschirm */
 function kaRun(id){
@@ -64,7 +64,7 @@ function kaResult(solo){
   const ut=KAH.unter(K),zelle=c=>{const p=C0.pos.indexOf(c);return `<div${ut.has(c)?' class="sl"':''}>${p<0?'':KAH.kopf[p]+(p===t?KAH.kringel():'')}</div>`};
   scr(`<div class="sm" style="text-align:center">Kein Alibi: ${K.ort.n}</div><div class="two ka kares"><div>${kaBrett(K,C0.scene,[...K.MAP].map((_,c)=>zelle(c)).join(''))}</div>
   <div><div class="card kat">${KAH.kopf[t]}<div><div class="big">${P[t]} war’s!</div><p>${P[t]} war ${K.ROOMS[C0.scene].i} allein mit ${P[C0.opfer]} und hat ${P[C0.opfer]}s ${KABEUTE[(KAIDS.indexOf(G.ort)+C0.opfer)%6]} geklaut.</p></div></div>
-  ${h}<button onclick="kaRun('${nx}')">Nächster Fall: ${KAO[nx].n}</button><button class="sec" onclick="gameSetup('krimi')">Andere Karte wählen</button><button class="sec" onclick="${G.race?'finish()':'home()'}">${G.race?'Siegerehrung':'Alle Spiele'}</button></div></div>`);
+  ${h}<button data-kv="${nx}" onclick="kaRun('${nx}')">Nächster Fall: ${KAO[nx].n}</button><button class="sec" onclick="gameSetup('krimi')">Andere Karte wählen</button><button class="sec" onclick="${G.race?'finish()':'home()'}">${G.race?'Siegerehrung':'Alle Spiele'}</button></div></div>`);
   if(!G.race||G.res.some(x=>x!=null)){sfx.win();confetti(120,GOLD)}
 }
 
@@ -197,7 +197,7 @@ function kaBind(){
 }
 setInterval(()=>{
   if(!KAG)return;if(!KAG.el.isConnected){KAG=null;return}
-  const s=KAG.s;if(document.hidden||s.cd)return;
+  const s=KAG.s;if(document.hidden||s.cd||document.body.classList.contains('kawarte'))return;   // Uhr steht, bis die Karte da ist
   if(s.done){if(KAG.race&&++s.wdh%4===0)s.done===2?kaAb('auf'):kaAb('ok',{pos:s.pos.join(',')});s.wdh=s.wdh||1;return}
   s.sec++;if(s.lock>0&&!--s.lock)kaMsg('');
   kaKnopf();kaSave();
