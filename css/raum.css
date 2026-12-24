@@ -3,7 +3,7 @@
 .lrst{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:3/2;transform:translateX(-50%);background:url(bild/raum.webp) 50% 100%/100% 100% no-repeat}
 @supports (width:1cqw){.lrst{height:auto;width:max(100cqw,150cqh)}}
 .lrf{position:absolute;aspect-ratio:120/268;transform:translateX(-50%)}
-.lrf .fig{position:relative;display:block;width:100%;height:100%}
+.lrf .fig{position:relative}
 /* Schatten unter den Füßen */
 .lrf::before{content:"";position:absolute;left:4%;right:4%;bottom:-2.5%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,6,20,.6),rgba(20,6,20,0))}
 .lrf.lrs::before{display:none}

@@ -11,4 +11,4 @@ applyTheme();
   if(window.Peer&&hs&&hh.length!==APP_CODE_LEN){netHostRestore(hs);return}
   if(hh.length===APP_CODE_LEN&&window.Peer)joinScreen(hh);else startScreen();
 })();
-
+window.addEventListener('load',()=>setTimeout(figPreload,3000));
