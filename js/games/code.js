@@ -43,10 +43,10 @@ function ckDone(ok){
 }
 function ckResult(){
   const last=G.k+1>=G.rounds*G.n;
-  scr(`${ckProg()}<div class="card ans"><div style="font-size:46px">${G.okk?'🔓':'🔒'}</div><div class="big" style="font-size:26px">${G.okk?`${esc(S.P[G.who])} knackt den Code in ${G.tries} ${G.tries==1?'Versuch':'Versuchen'}!`:`${esc(S.P[G.who])} schafft es nicht`}</div>
+  scr(`${ckProg()}<div class="card ans"><div style="font-size:46px">${G.okk?gico('code',96):ic('lock')}</div><div class="big" style="font-size:26px">${G.okk?`${esc(S.P[G.who])} knackt den Code in ${G.tries} ${G.tries==1?'Versuch':'Versuchen'}!`:`${esc(S.P[G.who])} schafft es nicht`}</div>
   <div class="ckr" style="justify-content:center">${G.sec.map(c=>`<i class="ckd">${CKC[c]}</i>`).join('')}</div><div class="sm">So lautete der Code</div></div>
   ${boardHTML(G.pts,{label:'Versuche gesamt (weniger ist besser, nicht geknackt = 11)',unit:''})}
-  <button onclick="G.k++;ckNext()">${last?'Endergebnis 🏆':'Weiter'}</button>`);
+  <button onclick="G.k++;ckNext()">${last?'Endergebnis':'Weiter'}</button>`);
   if(G.okk){sfx.win();confetti(60,GOLD)}else sfx.bad();
 }
 

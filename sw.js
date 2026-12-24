@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v21';
+const CACHE='pbox-v22';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -31,6 +31,7 @@ const ASSETS=[
   'css/bild/never.webp',
   'css/bild/pant.webp',
   'css/bild/phone.webp',
+  'css/bild/pokal.webp',
   'css/bild/react.webp',
   'css/bild/slf.webp',
   'css/bild/spy.webp',

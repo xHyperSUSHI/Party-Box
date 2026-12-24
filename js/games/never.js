@@ -10,7 +10,7 @@ function neCat(i,el){const k=NCATS[i];OPT.never.cats[k]=!OPT.never.cats[k];el.cl
 GAMES.never={name:'Ich hab noch nie',e:'🙋',tag:'Wer es getan hat, trinkt',c:['#f59e0b','#ef4444'],min:2,teams:false,
   desc:'Eine Aussage nach der anderen. Wer es schon einmal gemacht hat, trinkt einen Schluck. Wer ist am unschuldigsten?',
   rules:'Eine Aussage erscheint („Ich hab noch nie …“). Jeder antwortet <b>ehrlich und geheim</b>: „Hab ich schon gemacht“ oder „Noch nie“. Danach wird aufgedeckt: Wer es schon getan hat, <b>trinkt einen Schluck</b> (Vorschlag – alkoholfrei, mit Wasser oder Saft, geht genauso). Gewonnen hat, wer am wenigsten Schlucke sammelt. Nur für Erwachsene (ab 18). Niemand muss trinken oder etwas erzählen.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${NCATS.map((k,i)=>`<span class="chip ${OPT.never.cats[k]?'on':''}" onclick="neCat(${i},this)">${esc(k)}</span>`).join('')}</div>
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${NCATS.map((k,i)=>`<span class="chip ${OPT.never.cats[k]?'on':''}" onclick="neCat(${i},this)">${esc(oe(k))}</span>`).join('')}</div>
   <p class="sm" style="margin:16px 0 8px">Runden</p>${seg('never','rounds',[10,15,25])}<p class="sm" style="margin:14px 0 8px">Zeit zum Antworten</p>${seg('never','timer',[0,15,30],v=>v?v+' s':'Aus')}`,
   start:neStart};
 function neStart(){
@@ -27,7 +27,7 @@ function neRound(){
 function neCard(pi,online){
   const b=(v,k,t)=>`<button class="opt" style="--k:${k}" ${online?`data-sub="v" data-v="${v}"`:`onclick="nePick(${v},this)"`}><span>${t}</span></button>`;
   return `<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:10px">${av(pi)}<span class="sm">${esc(S.P[pi])} antwortet</span></div>
-  <div class="sm">Ich hab noch nie …</div><div class="q" style="margin:6px 0 14px">${esc(G.st)}</div>${b(1,0,'🍻 Hab ich schon gemacht')}${b(0,1,'✅ Noch nie')}</div>`;
+  <div class="sm">Ich hab noch nie …</div><div class="q" style="margin:6px 0 14px">${esc(G.st)}</div>${b(1,0,ic('drink')+' Hab ich schon gemacht')}${b(0,1,ic('ok')+' Noch nie')}</div>`;
 }
 function neVote(){scr(`${neProg()}${neCard(G.i,false)}`);if(G.o.timer)tmrShow(G.o.timer*1000,neTimeUp)}
 function neNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Antworte ehrlich – niemand schaut mit!',neVote,neProg());else neResult()}
@@ -35,7 +35,7 @@ function nePick(v,btn){
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
   setTimeout(()=>{G.an[G.i]=v;neNext()},350);
 }
-function neTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.an[G.i]=0;toast('⏰ Zeit um – zählt als „Noch nie“');neNext()}
+function neTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.an[G.i]=0;toast('Zeit um – zählt als „Noch nie“');neNext()}
 function nePar(){
   parBegin({head:neProg,dur:G.o.timer?[G.o.timer*1000]:null,msg:'Alle antworten ehrlich und geheim …',steps:[
     {k:'v',timeout:pi=>{G.an[pi]=0},html:pi=>neCard(pi,true),
@@ -46,14 +46,14 @@ function neResult(){
   const who=S.P.map((_,i)=>i).filter(i=>G.an[i]===1),last=G.r+1>=G.rounds;
   who.forEach(i=>G.pts[i]++);
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="sm">Ich hab noch nie …</div><div class="q" style="margin-top:6px">${esc(G.st)}</div></div>
-  ${who.length?`<div class="card" style="border-color:rgba(255,200,61,.55)"><div class="sm">🍻 Hab ich schon gemacht – ein Schluck (alkoholfrei geht auch)</div><div class="chips" style="margin-top:10px">${who.map(i=>`<span class="chip on">${esc(S.P[i])}</span>`).join('')}</div></div>`:'<div class="card ans"><div style="font-size:48px">😇</div><p style="margin:6px 0 0">Alle unschuldig – keiner trinkt!</p></div>'}
-  ${boardHTML(G.pts,{label:'Schlucke (weniger ist unschuldiger)',unit:' 🍻'})}
-  <button onclick="${last?'neFinish()':'G.r++;neRound()'}">${last?'Endergebnis 🏆':'Nächste Aussage'}</button>`);
+  ${who.length?`<div class="card" style="border-color:rgba(255,200,61,.55)"><div class="sm">${ic('drink')} Hab ich schon gemacht – ein Schluck (alkoholfrei geht auch)</div><div class="chips" style="margin-top:10px">${who.map(i=>`<span class="chip on">${esc(S.P[i])}</span>`).join('')}</div></div>`:'<div class="card ans"><div style="font-size:48px">'+gico('never',96)+'</div><p style="margin:6px 0 0">Alle unschuldig – keiner trinkt!</p></div>'}
+  ${boardHTML(G.pts,{label:'Schlucke (weniger ist unschuldiger)',unit:' '+ic('drink')})}
+  <button onclick="${last?'neFinish()':'G.r++;neRound()'}">${last?'Endergebnis':'Nächste Aussage'}</button>`);
   if(who.length)sfx.ok();else{sfx.win();confetti(40,GOLD)}
 }
 function neFinish(){
   const mx=Math.max(0,...G.pts),top=S.P.filter((_,i)=>G.pts[i]===mx&&mx>0);
-  finish({asc:true,unit:' 🍻',extra:top.length?`<div class="card late" style="--d:1.2s;text-align:center"><div class="sm">Am meisten erlebt</div><div style="font-size:46px;margin:6px 0">🔥</div><div class="big">${esc(top.join(', '))}</div><div class="sm">${mx} Schlucke</div></div>`:''});
+  finish({asc:true,unit:' '+ic('drink'),extra:top.length?`<div class="card late" style="--d:1.2s;text-align:center"><div class="sm">Am meisten erlebt</div><div style="font-size:46px;margin:6px 0">${gico('never',96)}</div><div class="big">${esc(top.join(', '))}</div><div class="sm">${mx} Schlucke</div></div>`:''});
 }
 
 NV['Harmlos 😇'].push("Schnee gegessen","ein Puzzle mit mehr als 1000 Teilen fertig gemacht","ein Geschenk weiterverschenkt","heimlich vor Heiligabend ein Geschenk ausgepackt","alle Türchen des Adventskalenders auf einmal geöffnet","beim Monopoly vor Wut aufgehört","auf einem Pferd gesessen","im Freien unter den Sternen geschlafen","eine Schneeballschlacht verloren","ein Buch angefangen und nie zu Ende gelesen","einen Pullover zu heiß gewaschen","mich im eigenen Wohnort verlaufen","ein Instrument gelernt und wieder aufgehört","bei einem Preisausschreiben gewonnen","Nudeln komplett verkocht");

@@ -118,7 +118,7 @@ body.calm .bsg::before,body.calm .bsg::after,body.calm button.bc,body.calm .gpan
 .gt .gi{position:absolute;left:50%;top:-2px;margin-left:-65px}
 .gt b{font-size:18px;line-height:1.1;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
 .gt small{font-family:"Red Hat Text",sans-serif;font-size:14px;font-weight:500;letter-spacing:0;margin-top:3px;color:#f1e8ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hand>.gi,.ans>.gi,.card>.gi{margin:0 auto 10px}
+.hand>.gi,.ans>.gi,.card>.gi,.ans>div>.gi,.win>div>.gi{margin:0 auto 10px}
 .gi{display:block;flex:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .pchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .pchip{display:flex;align-items:center;gap:7px;padding:4px 13px 4px 4px;background:rgba(255,255,255,.07);border-radius:99px;font-size:14px;font-weight:650;white-space:nowrap}
@@ -483,9 +483,8 @@ body.calm .lrw,body.calm .lrflip{animation:none!important}
 .hme{display:flex;align-items:center;gap:12px;min-height:64px;cursor:pointer}.hme+.hme{border-top:1px solid var(--line)}
 .hmt{flex:1;min-width:0}.hmt b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hmt small{display:block;color:var(--mu);font-size:14px}
 .hme em{font-style:normal;color:var(--mu);font-size:24px}
-/* klebt am unteren Rand, darunter läuft das Raster weich aus */
-.rnd{position:sticky;bottom:max(16px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;height:58px;margin-top:16px;border-radius:16px;background:var(--ac);color:var(--ink);font-family:var(--hf);font-size:19px;letter-spacing:-.01em;cursor:pointer;box-shadow:0 0 0 1px var(--bg),0 6px 26px 14px var(--bg)}
-.rnd b{font-weight:800}
+.rnd{display:flex;align-items:center;gap:10px;height:52px;margin:10px 0 0;padding:0 16px 0 8px;border-radius:14px;background:var(--pan);cursor:pointer;font-size:16.5px}
+.rnd b{flex:1;font-weight:700}.rnd em{font-style:normal;color:var(--mu);font-size:24px}
 .rnd:active{transform:scale(.98)}
 .screen:has(.hgrid){padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .hstage{display:none}
@@ -496,14 +495,13 @@ body.calm .lrw,body.calm .lrflip{animation:none!important}
  .screen:has(.hgrid){max-width:1160px}
  .hgrid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 28px;align-items:start}
  .hmain{grid-column:2;grid-row:1/3}.hmain .logo{margin-top:0}
- .rnd{grid-column:1;grid-row:2;position:relative;bottom:auto;box-shadow:none}
  .hcats{margin:6px 0 4px;padding:0}
  .hstage{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:14px;padding:18px 10px 28px;border-radius:20px;cursor:pointer;background:var(--pan);min-height:150px}
  .hsf{position:relative;flex:0 1 66px;height:150px}
  .hsf span{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--mu);white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
 }
 /* Lobby/Warteraum kompakt: alles auf einen Bildschirm */
-.lbtop{display:flex;align-items:center;gap:12px}.lbtop .back{margin:0;flex:none}.lbtop .logo{margin:0}
+.lbtop{display:flex;align-items:center;gap:12px}.lbtop .back{margin:0;flex:none;padding:0}.lbtop .logo{margin:0}
 .lbcode{display:flex;align-items:center;gap:14px;padding:14px;margin-top:10px}
 .lbcode .qrbox{width:118px;flex:none;margin:0;padding:8px;border-radius:12px}
 .lbc{flex:1;min-width:0;text-align:left}.lbc .big{letter-spacing:5px;font-size:34px;line-height:1.1;margin:2px 0}
@@ -602,3 +600,12 @@ button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10p
 .owi .ownf{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .owi .ownf button{width:auto;margin:0;padding:8px 14px;font-size:14px}
 .owv{text-decoration:underline;cursor:pointer}
+/* Strich-Symbole im Text */
+.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic-dice{stroke-width:2.2}.ic-ok{color:var(--ok);stroke-width:3}.ic-no{color:#ff7a70;stroke-width:3}button:not(.sec) .ic-ok,.chip.on .ic{color:inherit}
+.pdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px}
+/* Weitergeben, Gerade dran, Am Zug: Fläche in der Farbe des Spiels mit seinem Gegenstand */
+.gh{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(560px,calc(100vh - 170px));min-height:min(560px,calc(100dvh - 170px));padding:22px 18px 24px;border:0;background:radial-gradient(circle at 50% 30%,var(--t2) 0%,var(--t1) 70%)}
+.gh p{color:#f1e8ee;margin:10px 0 0}.gh .gi{margin:0 auto 4px}.gh button{margin-top:22px}
+.ghn{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%;margin-top:8px}.ghn .av{flex:none}.ghn .big{min-width:0;margin:0;overflow-wrap:anywhere}
+.ghs{margin-top:12px;padding:10px;text-align:center;border-radius:var(--rad,20px) var(--rad,20px) 0 0;background:radial-gradient(circle at 50% 50%,var(--t2) 0%,var(--t1) 80%)}.ghs .gi{display:block;margin:auto}.card.ghl{margin-top:0;border-radius:0 0 20px 20px}

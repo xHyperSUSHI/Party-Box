@@ -13,7 +13,7 @@ function kiStart(){
 }
 function kiTurn(){
   const p=G.cur;
-  scr(`${prg(G.k,G.deck.length,`Karte ${G.k+1} von ${G.deck.length}`)}<div class="card hand">${av(p,'l')}<p style="margin:0">Am Zug</p><div class="big">${esc(S.P[p])}</div><p>Zieh eine Karte und befolge die Regel.</p><button onclick="kiDraw()">🂠 Karte ziehen</button></div>`);
+  scr(`${prg(G.k,G.deck.length,`Karte ${G.k+1} von ${G.deck.length}`)}<div class="card hand gh" style="${gbg('kings')}">${gico('kings',150)}<p>Am Zug</p><div class="ghn">${av(p,'',52)}<div class="big">${esc(S.P[p])}</div></div><p>Zieh eine Karte und befolge die Regel.</p><button onclick="kiDraw()">Karte ziehen</button></div>`);
 }
 function kiDraw(){G.show=G.deck[G.k];kiShow()}
 function kiShow(){
@@ -25,8 +25,8 @@ function kiShow(){
 }
 function kiEnd(){
   stopAll();setLive(false);
-  scr(`${logo('Königsrunde',1)}<div class="card ans">${gico('kings',130)}<div class="big">Das war's!</div><p>Alle Karten sind gezogen. Trinkt zwischendurch auch Wasser. 💧</p></div>
-  <button onclick="startSession('kings')">Nochmal</button><button class="sec" onclick="gameSetup('kings')">Einstellungen ändern</button><button class="sec" onclick="home()">← Alle Spiele</button>`);
+  scr(`${logo('Königsrunde',1)}<div class="card ans">${gico('kings',130)}<div class="big">Das war's!</div><p>Alle Karten sind gezogen. Trinkt zwischendurch auch Wasser.</p></div>
+  <button onclick="startSession('kings')">Nochmal</button><button class="sec" onclick="gameSetup('kings')">Einstellungen ändern</button><button class="sec" onclick="home()">Alle Spiele</button>`);
   confetti(80,GOLD);sfx.win();
 }
 

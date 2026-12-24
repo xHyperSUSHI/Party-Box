@@ -102,6 +102,15 @@ function countUp(el,to,d,ms){
   if(!el)return;const t0=performance.now();
   (function f(t){const k=Math.min((t-t0)/ms,1),e=1-Math.pow(1-k,4);el.textContent=fmt(to*e,d);if(k<1&&document.body.contains(el))requestAnimationFrame(f);else el.textContent=fmt(to,d)})(t0);
 }
+/* Strich-Symbole für Knöpfe und Hinweise (statt Emojis, die neben den 3D-Gegenständen fremd wirken); nur in HTML verwenden, nicht in toast()/textContent */
+const IC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',home:'<path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/>',
+  pen:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',door:'<path d="M13 5H6v14h7M10 12h10M17 9l3 3-3 3"/>',sync:'<path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4"/>',
+  wifi:'<path d="M4 10a12 12 0 0 1 16 0M7 13.5a7.5 7.5 0 0 1 10 0M10 17a3 3 0 0 1 4 0"/>',flag:'<path d="M6 20V5M6 5h11l-2.5 3.5L17 12H6"/>',dice:'<rect x="5" y="5" width="14" height="14" rx="3.5"/><path d="M9 9h.01M15 15h.01M12 12h.01"/>',copy:'<rect x="9" y="9" width="10" height="10" rx="2"/><path d="M15 9V5H5v10h4"/>',
+  hand:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16h.01"/>',eye:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',drink:'<path d="M7 4h10l-1.5 16h-7zM7.7 11h8.6"/>',bulb:'<path d="M9 17h6M10 20h4M9 17c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7"/>',
+  help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 10a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.5h.01"/>',warn:'<path d="M12 4.5l8.5 15h-17zM12 10v4M12 16.7h.01"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',bot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M10 16.2h4"/>',
+  boom:'<path d="M12 3l2 5 5-2-2 5 4 2-5 1.5 1 5-4.5-3L8 20l.5-5L3 13l5-2-2-5 5 2z"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>'};
+const ic=n=>`<svg class="ic ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const oe=s=>s.replace(/\s*\p{Extended_Pictographic}[\s\S]*$/u,'');   // Kategorienamen ohne das Emoji am Ende (es bleibt Teil des gespeicherten Schlüssels)
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function stopAll(){tmrHide();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
@@ -125,7 +134,7 @@ function tmrShow(ms,onEnd){tmrHide();TM={end:Date.now()+Math.max(0,ms),onEnd:onE
 function tmrTick(){
   if(!TM)return;
   const left=Math.max(0,TM.end-Date.now()),sec=Math.ceil(left/1000),e=document.getElementById('tmr');
-  e.style.display='block';e.textContent='⏱ '+sec;e.classList.toggle('hot',left<=5000);
+  e.style.display='block';e.textContent=sec+' s';e.classList.toggle('hot',left<=5000);
   if(left>0&&left<=5000&&sec!==TM.last){TM.last=sec;if(C.vib)try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}tone(900,.05,'square',.05)}
   if(left<=0&&!TM.fired){TM.fired=true;const f=TM.onEnd;if(f)f()}
 }

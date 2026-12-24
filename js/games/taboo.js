@@ -2,8 +2,8 @@ OPT.taboo={secs:60,rounds:2,cats:{}};
 function tbCat(i,el){const k=TBCATS[i];OPT.taboo.cats[k]=!OPT.taboo.cats[k];el.classList.toggle('on')}
 GAMES.taboo={name:'Tabu',e:'🚫',tag:'Erklären, ohne die Wörter zu sagen',c:['#f43f5e','#be123c'],min:2,teams:true,
   desc:'Erkläre einen Begriff, ohne ihn oder die fünf verbotenen Wörter zu sagen. Die anderen raten.',
-  rules:'Wer dran ist, sieht einen Begriff und fünf <b>verbotene Wörter</b> (der Begriff selbst und Teile davon sind auch verboten). Er erklärt den Begriff mit anderen Worten, ohne Gesten-Pantomime. Wer richtig rät, wird auf „Erraten“ getippt. Sagt der Erklärer ein verbotenes Wort, ruft die Gruppe „Tabu!“ und er tippt auf 🚫. Pro Auftritt zählt <b>Treffer minus Tabus</b> (mindestens 0), dreimal darf übersprungen werden. Im Einzelmodus bekommt der Rater +1, im Teammodus punktet das Team.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${TBCATS.map((k,i)=>`<span class="chip ${OPT.taboo.cats[k]?'on':''}" onclick="tbCat(${i},this)">${esc(k)}</span>`).join('')}</div>
+  rules:'Wer dran ist, sieht einen Begriff und fünf <b>verbotene Wörter</b> (der Begriff selbst und Teile davon sind auch verboten). Er erklärt den Begriff mit anderen Worten, ohne Gesten-Pantomime. Wer richtig rät, wird auf „Erraten“ getippt. Sagt der Erklärer ein verbotenes Wort, ruft die Gruppe „Tabu!“ und er tippt auf '+ic('no')+'. Pro Auftritt zählt <b>Treffer minus Tabus</b> (mindestens 0), dreimal darf übersprungen werden. Im Einzelmodus bekommt der Rater +1, im Teammodus punktet das Team.',
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${TBCATS.map((k,i)=>`<span class="chip ${OPT.taboo.cats[k]?'on':''}" onclick="tbCat(${i},this)">${esc(oe(k))}</span>`).join('')}</div>
   <p class="sm" style="margin:16px 0 8px">Zeit pro Auftritt (Sekunden)</p>${seg('taboo','secs',[45,60,90])}<p class="sm" style="margin:14px 0 8px">Durchgänge (so oft erklärt jeder)</p>${seg('taboo','rounds',[1,2,3])}`,
   start:tStart};
 function tPool(){
@@ -22,10 +22,10 @@ function tHand(){
 }
 function tPlay(){
   G.cor=[];G.tabu=0;G.skips=0;G.card=tNext();G.total=G.o.secs;G.end=Date.now()+G.total*1000;G.lastS=-1;
-  scr(`<div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><span class="twc" style="background:rgba(53,224,161,.15);border-color:rgba(53,224,161,.5)">✓ <b id="cnt">0</b></span><span class="twc" style="background:rgba(255,46,77,.18);border-color:rgba(255,46,77,.5)">🚫 <b id="tbc">0</b></span></div>
+  scr(`<div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><span class="twc" style="background:rgba(53,224,161,.15);border-color:rgba(53,224,161,.5)">✓ <b id="cnt">0</b></span><span class="twc" style="background:rgba(255,46,77,.18);border-color:rgba(255,46,77,.5)">${ic('no')} <b id="tbc">0</b></span></div>
   <div class="ringw" id="rw"><svg viewBox="0 0 120 120"><defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="54"/><circle id="rg" class="rfg" cx="60" cy="60" r="54" stroke-dasharray="${PGR}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="rt" id="tt">${G.total}</div></div>
   <div class="word" id="w"></div>
-  <div class="row"><button class="ok" style="flex:2" onclick="tOk()">✓ Erraten</button><button class="sec" style="flex:1" onclick="tTabu()">🚫 Tabu!</button></div>
+  <div class="row"><button class="ok" style="flex:2" onclick="tOk()">✓ Erraten</button><button class="sec" style="flex:1" onclick="tTabu()">${ic('no')} Tabu!</button></div>
   <button class="sec" id="sk" onclick="tSkip()">↷ Überspringen</button>
   <p class="sm" style="text-align:center">Sag weder den Begriff noch eines der verbotenen Wörter!</p>`);
   tDraw();clearInterval(G.iv);G.iv=setInterval(tTick,100);
@@ -65,12 +65,12 @@ function tEnd(){
   clearInterval(G.iv);flash();sfx.bad();
   const net=Math.max(0,G.cor.length-G.tabu);G.pts[G.e]+=net;G.tc[G.a]+=G.cor.length;G.t++;
   const last=G.t>=G.plan.length;
-  scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">⏰</div><div class="big">Zeit ist um!</div>
+  scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('taboo',96)}</div><div class="big">Zeit ist um!</div>
   <p style="margin:4px 0 10px">${G.team?'Team '+TN[G.e][1]+' ('+esc(S.P[G.a])+')':esc(S.P[G.a])}: <b style="color:var(--ok)">${G.cor.length}</b> erraten, <b style="color:var(--red2)">${G.tabu}</b> Tabu${G.tabu==1?'':'s'}</p>
   <div class="num" style="font-size:54px;font-weight:900;color:var(--ok)">+${net}</div>
   ${G.cor.length?`<div class="chips" style="justify-content:center;margin-top:12px">${G.cor.map(w=>`<span class="chip on">${esc(w)}</span>`).join('')}</div>`:'<p>Diesmal nichts – beim nächsten Mal!</p>'}</div>
   ${boardHTML(G.pts)}
-  <button onclick="${last?'finish()':'tHand()'}">${last?'Endergebnis 🏆':'Nächster Auftritt'}</button>`);
+  <button onclick="${last?'finish()':'tHand()'}">${last?'Endergebnis':'Nächster Auftritt'}</button>`);
   if(net>=3){confetti(100,['#f43f5e','#f97316','#fff','#35e0a1']);sfx.win()}
 }
 

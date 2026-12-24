@@ -8,7 +8,7 @@ GAMES.ttt={name:'Drei gewinnt',e:'❌',tag:'Der Schulhof-Klassiker',c:['#f43f5e'
   opts:()=>{
     const o=OPT.ttt,solo=S.names.length<2;if(solo)o.vs='cpu';
     let h=`<p class="sm" style="margin:0 0 8px">Gewinnrunden (Best of)</p>${seg('ttt','best',[1,3,5])}`;
-    h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: 🤖 Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('ttt','vs',['mensch','cpu'],v=>v==='cpu'?'🤖 Computer':'🧑 Mensch')}`;
+    h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('ttt','vs',['mensch','cpu'],v=>v==='cpu'?'Computer':'Mensch')}`;
     if(o.vs==='cpu')h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('ttt','lvl',['leicht','schwer'],v=>v==='leicht'?'Leicht':'Schwer (unschlagbar)')}${S.names.length>1?`<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${ttNm('a')}`:''}`;
     else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px">Spieler ✕</p>${ttNm('a')}<p class="sm" style="margin:14px 0 8px">Spieler ◯</p>${ttNm('b')}`;
     return h;
@@ -51,8 +51,8 @@ function ttScreen(){
   const lock=G.over||(G.cpu&&G.turn===1),series=G.over&&!G.draw&&G.pts[G.turn]>=G.need;
   const head=`<div class="c4s">${[0,1].map(e=>`<div class="c4p ${G.turn===e&&!G.over?'on':''}">${G.ents[e].av(34)}<div><div class="nm">${esc(G.ents[e].name.replace(/^Team /,''))}</div><div class="sm"><b class="sy s${e+1}">${e?'◯':'✕'}</b> ${G.pts[e]} / ${G.need}</div></div></div>`).join('')}</div>`;
   const res=!G.over?'':G.draw
-    ?`<div class="card ans" style="margin-top:14px"><div style="font-size:50px">🤝</div><div class="big">Unentschieden!</div><p>Diese Runde wird wiederholt.</p><button onclick="ttNew()">Nochmal</button></div>`
-    :`<div class="card ans" style="margin-top:14px"><div style="font-size:50px;animation:pop .6s both">${G.cpu&&G.turn===1?'🤖':'🎉'}</div><div class="big">${esc(G.ents[G.turn].name)} gewinnt ${series?'die Serie!':'die Runde!'}</div><div class="sm">Stand ${G.pts[0]} : ${G.pts[1]}</div><button onclick="${series?"finish({unit:' Siege'})":'G.r++;ttNew()'}">${series?'Endergebnis 🏆':'Nächste Runde'}</button></div>`;
+    ?`<div class="card ans" style="margin-top:14px"><div style="font-size:50px">${gico('ttt',96)}</div><div class="big">Unentschieden!</div><p>Diese Runde wird wiederholt.</p><button onclick="ttNew()">Nochmal</button></div>`
+    :`<div class="card ans" style="margin-top:14px"><div style="font-size:50px;animation:pop .6s both">${G.cpu&&G.turn===1?ic('bot'):gico('pokal',96)}</div><div class="big">${esc(G.ents[G.turn].name)} gewinnt ${series?'die Serie!':'die Runde!'}</div><div class="sm">Stand ${G.pts[0]} : ${G.pts[1]}</div><button onclick="${series?"finish({unit:' Siege'})":'G.r++;ttNew()'}">${series?'Endergebnis':'Nächste Runde'}</button></div>`;
   scr(`<div class="sm" style="margin:6px 0">Runde ${G.r+1} · Best of ${G.o.best}</div>${head}
   <div class="sm" style="text-align:center;margin:8px 0">${G.over?'':`${esc(G.ents[G.turn].name)} ${G.cpu&&G.turn===1?'denkt …':'ist dran'}`}</div>
   <div class="ttb">${G.bd.map((v,i)=>`<button class="ttc kx ${v?'s'+v:''} ${G.win&&G.win.includes(i)?'win':''}" data-kn="${i+1}" ${v||lock?'disabled':''} onclick="ttPlay(${i})" aria-label="Feld ${i+1}">${v===1?'✕':v===2?'◯':''}</button>`).join('')}</div>${res}`);

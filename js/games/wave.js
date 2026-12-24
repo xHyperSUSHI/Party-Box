@@ -39,7 +39,7 @@ function waGuess(){
   scr(`${prg(G.t,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card"><div class="sm">${esc(S.P[G.a])} hat den Hinweis gegeben. ${G.team?'Das Team rät:':'Rät gemeinsam:'}</div>
   ${specBar({live:true,guess:50})}
   <div class="row" style="align-items:center;margin-top:12px"><button class="sec ib" style="margin:0" onclick="waNudge(-1)">◀</button><p class="sm" style="flex:1;text-align:center;margin:0">Ziehe den Marker auf dem Balken dorthin, wo der Hinweis liegt – oder feinjustiere mit den Pfeilen.</p><button class="sec ib" style="margin:0" onclick="waNudge(1)">▶</button></div></div>
-  ${NET.host?`<div id="wag" style="margin-top:12px"></div><button id="wab" onclick="waAgree()">✅ Ich stimme zu</button>`:`<button onclick="waLock()">Einloggen</button>`}`);
+  ${NET.host?`<div id="wag" style="margin-top:12px"></div><button id="wab" onclick="waAgree()">${ic('ok')} Ich stimme zu</button>`:`<button onclick="waLock()">Einloggen</button>`}`);
   waBind();if(NET.host)waAgreeUI();
 }
 // Online: Jeder Rater muss dem aktuellen Marker zustimmen; wer ihn verschiebt, setzt alle Zustimmungen zurück
@@ -54,7 +54,7 @@ function waAgree(){
 }
 function waAgreeUI(){
   const e=$('wag');if(!e)return;
-  e.innerHTML=waReq().map(p=>`<span class="chip ${G.ag.has(p)?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.ag.has(p)?'✅':'⏳'} ${esc(S.P[p])}</span>`).join('')+'<div class="sm" style="margin-top:6px">Alle Rater müssen dem Marker zustimmen. Wer ihn verschiebt, setzt alle Zustimmungen zurück.</div>';
+  e.innerHTML=waReq().map(p=>`<span class="chip ${G.ag.has(p)?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.ag.has(p)?ic('ok'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+'<div class="sm" style="margin-top:6px">Alle Rater müssen dem Marker zustimmen. Wer ihn verschiebt, setzt alle Zustimmungen zurück.</div>';
 }
 function waLock(){
   sfx.pop();
@@ -79,7 +79,7 @@ function waSide(dir){
 function waSideUI(){
   const e=$('wlr');if(!e)return;const req=waSideReq(),vs=req.map(p=>G.lr[p]);
   const split=vs.every(v=>v)&&req.length>1&&!vs.every(v=>v===vs[0]);
-  e.innerHTML=req.map(p=>`<span class="chip ${G.lr[p]?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.lr[p]?(G.lr[p]==='L'?'◀':'▶'):'⏳'} ${esc(S.P[p])}</span>`).join('')+`<div class="sm" style="margin-top:6px">${split?'⚠️ Noch nicht einig – wer umentscheidet, tippt die andere Seite.':'Alle im Team müssen dieselbe Seite wählen.'}</div>`;
+  e.innerHTML=req.map(p=>`<span class="chip ${G.lr[p]?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.lr[p]?(G.lr[p]==='L'?'◀':'▶'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+`<div class="sm" style="margin-top:6px">${split?ic('warn')+' Noch nicht einig – wer umentscheidet, tippt die andere Seite.':'Alle im Team müssen dieselbe Seite wählen.'}</div>`;
 }
 function waReveal(dir){
   const diff=Math.abs(G.guess-G.target),pts=diff<=4?4:diff<=9?3:diff<=15?2:0;
@@ -87,11 +87,11 @@ function waReveal(dir){
   let bonus='';
   if(dir){const right=dir==='L'?G.target<G.guess:G.target>G.guess;if(right&&diff>0){G.pts[G.ot]++;bonus=`<p style="margin:8px 0 0">Team ${TN[G.ot][0]} ${TN[G.ot][1]} lag richtig: <b style="color:var(--ok)">+1 Bonus</b></p>`}else bonus=`<p style="margin:8px 0 0" class="sm">Bonus-Tipp daneben.</p>`}
   const last=G.t+1>=G.plan.length;
-  const msg=pts===4?'🎯 Volltreffer!':pts===3?'🔥 Richtig nah!':pts===2?'👍 In der Gegend':'😅 Daneben';
+  const msg=pts===4?'Volltreffer!':pts===3?'Richtig nah!':pts===2?'In der Gegend':'Daneben';
   scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card">${specBar({target:G.target,guess:G.guess})}
   <div class="legend"><span><i style="background:#ffc83d"></i>4</span><span><i style="background:rgba(255,255,255,.7)"></i>3</span><span><i style="background:rgba(255,255,255,.35)"></i>2</span><span><i class="gl"></i>Tipp</span></div></div>
   <div class="card ans"><div class="big">${msg}</div><div class="num" style="font-size:54px;font-weight:900;color:${pts?'var(--ok)':'var(--mu)'}">+${pts}</div><p style="margin:0">für ${G.team?'Team '+TN[G.e][1]:esc(S.P[G.a])}</p>${bonus}</div>
-  ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis 🏆':'Nächster Hinweis'}</button>`);
+  ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button>`);
   if(pts>=3){confetti(pts===4?150:70,GOLD);sfx.win()}else if(pts===0){flash('radial-gradient(circle,rgba(120,120,160,.4),transparent 70%)');sfx.bad()}else sfx.ok();
 }
 

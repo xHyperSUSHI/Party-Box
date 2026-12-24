@@ -38,7 +38,7 @@ const ownAu=q=>{const i=q.own?ownIdx(q.own,S.P):-1;return i<0?null:i};   // Spie
 /* ---------- Auswahl vor dem Spiel ---------- */
 function ownRow(g){
   const n=ownFor(g).length;
-  return `<div class="ownr">${n?`<span class="chip ${OPT[g].own?'on':''}" onclick="ownTog('${g}',this)">✍️ Eigene (${n})</span>`:''}<button class="sec" onclick="ownScreen('${g}')">✍️ Eigene Fragen schreiben</button></div>`;
+  return `<div class="ownr">${n?`<span class="chip ${OPT[g].own?'on':''}" onclick="ownTog('${g}',this)">${ic('pen')} Eigene (${n})</span>`:''}<button class="sec" onclick="ownScreen('${g}')">${ic('pen')} Eigene Fragen schreiben</button></div>`;
 }
 function ownTog(g,el){OPT[g].own=!OPT[g].own;el.classList.toggle('on',OPT[g].own)}
 /* ---------- Schreiben und verwalten ---------- */
@@ -46,19 +46,19 @@ let OWB='',OWE='';   // OWB: wohin „Zurück“ führt (Spiel oder leer = Einst
 function ownScreen(back){
   if(back!=null)OWB=back;
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];S.P=null;const l=ownGet();
-  scr(`<button class="sec back" onclick="ownBack()">← Zurück</button>${logo('Eigene Fragen',1)}
+  scr(`${topb('ownBack()','Eigene Fragen')}
   <div class="card"><h2>Neue Frage</h2><input id="owq" maxlength="160" autocomplete="off" enterkeyhint="next" placeholder="Wer hat Omas Vase zerbrochen?">
   <input id="owa" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Antwort, z. B. Onkel Karl" oninput="ownHint()"><p class="sm" id="owh" style="margin:8px 0 0"></p>
   <button onclick="ownAdd()">Speichern</button></div>
   ${l.length?l.map((x,i)=>`<div class="card owi"><div class="q" style="font-size:18px">${esc(x.q)}</div><p style="margin:6px 0 0">${x.w?`<span class="sm">von ${esc(x.w)} · </span><span class="owv" role="button" tabindex="0" onclick="this.textContent=ownGet()[${i}].a">Antwort zeigen</span>`:`<b style="color:var(--tx)">${esc(x.a)}</b>`}</p>
-  <div class="ownf"><span class="sm">${ownNum(x.a,x.q)?'🟥 Arschkarte':'🤥 Bluff'}</span><button class="sec" onclick="ownDel(${i})">Löschen</button></div></div>`).join(''):''}
-  ${l.length?'<button class="sec" onclick="ownShare()">🔗 Fragen sichern oder verschicken</button>':''}
+  <div class="ownf"><span class="sm">${ownNum(x.a,x.q)?'Arschkarte':'Bluff'}</span><button class="sec" onclick="ownDel(${i})">Löschen</button></div></div>`).join(''):''}
+  ${l.length?'<button class="sec" onclick="ownShare()">'+ic('link')+' Fragen sichern oder verschicken</button>':''}
   <p class="sm">Die Fragen bleiben auf diesem Handy. Spielst du in einem Raum mit, sind sie automatisch dabei. Bei deiner eigenen Frage setzt du beim Raten aus.</p>`);
   ownHint();
 }
 function ownHint(){
   const e=$('owh');if(!e)return;const a=$('owa').value.trim();
-  e.textContent=OWE||(!a?'Antwort mit Zahl (z. B. „12 km“) kommt bei Arschkarte dran, alles andere bei Bluff.':ownNum(a,$('owq').value)?'🟥 Kommt bei Arschkarte dran.':'🤥 Kommt bei Bluff dran.');OWE='';
+  e.textContent=OWE||(!a?'Antwort mit Zahl (z. B. „12 km“) kommt bei Arschkarte dran, alles andere bei Bluff.':ownNum(a,$('owq').value)?'Kommt bei Arschkarte dran.':'Kommt bei Bluff dran.');OWE='';
 }
 function ownBack(){if(OWB&&GAMES[OWB])gameSetup(OWB);else settings()}
 function ownAdd(){

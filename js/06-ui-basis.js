@@ -11,6 +11,8 @@ const TN=[['🔥','Feuer',12],['🧊','Eis',200],['⚡','Blitz',48],['🌿','Nat
 const tcol=t=>`hsl(${TN[t][2]} 85% 55%)`;
 const tb=(t,sz,cls)=>`<div class="av ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.55)}px;`:''}background:linear-gradient(135deg,hsl(${TN[t][2]} 85% 58%),hsl(${TN[t][2]+30} 80% 42%))">${TN[t][0]}</div>`;
 const logo=(txt,sm)=>`<div class="logo"><h1${sm?' style="font-size:30px"':''}>${txt}</h1></div>`;
+/* Kopf aller Menü-Bildschirme: Pfeil-Knopf (f = Aktion) und Überschrift in einer Zeile */
+const topb=(f,t)=>`<div class="lbtop"><button class="sec ib back" onclick="${f}" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>${t?logo(t,1):''}</div>`;
 /* Spielsymbole: gerenderte Bilder css/bild/<id>.webp, dazu je Spiel eine Kachelfarbe [dunkel, hell] */
 const GF={arsch:['#5a2230','#8d3a45'],bluff:['#3a2d66','#6250a0'],bomb:['#7a4d17','#b98132'],spy:['#33435f','#6f83a8'],pant:['#1f5650','#3b8a80'],wave:['#6a2c4c','#a04d75'],taboo:['#2b4a73','#4c78ad'],react:['#3f5a2c','#6d9150'],
   most:['#4b2b5e','#7d4f98'],hilo:['#23505f','#40849a'],slf:['#4a4a20','#848238'],c4:['#5c3a22','#96653f'],hang:['#2d4a3c','#4f7d67'],memo:['#54294f','#8a4a80'],code:['#2f3560','#565f9e'],bs:['#1f4a5c','#3a7c94'],dots:['#593326','#935a45'],ttt:['#3c3a58','#6a6794'],never:['#5e3a1c','#a06a34'],kings:['#5a2440','#944266']};
@@ -26,8 +28,8 @@ function setOpt(g,k,v){OPT[g][k]=v;keepScroll(()=>gameSetup(g))}
 /* ---------- Spieler ---------- */
 function playersScreen(){
   setLive(false);S.P=null;TH=['var(--red2)','var(--red)'];profSync();const pn=NET.on?'':profGet().n;
-  scr(`<button class="sec back" onclick="savePlayers()">← Fertig</button>${logo('Wer spielt mit?',1)}
-  <div class="card"><div id="pl"></div><div class="row"><button class="sec" onclick="addP()">+ Spieler</button><button class="sec" onclick="delP()">− Spieler</button></div></div><button onclick="savePlayers()">Weiter zu den Spielen ➜</button>
+  scr(`${topb('savePlayers()','Wer spielt mit?')}
+  <div class="card"><div id="pl"></div><div class="row"><button class="sec" onclick="addP()">+ Spieler</button><button class="sec" onclick="delP()">− Spieler</button></div></div><button onclick="savePlayers()">Weiter zu den Spielen</button>
   <p class="sm">Bis zu 10 Spieler. Tipp aufs Bild, um einen Charakter zu gestalten.</p>`);
   const pl=$('pl');
   S.names.forEach((n,i)=>pl.insertAdjacentHTML('beforeend',`<div class="row" style="align-items:center;margin-top:10px"><div class="avb" onclick="charOpen(${i})" aria-label="Charakter bearbeiten">${av(i)}<i>✎</i></div>${i===0&&pn?'<div class="pme" onclick="profOpen(\'players\')"><b>'+esc(pn)+'</b><small>Das bist du · Name und Charakter im Profil</small></div>':''}<input style="margin:0${i===0&&pn?';display:none':''}" data-i="${i}" value="${esc(/^Spieler \d+$/.test(n.trim())?'':n)}" maxlength="16" placeholder="Spieler ${i+1}"></div>`));
@@ -44,7 +46,7 @@ function statSel(i){statsScreen(STK[i])}
 function statsScreen(sel){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];S.P=null;
   const st=stGet();STK=Object.keys(st).filter(k=>st[k]&&st[k].g&&!/^Spieler \d+$/i.test(st[k].n||'')).sort((a,b)=>stGames(st[b])-stGames(st[a]));
-  const head=`<button class="sec back" onclick="home()">← Zurück</button>${logo('Statistik')}`;
+  const head=`${topb('home()','Statistik')}`;
   const note='<p class="sm">Die Statistik gehört zu diesem Gerät (genauer: zu diesem Browser bzw. dieser App) und wird nicht ins Internet geschickt. Wer auf einem anderen Gerät oder in der Home-Bildschirm-App spielt, hat dort eine eigene.</p>';
   if(!STK.length){scr(`${head}<div class="card"><p style="margin:0">Noch nichts gespeichert. Sobald ein Spiel zu Ende gespielt ist, erscheinen hier Siege, Punkte und Rekorde – getrennt nach Spielername.</p></div>${note}`);return}
   const cur=(sel&&st[sel])?sel:(S.names.map(n=>'n:'+n.trim().toLowerCase()).find(k=>st[k])||STK[0]);
