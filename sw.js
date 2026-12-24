@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v22';
+const CACHE='pbox-v23';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -86,6 +86,7 @@ const ASSETS=[
   'js/62-diagnose.js',
   'js/63-eingaben.js',
   'js/64-melden.js',
+  'js/65-konto.js',
   'js/99-boot.js'
 ];
 const INDEX=new URL('index.html',self.registration.scope).href;

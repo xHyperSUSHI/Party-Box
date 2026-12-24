@@ -53,7 +53,7 @@ function ownScreen(back){
   ${l.length?l.map((x,i)=>`<div class="card owi"><div class="q" style="font-size:18px">${esc(x.q)}</div><p style="margin:6px 0 0">${x.w?`<span class="sm">von ${esc(x.w)} · </span><span class="owv" role="button" tabindex="0" onclick="this.textContent=ownGet()[${i}].a">Antwort zeigen</span>`:`<b style="color:var(--tx)">${esc(x.a)}</b>`}</p>
   <div class="ownf"><span class="sm">${ownNum(x.a,x.q)?'Arschkarte':'Bluff'}</span><button class="sec" onclick="ownDel(${i})">Löschen</button></div></div>`).join(''):''}
   ${l.length?'<button class="sec" onclick="ownShare()">'+ic('link')+' Fragen sichern oder verschicken</button>':''}
-  <p class="sm">Die Fragen bleiben auf diesem Handy. Spielst du in einem Raum mit, sind sie automatisch dabei. Bei deiner eigenen Frage setzt du beim Raten aus.</p>`);
+  <p class="sm">${kIn()?'Die Fragen liegen in deinem Account und sind auf allen deinen Geräten da.':'Die Fragen bleiben auf diesem Handy.'} Spielst du in einem Raum mit, sind sie automatisch dabei. Bei deiner eigenen Frage setzt du beim Raten aus.</p>`);
   ownHint();
 }
 function ownHint(){

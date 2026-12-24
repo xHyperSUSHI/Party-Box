@@ -609,3 +609,34 @@ button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10p
 .gh p{color:#f1e8ee;margin:10px 0 0}.gh .gi{margin:0 auto 4px}.gh button{margin-top:22px}
 .ghn{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%;margin-top:8px}.ghn .av{flex:none}.ghn .big{min-width:0;margin:0;overflow-wrap:anywhere}
 .ghs{margin-top:12px;padding:10px;text-align:center;border-radius:var(--rad,20px) var(--rad,20px) 0 0;background:radial-gradient(circle at 50% 50%,var(--t2) 0%,var(--t1) 80%)}.ghs .gi{display:block;margin:auto}.card.ghl{margin-top:0;border-radius:0 0 20px 20px}
+/* ---------- Account (js/65-konto.js) ---------- */
+#kbtn{position:absolute;left:0;top:0;z-index:1}
+.kacc{display:flex;align-items:center;gap:9px;width:auto;height:46px;margin:0;padding:0 15px 0 11px;border-radius:14px;font-family:"Red Hat Text",sans-serif;font-size:16px;letter-spacing:0;max-width:240px}
+.kacc .ic{color:var(--ac)}.kacc:has(.av){padding-left:6px}.kacc b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kico{width:44px;height:44px;font-size:24px;background:var(--glass)}
+.kto{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 80px);min-height:calc(100dvh - 80px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.kto>*{margin-top:0;margin-bottom:0}
+.kto button:disabled{opacity:.6}
+.kto label{display:block;font-size:15px;color:var(--mu)}.kto label+label{margin-top:14px}.kto label input{margin-top:6px;font-weight:600;font-size:18px}
+.kto form .sm{margin:8px 0 10px}.kto form h2+.sm{margin-top:-6px}
+.kto .err{text-align:center;margin:0;min-height:0}.kto .err:empty{display:none}
+.klead{font-size:16px}.kc{text-align:center}.kc b{color:var(--tx)}
+.klist{padding:4px 16px}.klist h2{margin:14px 0 2px;font-size:19px}.klist>.sec{margin:10px 0 14px}
+.krow{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:0;padding:6px 0;border-radius:0;background:none;color:var(--tx);text-align:left;font-family:inherit;letter-spacing:0;font-size:17px}
+.krow+.krow{border-top:1px solid var(--line)}
+.krow>.ic{font-size:23px;color:var(--ac);flex:none}.krow>.ic-ok{color:var(--ok)}
+.krow span{flex:1;min-width:0}.krow b{display:block;font-weight:700}.krow small{display:block;font-size:14.5px;font-weight:500;color:var(--mu)}.krow em{font-style:normal;font-size:24px;color:var(--mu)}
+.kto .ksm{width:auto;min-height:44px;margin:0;padding:0 14px;border-radius:12px;font-size:15px}
+.klinks{display:flex;justify-content:space-between;gap:10px}
+.kto .klink{width:auto;min-height:44px;margin:0 auto;padding:0 4px;background:none;color:var(--tx);font-family:inherit;font-size:15px;font-weight:600;letter-spacing:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--mu)}
+.klinks .klink{margin:0}.kto .kred{color:var(--red2);text-decoration-color:var(--red2)}
+.kto .kpan{background:var(--pan)}
+.khero{position:relative;display:flex;align-items:center;gap:14px;height:170px;border-radius:20px;overflow:hidden;background:#6d2c3a}
+.kpic{align-self:flex-end;width:168px;height:160px;flex:none}.kpic .fig{width:100%;height:100%}
+.khero h1{margin:0 0 10px;font-size:32px;font-weight:900;line-height:1.1;overflow-wrap:anywhere}.khero>div:last-child{min-width:0;padding-right:12px}
+.kto .khero .sec{width:auto;min-height:44px;margin:0;padding:0 14px;border-radius:12px;font-size:15px;background:var(--bg)}
+.ksync{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:15px;font-weight:600;color:var(--ok)}
+.kdone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kdone h1{margin:8px 0 6px;font-size:38px;font-weight:900;overflow-wrap:anywhere}.kdone p{margin:0;font-size:17px;max-width:320px}
+.kfig{height:min(290px,34vh);aspect-ratio:120/268}.kfig .fig{width:100%;height:100%}
+.kinf{display:flex;gap:14px}.kinf+.kinf{margin-top:18px}.kinf>.ic{font-size:24px;color:var(--ac);flex:none}.kinf h2{margin:0 0 4px;font-size:18px}.kinf p{margin:0;font-size:15.5px;line-height:1.45}
