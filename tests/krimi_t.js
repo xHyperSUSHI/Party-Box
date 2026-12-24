@@ -38,7 +38,16 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await L.evaluate(()=>{KAG.s.lock=0});for(const c of [fa[x],fa[y]])await L.click(`[data-c="${c}"]`);await setz(L,[x,y],pos);await L.click('.kalo');await sleep(400);
  ok(/war’s!/.test(await txt(L))&&(await txt(L)).includes('Neue Bestzeit'),'Gelöst: Auflösung mit Bestzeit');await bild(L,'ende');
  await L.evaluate(()=>gameSetup('krimi'));ok((await txt(L)).includes('Gelöst in'),'Karte ist als gelöst markiert');
- await L.evaluate(()=>{startSession('krimi')});await L.click('[data-a=ti]');ok(await L.evaluate(()=>KAG.s.pen===20&&KAG.s.pos.some(x=>x!=null)),'Tipp setzt eine Person und kostet 20 Sekunden');
+ await L.evaluate(()=>{startSession('krimi')});await L.click('[data-a=ti]');ok(await L.evaluate(()=>KAG.s.pen===10&&KAG.s.pos.every(x=>x==null)&&!!document.querySelector('.kavl .tip')&&kaQ('.kams').textContent.includes('Nochmal „Tipp“')),'Tipp zeigt zuerst auf die passende Aussage (10 Sekunden)');
+ await L.click('[data-a=ti]');ok(await L.evaluate(()=>KAG.s.pen===30&&KAG.s.pos.some(x=>x!=null)&&!KAG.s.tip),'Zweiter Tipp setzt die Person (20 Sekunden)');
+ ok(await L.evaluate(()=>{const f=[];for(const id of KAIDS){const K=kaOrt(id),F=kaFall(id),da=F.pos.map(()=>null);for(let i=0;i<K.N;i++){const t=K.schritt(F,da);if(!t||da[t.p]!=null){f.push(id);break}
+   if(t.art==='c'){let n=0;for(const c of K.free){if(da.some(q=>q!=null&&(K.row(q)===K.row(c)||K.col(q)===K.col(c))))continue;const v=da.slice();v[t.p]=c;if(t.cl.every(x=>{const k=F.clues[x];return k.t==='alone'||K.holds(k,v)})){if(!t.cl.some(x=>F.clues[x].t==='alone'))n++;}}if(!t.cl.some(x=>F.clues[x].t==='alone')&&n!==1)f.push(id+' '+n)}
+   da[t.p]=F.pos[t.p]}if(K.schritt(F,da))f.push(id+' Ende')}return f.join()})==='','Tipps führen auf jeder Karte bis zur Lösung');
+ await L.evaluate(()=>{kaRun('schule');[null,6,42,null,37,22,17].forEach((c,p)=>{if(c!=null)kaSetz(p,c)});KAG.s.nt={32:[0],33:[0,3],12:[3]};KAG.s.sel=0;kaDraw()});
+ ok(await L.evaluate(()=>[...document.querySelectorAll('.kavl .ueb')].map(e=>e.innerText).join().includes('Emil')&&document.querySelectorAll('.kavl .ueb').length===1),'Ben gewählt: Emils Aussage über Ben ist markiert');
+ await bild(L,'schule');await L.click('[data-a=ti]');ok((await L.textContent('.kams')).includes('Was Ben und Emil sagen'),'Tipp nennt beide Aussagen');await bild(L,'tipp');
+ await L.click('.kag [data-c="32"]');ok(await L.evaluate(()=>JSON.stringify(KAG.s.nt)==='{"12":[3],"33":[3]}'),'Setzen entfernt alle „Vielleicht“ dieser Person, die der anderen bleiben');
+ await L.click('[data-a=un]');ok(await L.evaluate(()=>KAG.s.pos[0]==null&&KAG.s.nt[32].join()==='0'&&KAG.s.nt[33].join()==='0,3'),'Rückgängig holt sie zurück');
  await L.click('[data-a=hp]');await L.click('[data-a=neu]');ok(await L.evaluate(()=>KAG.s.pen===0&&KAG.s.pos.every(x=>x==null)),'Von vorn anfangen');
  for(const [w,h] of [[320,568],[390,664],[820,1106],[1180,746],[852,340]]){await L.setViewportSize({width:w,height:h});
   const o=[];for(const id of await L.evaluate(()=>KAIDS)){await L.evaluate(i=>kaRun(i),id);const q=await L.evaluate(()=>[app.scrollWidth-app.clientWidth,Math.round(document.querySelector('.kab').getBoundingClientRect().width)]);if(q[0]>0||q[1]<200)o.push(id+q)}
