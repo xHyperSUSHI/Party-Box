@@ -526,6 +526,15 @@ button.npm{width:52px;flex:none}
 .arimg{position:absolute;left:calc(48% + 6px)}.arimg img{display:block;position:absolute;left:0;bottom:0;max-width:none}
 .arcol{position:absolute;left:calc(48% + 8px);width:64px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.1)}
 .arcol.on,.arbar{background:var(--gold);transform-origin:50% 100%;animation:arrise 2.8s cubic-bezier(.45,0,.55,1) both}
+/* Vergleichsgröße (Name am Strich) */
+.arm{border-top-style:dashed;border-color:rgba(255,255,255,.26)}.arm span{max-width:118px;text-align:right;line-height:1.15}
+/* Thermometer */
+.arcol.thermo{left:calc(48% + 26px);width:30px;border-radius:15px 15px 0 0;background:rgba(255,255,255,.16);box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.arcol.on.thermo{background:#e5484d;box-shadow:none}.arcol.on.kalt,.arkug.kalt{background:#4aa3e0}
+.arkug{position:absolute;left:calc(48% + 11px);bottom:2px;width:60px;height:60px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px rgba(255,255,255,.22);z-index:1}.arkug::after{content:"";position:absolute;left:13px;top:12px;width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.45)}
+/* Glas, das sich füllt */
+.arcol.glas{width:104px;border-radius:0 0 18px 18px;background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(255,255,255,.28);clip-path:inset(0 -4px -4px -4px)}
+.arcol.on.glas{background:linear-gradient(180deg,#7cc8f0,#3f8fcf);box-shadow:none}
 .arbar{position:absolute;left:calc(48% - 3px);width:6px;border-radius:3px 3px 0 0}
 @keyframes arrise{from{transform:scaleY(0)}}
 /* Beleuchtetes Bild von unten aufdecken: Rahmen steigt, Inhalt bleibt durch die Gegenbewegung stehen */
