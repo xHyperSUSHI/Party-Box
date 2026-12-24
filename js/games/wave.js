@@ -90,7 +90,7 @@ function waReveal(dir){
   const msg=pts===4?'Volltreffer!':pts===3?'Richtig nah!':pts===2?'In der Gegend':'Daneben';
   scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card">${specBar({target:G.target,guess:G.guess})}
   <div class="legend"><span><i style="background:#ffc83d"></i>4</span><span><i style="background:rgba(255,255,255,.7)"></i>3</span><span><i style="background:rgba(255,255,255,.35)"></i>2</span><span><i class="gl"></i>Tipp</span></div></div>
-  <div class="card ans"><div class="big">${msg}</div><div class="num" style="font-size:54px;font-weight:900;color:${pts?'var(--ok)':'var(--mu)'}">+${pts}</div><p style="margin:0">für ${G.team?'Team '+TN[G.e][1]:esc(S.P[G.a])}</p>${bonus}</div>
+  <div class="card ans">${figRow((G.team?G.tm[G.e]:[G.a]).map(i=>[i,pts>=3?1:pts?0:-1,'']),.15)}<div class="big">${msg}</div><div class="num" style="font-size:54px;font-weight:900;color:${pts?'var(--ok)':'var(--mu)'}">+${pts}</div><p style="margin:0">für ${G.team?'Team '+TN[G.e][1]:esc(S.P[G.a])}</p>${bonus}</div>
   ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button>`);
   if(pts>=3){confetti(pts===4?150:70,GOLD);sfx.win()}else if(pts===0){flash('radial-gradient(circle,rgba(120,120,160,.4),transparent 70%)');sfx.bad()}else sfx.ok();
 }

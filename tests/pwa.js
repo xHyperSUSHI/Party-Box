@@ -13,7 +13,7 @@ ok(await p.evaluate(async()=>{const rs=await Promise.all([...document.querySelec
 const keys=await p.evaluate(async()=>{const n=(await caches.keys()).find(k=>/^pbox-v/.test(k));const c=await caches.open(n);return (await c.keys()).map(r=>new URL(r.url).pathname.split('/').pop())});
 ok(keys.includes('index.html')&&keys.includes('icon-512.png'),'Cache gefüllt: '+keys.join(','));
 await p.evaluate(()=>figPreload());
-ok(await p.evaluate(async()=>(await (await caches.open('pbox-figur-v1')).keys()).length===Object.keys(FIGT).length),'Alle Figuren-Bilder im Hintergrund geladen');
+ok(await p.evaluate(async()=>(await (await caches.open('pbox-figur-v2')).keys()).length===Object.keys(FIGT).length),'Alle Figuren-Bilder im Hintergrund geladen');
 await ctx.setOffline(true);
 await p.reload();await p.waitForSelector('#app .screen',{timeout:8000});
 ok(await p.evaluate(()=>typeof GAMES==='object'&&Object.keys(GAMES).length>15),'Offline: App startet aus dem Cache');

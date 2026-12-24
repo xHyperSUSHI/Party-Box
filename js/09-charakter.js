@@ -113,7 +113,7 @@ const charBg=c=>`linear-gradient(135deg,${CH_BG[c.b][0]},${CH_BG[c.b][1]})`;
    <canvas class="fig p-POSE" data-fg="…">; figPaint malt (MutationObserver unten). Gemalt wird ohne Attribute zu ändern,
    sonst würde die Spiegelung an die Mitspieler jedes Bild noch einmal verschicken.
    Maße: Einheiten wie in FIGT, Nullpunkt Halsansatz; ganze Figur 8,8 × 19,65 (Seitenverhältnis 120:268), Sohlen immer unten. */
-const FIG_P=['stand','wave','cheer','sit'];
+const FIG_P=['stand','wave','cheer','sit','oh'];   // oh = „Oh nein“: Hände am Kopf, ernst, traurige Brauen
 /* Ausschnitte: [links, unten, Breite, Höhe]; full wird je nach Pose/Statur auf die Sohlen gestellt */
 const FIG_C={full:[-5.28,-13.95,10.56,19.65],bust:[-3.4,-2.6,6.8,6.8],face:[-2.15,-.95,4.3,4.3],hat:[-3.3,-.95,6.6,6.6],top:[-3.4,-6.5,6.8,6.8],legs:[-4.3,-13.2,8.6,8.6],feet:[-2.7,-14.05,5.4,5.4]};
 const FIG_BACK=[2,3,5,6,9,11],FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12];
@@ -126,7 +126,7 @@ function figImg(n){
 }
 /* Liste der Teile von hinten nach vorn: [Name, Farbe, Optionen] */
 function figList(c,pose){
-  const li=pose==='wave'?1:pose==='cheer'?2:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,m=c.m>2?[0,2,1][c.m-3]:c.m,L=[];
+  const oh=pose==='oh',li=pose==='wave'?1:pose==='cheer'?2:oh?3:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,m=oh?2:pose==='cheer'?1:c.m,L=[];
   const sk=CH_SKIN[c.f],hc=CH_HAIR[c.c],tc=CH_TOP[c.o],pc=CH_PANT[c.q],uc=CH_TOP[c.u];
   const add=(n,f,o)=>{if(FIGT[n])L.push([n,f,o||{}])},cut=FIG_CUT.includes(c.a)?{cut:2.42}:{};
   if(FIG_BACK.includes(c.h))add('hh'+c.h,hc,cut);
@@ -144,7 +144,7 @@ function figList(c,pose){
   add('g'+g+m,sk);
   add('t'+w+li+c.t,c.t===7?null:tc);if(c.t===7)add('u'+w+li,tc);
   if(sit)low();
-  add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,c.h===7&&c.c>6?CH_HAIR[0]:hc);
+  add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,c.h===7&&c.c>6?CH_HAIR[0]:hc,oh?{br:.24}:{});
   if(c.g)add(c.g===1?'b1'+g:c.g===3?'b3'+g+m:'b'+c.g+g+'0',hc);
   if(c.h!==7)add('h'+c.h,hc,Object.assign({sh:1},cut));
   if(c.i)add('i'+c.i);
@@ -177,6 +177,11 @@ function figDraw(cv,L,box){
       const z=B.getContext('2d');z.globalCompositeOperation='source-over';z.clearRect(...R);z.drawImage(A,...R,...R);
       z.globalCompositeOperation='source-in';z.fillStyle='#3a1408';z.save();z.beginPath();z.rect(...R);z.clip();z.fillRect(...R);z.restore();
       x.save();x.globalCompositeOperation='source-atop';x.globalAlpha=.1;for(const d of [.07,.13,.2])x.drawImage(B,...R,x0,y0+d*k,R[2],R[3]);x.restore();
+    }
+    if(o.br){ // traurige Brauen: beide Hälften gegeneinander drehen, innen nach oben
+      const mx=-box[0]*k,my=Y+h/2,q=w/4;
+      [-1,1].forEach(d=>{x.save();x.translate(mx+d*q,my);x.rotate(d*o.br);x.translate(-mx-d*q,-my);const a=d<0?x0:mx,b=d<0?mx:x1;x.beginPath();x.rect(a,y0-h,b-a,R[3]+2*h);x.clip();x.drawImage(A,...R,...R);x.restore()});
+      return;
     }
     x.drawImage(A,...R,...R);
   });
@@ -303,11 +308,29 @@ function profMini(back){
 }
 /* Getippten Namen merken, bevor der Editor öffnet */
 function saveMyn(){const e=$('myn');if(e){const n=cleanName(e.value,'');if(n&&!chDefault(n)){setMyName(n);const p=profGet();if(!p.n){p.n=n;profSet(p)}}}}
-/* Siegerehrung: Podest mit den ersten drei (nur Einzelwertung) – idx = Reihenfolge der Plätze (Spielerindizes) */
+/* Figuren reagieren auf eine Auflösung: l = [[Spielerindex, Stimmung, Text (fertiges HTML)], …], Stimmung 1 = Jubel, 0 = steht, -1 = „Oh nein“ */
+function figRow(l,d){
+  return `<div class="frow${l.length>4?' viele':''} late" style="--d:${(d||0).toFixed(2)}s">${l.map(([i,m,t])=>`<div class="fr"><div class="ff">${figOf(i,m>0?'cheer':m<0?'oh':'stand')}</div><b>${esc(nameOf(i)||'')}</b>${t?`<small>${t}</small>`:''}</div>`).join('')}</div>`;
+}
+/* Siegerehrung: Podest mit den ersten drei (nur Einzelwertung) – idx = Reihenfolge der Plätze (Spielerindizes).
+   Die Plätze erscheinen von hinten nach vorn (podTimes, Sekunden je Platz); Tippen aufs Podest überspringt das (podSkip). */
+const podStill=()=>!C.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const podTimes=n=>podStill()?[0,0,0]:n>2?[2.5,1.4,.4]:n>1?[1.6,.5]:[.4];
+let podT=[];
+/* Töne und Konfetti passend zum Aufdecken, win = Knall beim ersten Platz */
+function podRun(n,win){
+  podT.forEach(clearTimeout);const el=document.querySelector('.podi'),t=podTimes(n),ok=()=>el&&el.isConnected;let done=false;
+  const end=()=>{if(!done){done=true;win()}};
+  podT=t.slice(1,n).map(s=>setTimeout(()=>{if(ok()&&!done)sfx.pop()},s*1000));
+  if(t[0])podT.push(setTimeout(()=>{if(ok())end()},t[0]*1000));else end();
+  if(el)el.podEnd=end;
+}
+function podSkip(e){if(e.classList.contains('auf'))return;const s=e.closest('.screen');e.classList.add('auf');if(s)s.classList.add('auf');if(e.podEnd)e.podEnd()}
 function podiumHTML(idx,vals,unit){
   const pl=idx.slice(0,3),ord=pl.length>2?[pl[1],pl[0],pl[2]]:pl.length>1?[pl[1],pl[0]]:[pl[0]];
   const rank=i=>{let r=1;for(const j of idx){if(vals[j]===vals[i])return r;r++}return r};
-  return `<div class="podi">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}">${pos===0?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${figOf(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(nameOf(i)||'')}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
+  const t=podTimes(pl.length);
+  return `<div class="podi" onclick="podSkip(this)">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}" style="--d:${t[pos]}s">${pos===0?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${figOf(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(nameOf(i)||'')}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
 }
 /* Das eigene Profil spielt immer mit (nur „Ein Gerät“): Profilname steht als Spieler 1 in S.names.
    Steht dort noch ein Standardname, wird er ersetzt; fehlt das Profil, kommt es nach vorne; steht es weiter hinten, rückt es nach vorne. */
