@@ -48,14 +48,14 @@ function wheelDone(){
 
 /* ---------- Spiel-Session ---------- */
 function startSession(id){
-  const d=GAMES[id];
+  const d=GAMES[id],cup=CUPGO;CUPGO=false;   // cup: Spiel gehört zum Turnier (js/42-turnier.js), eigene kurze Einstellungen, nie Teams
   if(S.names.length<d.min){toast(`${d.name} geht erst ab ${d.min} Spielern`);home();return}   // z. B. jemand hat den Raum verlassen
   setLive(true);optSave();
   S.P=S.names.map((n,i)=>n.trim()||'Spieler '+(i+1));
   CUR=id;TH=d.c;
   if(!sipsOn()&&OPT[id]&&OPT[id].drink)OPT[id].drink=false;
-  G={id,def:d,o:OPT[id],team:false};
-  if(d.teams&&teamOn()){
+  G={id,def:d,o:cup?cupOpt(id):OPT[id],team:false,cup};
+  if(!cup&&d.teams&&teamOn()){
     if(!validTm()){wheel(()=>startSession(id),"Los geht's");return}
     G.team=true;G.tm=S.tm.map(a=>a.slice());G.tof=[];G.tm.forEach((a,t)=>a.forEach(i=>G.tof[i]=t));
   }
@@ -110,7 +110,7 @@ function finish(o){
   const vals=o.vals||G.pts;
   const idx=G.ents.map((_,i)=>i).sort((a,b)=>o.asc?vals[a]-vals[b]:vals[b]-vals[a]);
   const top=idx[0],tie=G.ents.length>1&&vals[idx[1]]===vals[top];
-  recordStats(vals,top);
+  recordStats(vals,top);if(G.cup)cupScore(vals,o.asc);
   const m=Math.max(1,...vals),unit=o.unit??' P';
   const pod=!G.team&&G.ents.length>=2; // Siegerehrung mit Charakteren auf dem Podest
   const T=pod?podTimes(Math.min(3,idx.length))[0]:0,team=G.team&&G.tm&&G.tm[top]?G.tm[top]:null;   // T = Sekunden, bis Platz 1 aufgedeckt ist
@@ -118,7 +118,7 @@ function finish(o){
   <div class="two"><div><div class="card win${pod?' buehne':''}">${pod?podiumHTML(idx,vals,unit):`<div class="crown">${G.team?G.ents[top].emoji:gico('pokal',84)}</div>${team&&!tie?figRow(team.map(i=>[i,1,'']),.2):G.ents[top].av(0,'l')}`}${pod?`<div class="sm late" style="--d:${T+.3}s">${tie?'Gleichstand an der Spitze':'Gewinner: '+esc(G.ents[top].name)}</div>`:`<div class="sm">${tie?'Gleichstand an der Spitze':(G.team?'Siegerteam':'Gewinner')}</div><div class="big">${esc(G.ents[top].name)}</div><div class="sm">${esc(G.ents[top].sub)}${G.ents[top].sub?' · ':''}${vals[top]}${unit}</div>`}</div>
   </div><div><div class="card">${idx.map((i,k)=>`<div class="sb late" style="--d:${(T+.6+k*.15).toFixed(2)}s"><span style="width:20px;color:var(--mu)">${k+1}.</span>${G.ents[i].av(30)}<span class="nm">${esc(G.ents[i].name.replace(/^Team /,''))}</span><div class="bar"><i style="width:0" data-w="${vals[i]/m*100}"></i></div><span class="pt">${vals[i]}${unit}</span></div>`).join('')}</div>
   ${o.extra||''}
-  <div class="fin"><button onclick="startSession('${G.id}')">Nochmal</button><button class="sec" onclick="home()">Alle Spiele</button></div><button class="sec" onclick="gameSetup('${G.id}')">Einstellungen ändern</button></div></div>`);
+  ${G.cup?`<button onclick="cupTable()">${CUP&&CUP.k>=CUP.ids.length?'Zur Siegerehrung':'Zur Turniertabelle'}</button>`:`<div class="fin"><button onclick="startSession('${G.id}')">Nochmal</button><button class="sec" onclick="home()">Alle Spiele</button></div><button class="sec" onclick="gameSetup('${G.id}')">Einstellungen ändern</button>`}</div></div>`);
   setTimeout(()=>document.querySelectorAll('.bar i[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),700+T*1000);
   const win=()=>{confetti(160,GOLD);setTimeout(()=>confetti(120,GOLD),700);sfx.win();vib([50,50,50,50,200])};
   if(pod)podRun(Math.min(3,idx.length),win);else win();

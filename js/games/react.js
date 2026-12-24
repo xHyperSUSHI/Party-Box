@@ -59,3 +59,7 @@ function rxFinish(){
   finish({extra:isFinite(G.best[bi])?`<div class="card late" style="--d:1.2s;text-align:center"><div class="sm">Schnellste Reaktion des Abends</div><div class="big" style="color:var(--ok)">${G.best[bi]} ms</div><div class="sm">${esc(S.P[bi])}</div></div>`:''});
 }
 
+
+GAMES.react.weiter={rxResult:null,rxGo(){   // schon getippt: Die Zeit zählt, der Nächste ist dran. Sonst beginnt der Versuch neu.
+  if(G.rs==='done'){G.td=-1e9;rxNext()}else G.rs='wait';
+}};

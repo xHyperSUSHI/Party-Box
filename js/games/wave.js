@@ -125,3 +125,5 @@ function waReveal(dir){
   if(pts>=3){confetti(pts===4?150:70,GOLD);sfx.win()}else if(pts===0){flash('radial-gradient(circle,rgba(120,120,160,.4),transparent 70%)');sfx.bad()}else sfx.ok();
 }
 
+
+GAMES.wave.weiter={waSecret:null,waPar:null,waRevealAll:null,waReveal:null,waLock(){if(NET.host&&$('wlr'))waSideUI()},waGuess(){G.drag=false;G.ag=new Set();waMark();if(NET.host)waAgreeUI()}};

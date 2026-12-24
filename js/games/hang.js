@@ -52,3 +52,5 @@ function hgNext(){
   G.r++;G.cur=G.r%S.P.length;hgRound();
 }
 
+
+GAMES.hang.weiter={hgScreen:null};

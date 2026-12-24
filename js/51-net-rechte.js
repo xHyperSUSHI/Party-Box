@@ -5,7 +5,8 @@ window.hand=function(pi,msg,go,pr,tag){
   ACT=pi;PERM=null;WAITF=null;WAIT=waitHTML(pi,pr,tag);HF=go;
   go();syncViews();
 };
-const PUBW=['neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','waRevealAll','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn','kaRun','kaResult'];
+let PUBN=null;   // zuletzt aufgebauter öffentlicher Bildschirm (für js/55-weiter.js)
+const PUBW=['cupSetup','cupTable','cupEnd','neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','waRevealAll','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn','kaRun','kaResult'];
 const PERMS={
   spyTalk:()=>'all',
   waGuess:()=>'all',
@@ -22,13 +23,13 @@ const PERMS={
   kiTurn:()=>()=>G.cur,
   kiShow:()=>()=>G.cur
 };
-const MENU=['home','settings','gameSetup','ownScreen'];
+const MENU=['home','settings','gameSetup','ownScreen','cupSetup','cupTable','cupEnd'];
 function wrapPub(n,permFn){
   const f=window[n];if(typeof f!=='function')return;
   window[n]=function(){
-    ACT=null;parEnd();PERM=permFn?permFn():null;
+    ACT=null;PUBN=n;parEnd();PERM=permFn?permFn():null;
     if(n==='startSession')NET.inGame=true;
-    if(MENU.indexOf(n)>=0){NET.inGame=false;NET.setup=(n==='gameSetup');NET.scr=(n==='home')?'home':(n==='settings'?'settings':null);netPrune()}
+    if(MENU.indexOf(n)>=0){NET.inGame=false;const cup=n.slice(0,3)==='cup';NET.setup=n==='gameSetup'||cup;NET.scr=(n==='home')?'home':(n==='settings'?'settings':cup?'cup':null);netPrune()}
     else{NET.scr=null;NET.setup=false}
     const r=f.apply(this,arguments);
     if(NET.host)syncViews();

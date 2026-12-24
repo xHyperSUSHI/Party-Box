@@ -107,7 +107,7 @@ function countUp(el,to,d,ms){
   (function f(t){const k=Math.min((t-t0)/ms,1),e=1-Math.pow(1-k,4);el.textContent=fmt(to*e,d);if(k<1&&document.body.contains(el))requestAnimationFrame(f);else el.textContent=fmt(to,d)})(t0);
 }
 /* Strich-Symbole für Knöpfe und Hinweise (statt Emojis, die neben den 3D-Gegenständen fremd wirken); nur in HTML verwenden, nicht in toast()/textContent */
-const IC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',home:'<path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/>',
+const IC={tv:'<rect x="3.5" y="5" width="17" height="11.5" rx="2.5"/><path d="M9 20h6"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',home:'<path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/>',
   pen:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',door:'<path d="M13 5H6v14h7M10 12h10M17 9l3 3-3 3"/>',sync:'<path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4"/>',
   wifi:'<path d="M4 10a12 12 0 0 1 16 0M7 13.5a7.5 7.5 0 0 1 10 0M10 17a3 3 0 0 1 4 0"/>',flag:'<path d="M6 20V5M6 5h11l-2.5 3.5L17 12H6"/>',dice:'<rect x="5" y="5" width="14" height="14" rx="3.5"/><path d="M9 9h.01M15 15h.01M12 12h.01"/>',copy:'<rect x="9" y="9" width="10" height="10" rx="2"/><path d="M15 9V5H5v10h4"/>',
   hand:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16h.01"/>',eye:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',drink:'<path d="M7 4h10l-1.5 16h-7zM7.7 11h8.6"/>',bulb:'<path d="M9 17h6M10 20h4M9 17c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7"/>',
@@ -129,7 +129,7 @@ function hmAsk(){
   d.innerHTML=`<div><h2>${g?g.name:'Menü'}</h2><button class="hmw" onclick="hmNo()">Weiter spielen</button>
   <button class="sec" id="hmt" onclick="hmTon()">${hmTonTxt()}</button>
   ${g?`<details class="hmr"><summary>Regeln nachlesen</summary><div>${g.rules}</div></details>`:''}
-  <p class="sm hmx">${NET.client?'Du verlässt den Raum, die anderen spielen weiter:':'Das laufende Spiel wird beendet'+(NET.host?', für alle Mitspieler':'')+':'}</p><button class="sec hme2" onclick="hmGo()">${NET.client?'Raum verlassen':'Beenden und ins Hauptmenü'}</button></div>`;
+  <p class="sm hmx">${NET.client?'Du verlässt den Raum, die anderen spielen weiter:':(G.cup?'Dieses Spiel wird abgebrochen und zählt nicht, das Turnier geht weiter:':'Das laufende Spiel wird beendet'+(NET.host?', für alle Mitspieler':'')+':')}</p><button class="sec hme2" onclick="hmGo()">${NET.client?'Raum verlassen':(G.cup?'Zurück zur Turniertabelle':'Beenden und ins Hauptmenü')}</button></div>`;
   d.addEventListener('click',e=>{if(e.target===d)hmNo()});
   document.body.appendChild(d);
   setTimeout(()=>{const b=d.querySelector('.hmw');if(b)b.focus()},30);   // Standard: Weiter spielen (Enter beendet nichts aus Versehen)
@@ -139,7 +139,7 @@ function hmAsk(){
 const hmTonTxt=()=>'Ton auf diesem Handy: <b>'+(C.sound?'an':'aus')+'</b>';
 function hmTon(){C.sound=!C.sound;saveCfg();const b=$('hmt');if(b)b.innerHTML=hmTonTxt();if(C.sound)sfx.ok()}
 function hmNo(){clearInterval(HMT);const d=document.getElementById('hmc');if(d)d.remove()}
-function hmGo(){hmNo();if(NET.client)netLeave();else{stopAll();G={};home()}}   // G leeren: Verzögertes aus dem Spiel (Rad, Computerzug) prüft G===g und verfällt
+function hmGo(){hmNo();if(NET.client)netLeave();else{const c=G.cup;stopAll();G={};c?cupTable():home()}}   // G leeren: Verzögertes aus dem Spiel (Rad, Computerzug) prüft G===g und verfällt
 
 /* ---------- Timer-Anzeige (oben mittig, auch auf den Handys der Mitspieler) ---------- */
 let TM=null;

@@ -101,7 +101,7 @@ function c4Mover(e){
 }
 function c4Round(){
   G.bd=Array.from({length:c4Rows},()=>Array(c4Cols).fill(0));
-  G.turn=G.r%2;G.over=false;G.busy=false;G.last=null;G.winCells=null;
+  G.turn=G.r%2;G.over=false;G.busy=false;G.last=null;G.winCells=null;G.won=false;
   G.mover=c4Mover(G.turn);
   c4Screen();
   if(G.cpu&&G.turn===1)c4CpuMove();
@@ -169,8 +169,8 @@ function c4CpuMove(){
     G.busy=false;c4Drop(c);
   },G.o.lvl==='schwer'?700:520);
 }
-function c4Won(e){
-  G.pts[e]++;G.busy=false;
+function c4Won(e,nochmal){
+  if(!nochmal)G.pts[e]++;G.won=true;G.busy=false;
   const series=G.pts[e]>=G.need;
   const botWin=G.cpu&&e===1;
   if(botWin)sfx.bad();else{confetti(series?160:80,GOLD);sfx.win()}
@@ -186,3 +186,8 @@ function c4Draw(){
   r.innerHTML=`<div class="card ans" style="margin-top:14px"><div style="font-size:50px">${gico('c4',96)}</div><div class="big">Unentschieden!</div><p>Das Brett ist voll. Diese Runde wird wiederholt.</p><button onclick="c4Round()">Nochmal</button></div>`;
 }
 
+
+GAMES.c4.weiter={c4Screen(){
+  G.busy=false;c4Screen();
+  if(G.winCells)c4Won(G.turn,G.won);else if(G.over)c4Draw();else if(G.cpu&&G.turn===1)c4CpuMove();
+}};

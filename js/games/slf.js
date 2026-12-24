@@ -173,7 +173,7 @@ function slfStopNow(pi){   // erster fertig: allen anderen bleiben nur noch ein 
   PAR.end=Math.min(PAR.end,Date.now()+SLF_STOP_MS);
   const ms=Math.max(0,PAR.end-Date.now()),msg='Stopp! '+S.P[pi]+' ist fertig';
   tmrShow(ms,()=>autoSub('#hw'));toast(msg);
-  NET.m.forEach((m,i)=>{if(i>0&&isOpen(m)){sendTo(m,{t:'tm',ms});sendTo(m,{t:'err',m:msg})}});
+  NET.m.forEach((m,i)=>{if(i>0&&isOpen(m)){sendTo(m,{t:'tm',ms});sendTo(m,{t:'err',m:msg})}});tvSend({t:'tm',ms});tvSend({t:'err',m:msg});
 }
 function slfFilled(w){   // ein echtes Wort: mindestens 2 Buchstaben und nicht nur der Anfangsbuchstabe
   const t=String(w||'').trim();return t.replace(/[^A-Za-zÄÖÜäöüß]/g,'').length>=2&&norm(t)!==String(G.lt).toLowerCase();
@@ -285,3 +285,5 @@ function slfCommit(){
   G.r++;slfRound();
 }
 
+
+GAMES.slf.weiter={slfRound:null,slfPlay:null,slfShow:null,slfScoreOnline:null,slfScore(){slfScore()},slfReview:null,slfDType:null,slfDPar:null};

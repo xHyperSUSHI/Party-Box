@@ -51,3 +51,5 @@ function ckResult(){
   if(G.okk){sfx.win();confetti(60,GOLD)}else sfx.bad();
 }
 
+
+GAMES.code.weiter={ckScreen:null,ckResult:null};

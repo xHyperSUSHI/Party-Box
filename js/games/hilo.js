@@ -83,3 +83,5 @@ function hiResult(){
   if(gain.some(g=>g)){setTimeout(()=>{confetti(40,GOLD);sfx.ok()},400)}else sfx.bad();
 }
 
+
+GAMES.hilo.weiter={hiPar:null,hiVote:null,hiResult:null};

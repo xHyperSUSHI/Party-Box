@@ -34,9 +34,9 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  // und es geht weiter
  await H.evaluate(()=>{OPT.ttt.vs='mensch';home();pickGame('ttt');startSession('ttt')});await sleep(900);
  ok(await A.evaluate(()=>document.querySelectorAll('.ttc').length===9),'Danach läuft ein Spiel wieder ganz normal');
- // Spiel mitten drin: Neuladen -> Lobby, Spiel weg, Spieler warten
+ // Spiel mitten drin: Neuladen -> die Runde wartet auf die Mitspieler (alles Weitere: weiter_t)
  await H.reload();await H.waitForSelector('#app .screen');await H.waitForFunction(()=>NET.on&&NET.host,null,{timeout:8000}).catch(()=>{});
- ok(await H.evaluate(()=>NET.on&&NET.host&&!NET.inGame&&document.body.innerText.includes('Raum')),'Mitten im Spiel neu geladen: Host landet in der Lobby (Spiel ist weg)');
+ ok(await H.evaluate(()=>NET.on&&NET.host&&NET.inGame&&document.body.innerText.includes("Gleich geht's weiter")),'Mitten im Spiel neu geladen: Die Runde ist noch da');
  // Lobby bewusst schließen vergisst alles
  await H.evaluate(()=>lobbyScreen());await sleep(200);
  await H.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Raum schließen/.test(b.textContent)).click());await sleep(150);

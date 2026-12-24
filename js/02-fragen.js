@@ -165,8 +165,8 @@ function genDates(){
   const days=Math.round((y-x)/864e5);if(days<30)return genDates();
   return [`Wie viele Tage liegen zwischen dem ${f(x)} und dem ${f(y)}?`,days,'Tage','Tipp: Rechne Jahre, Monate und Tage getrennt – und denk an Schaltjahre und unterschiedlich lange Monate.'];
 }
-function genAgo(){const e=pick(EV),now=new Date().getFullYear();return [`Wie viele Jahre ist es her, dass ${e[1]}?`,now-e[2],'Jahre',`Worum geht es: ${EVI[e[0]]||''}. Überlege, in welchem Jahr das war, und rechne bis heute.`]}
-function genGap(){let a=pick(EV),b=pick(EV);while(a===b||a[2]===b[2])b=pick(EV);return [`Wie viele Jahre liegen zwischen dem Jahr, in dem ${a[1]}, und dem Jahr, in dem ${b[1]}?`,Math.abs(a[2]-b[2]),'Jahre',`Erstes Ereignis: ${EVI[a[0]]||''}. Zweites Ereignis: ${EVI[b[0]]||''}. Gefragt ist der Abstand der beiden Jahreszahlen.`]}
+function genAgo(){const e=pick(EV),now=new Date().getFullYear();return Object.assign([`Wie viele Jahre ist es her, dass ${e[1]}?`,now-e[2],'Jahre',`Worum geht es: ${EVI[e[0]]||''}. Überlege, in welchem Jahr das war, und rechne bis heute.`],{j:[now,-1,'Heute']})}
+function genGap(){let a=pick(EV),b=pick(EV);while(a===b||a[2]===b[2])b=pick(EV);return Object.assign([`Wie viele Jahre liegen zwischen dem Jahr, in dem ${a[1]}, und dem Jahr, in dem ${b[1]}?`,Math.abs(a[2]-b[2]),'Jahre',`Erstes Ereignis: ${EVI[a[0]]||''}. Zweites Ereignis: ${EVI[b[0]]||''}. Gefragt ist der Abstand der beiden Jahreszahlen.`],{j:[Math.min(a[2],b[2]),1]})}   // j = Anfangsjahr und Richtung für den Zeitstrahl
 function genAge(){const p=pick(PEOPLE);return [`Wie alt wurde ${p[0]}?`,p[1],'Jahre',`${p[0]}: ${PEOPLEI[p[0]]||''}.`]}
 function genConv(){
   const c=pick([[[2,3,5,7,10,12,14,30],'Tage','Sekunden',86400],[[2,5,12,24,36],'Stunden','Sekunden',3600],[[2,3,4,6],'Wochen','Minuten',10080],[[2,3,5],'Jahre (ohne Schaltjahre)','Stunden',8760],[[3,7,10,30],'Tage','Minuten',1440]]);

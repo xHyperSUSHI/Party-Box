@@ -88,3 +88,5 @@ function bResult(){
   setTimeout(()=>{confetti(60,GOLD);sfx.ok()},400);
 }
 
+
+GAMES.bluff.weiter={bPar:null,bInput:null,bVotePar:null,bVote:null,bResult:null};

@@ -41,8 +41,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    const q=['x',a,jahr?'Jahr':''],s=arScale(q,gs);if(!(s.to>s.from)||a<s.from||a>s.to)return false;
    S.P=gs.map((_,i)=>'P'+i);const h=arScene(q,gs,gs.map(()=>false),gs.map(()=>false)).html;if(/NaN|Infinity|undefined/.test(h))return false}S.P=null;return true}),'3000 Zufallsrunden: Antwort liegt immer im Bild, keine kaputten Werte');
 
- ok(await H.evaluate(()=>{const all=[].concat(Q,...Object.values(QX)),d=document.createElement('div');S.P=['A','B'];const bad=all.filter(q=>{const a=q[1],gs=[a*3,a*.5];d.innerHTML=arScene(q,gs,[false,false],[false,false]).html;const f=arForm(q),im=d.querySelector('.arimg');
-   return !!arBild(q)!==!!im||!arBild(q)&&!!f!==!!d.querySelector('.arcol.on.'+(f||'x'))||[...d.querySelectorAll('[style*=height]')].some(e=>parseFloat(e.style.height)<0||parseFloat(e.style.height)>AR_H)});S.P=null;return bad.length===0}),'Jede feste Frage bekommt Bild, Thermometer, Glas oder Säule in passender Größe');
+ ok(await H.evaluate(()=>{const all=[].concat(Q,...Object.values(QX)),d=document.createElement('div');S.P=['A','B'];const bad=all.filter(q=>{if(!arBild(q)&&szOf(q))return false;const a=q[1],gs=[a*3,a*.5];d.innerHTML=arScene(q,gs,[false,false],[false,false]).html;const f=arForm(q),im=d.querySelector('.arimg');
+   return !!arBild(q)!==!!im||!arBild(q)&&!!f!==!!d.querySelector('.arcol.on.'+(f||'x'))||[...d.querySelectorAll('[style*=height]')].some(e=>parseFloat(e.style.height)<0||parseFloat(e.style.height)>AR_H)});S.P=null;return bad.length===0}),'Jede feste Frage bekommt Bild, Szene, Thermometer, Glas oder Säule in passender Größe');
  console.log('== Auflösung im Raum ==');
  const A=cl.Anna,DOM='Wie viele Stufen hat der Südturm des Kölner Doms?';
  await H.evaluate(t=>{const o=buildDeck;buildDeck=n=>{const q=Q.find(q=>q[0]===t);return [q,q,q]};OPT.arsch.rounds=5;home();pickGame('arsch');startSession('arsch');buildDeck=o},DOM);await sleep(500);
