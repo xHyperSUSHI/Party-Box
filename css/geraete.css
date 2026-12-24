@@ -1,0 +1,163 @@
+/* ---------- Anpassung an die Geräte (iPhone, iPad, Mac): wird als letzte Stildatei geladen ----------
+   .two      = zwei Hälften, nur im Querformat ab 700 px nebeneinander (iPhone quer, iPad quer, Mac), sonst untereinander
+   .two.top  = beide Hälften oben ausgerichtet (Einstellungen, Setup, Statistik)
+   .prgw     = Rundenanzeige, steht immer oben fest, der Inhalt darunter ist mittig */
+.screen{position:relative;min-height:100%;align-content:center}
+.screen:has(.lbtop,.hgrid,.start,.kto,.rvbar){align-content:normal}
+.prgw{position:absolute;top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
+.screen:has(>.prgw),body.live .screen:has(>.prgw){padding-top:calc(env(safe-area-inset-top,0px) + 86px)}
+/* Handy und Tablet: Bildschirme mit Texteingabe bleiben oben, damit die eingeblendete Tastatur nichts verschiebt */
+@media (pointer:coarse){.screen:has(input:not([inputmode=none])){align-content:normal}}
+.screen>.prgw{grid-area:auto!important}.prgw .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sg{min-width:0;white-space:nowrap}.row:has(>.sg:nth-child(5)){gap:6px}.row:has(>.sg:nth-child(5)) .sg{padding-left:0;padding-right:0;font-size:clamp(12.5px,3.7vw,16px)}
+/* Galgenmännchen: nach dem Wort sind die Tasten nur noch im Weg */
+.screen:has(>#hg+.card) .hgr{display:none}
+.sb .pt{width:auto;min-width:50px}
+.spr{display:flex;gap:10px;margin-top:14px}.spr>div{flex:1;min-width:0}
+.spr .spi{display:grid;place-items:center;height:54px;font-size:40px;line-height:1}.spr .big{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.slfg input.txt{margin-top:0}
+/* Memory, Drei gewinnt, Käsekästchen, Schiffe: so groß, wie Breite und Höhe es zulassen */
+.mmb{max-width:min(640px,max(280px,calc(100dvh - 300px)))}
+.ttb{max-width:min(520px,max(260px,calc(100dvh - 260px)))}
+.dsb{max-width:min(620px,max(280px,calc(100dvh - 280px)))}
+.bsg{max-width:min(640px,max(300px,calc(100dvh - 290px)))}
+.bspl .bsg{max-width:min(600px,max(300px,calc(100dvh - 440px)))}
+.rx{min-height:calc(100dvh - 150px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+
+/* ----- iPhone hochkant ----- */
+@media (max-width:699px){
+ .card{margin:10px 0;padding:16px}
+ .row .sg{padding-left:2px;padding-right:2px;font-size:clamp(13.5px,4vw,17px)}
+ .card.ans>div>.gi{width:76px;height:76px}
+ .slfg input.txt{padding:10px 12px;font-size:19px}
+ .slfg label{margin:7px 0 3px!important}
+ .tast{display:none}
+ .screen:has(>.ttb,>.bsg,>.c4b,>#hg)>.card.ans{padding:12px 16px}.screen:has(>.ttb,>.bsg,>.c4b,>#hg)>.card.ans .big{font-size:25px}.screen:has(>.ttb,>.bsg,>.c4b)>.card.ans>div>.gi{width:52px;height:52px;margin-bottom:0}
+ .win+div .sb,.two .sb{margin:7px 0}
+}
+
+/* ----- iPad und Mac ----- */
+@media (min-width:700px){
+ .screen{max-width:720px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+ .prgw{left:24px;right:24px}
+ .sm{font-size:15.5px}
+ .sb{font-size:17px}.sb .nm{width:130px}
+ .rn{width:104px;font-size:14px}
+ .lrn,.kbd{font-size:13px}
+ #hm{font-size:15px;padding:9px 16px}#lv{font-size:14px}
+ .locs{grid-template-columns:repeat(3,1fr)}.locs .lo{font-size:16px}
+ #pl{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+ .slfg{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+ .slfg>.card{margin:8px 0;align-self:start}
+ button.hgk{max-width:58px;height:56px;font-size:20px}.hgr{gap:7px;margin-top:8px}
+ .ckpal{justify-items:center}button.ckp{width:100%;max-width:76px}
+ .hgs{width:150px;height:175px}
+ /* Rückfragen als Fenster in der Mitte statt am unteren Rand */
+ .pk{align-items:center;padding:24px}.pk>div{border-radius:26px;padding:26px;animation:in .25s both}
+}
+@media (min-width:700px) and (max-width:899px){.screen:has(.hgrid){max-width:700px}}
+
+/* ----- Querformat ab 700 px: zwei Hälften ----- */
+@media (min-width:700px) and (orientation:landscape){
+ .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:center}
+ .two.top{align-items:start}
+ .two>div>.card:first-child{margin-top:0}.two>div>.card:last-child{margin-bottom:0}
+ .screen:has(.two){max-width:1120px}
+ .screen:has(.lbtop) .two{margin-top:18px}
+ .setup{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+ .setup .gpan{margin-top:0;padding:26px 20px 30px}
+ .two>.gl{position:sticky;top:0}
+ .screen:has(>.slfg){max-width:1120px}
+
+ /* Einstieg: links die Kiste, rechts die drei Wege */
+ .screen:has(.start){max-width:1080px}
+ .start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:0 40px}
+ .sthero{grid-column:1;grid-row:1/5;align-self:center;width:100%;height:auto;max-height:min(600px,78dvh);margin:0}
+ .sthead{grid-column:2;grid-row:2}.stways{grid-column:2;grid-row:3}
+ body:has(.start) .bg{background:radial-gradient(80vmin 86vmin at 30% 50%,#6d3a2c 0%,#3a2136 45%,rgba(23,17,31,0) 100%)}
+
+ /* Spielfelder: links Spieler und Meldungen, rechts das Brett in voller Höhe */
+ .screen:has(>.c4b,>.ttb,>.mmb,>.dsb,>.bsg),.bspl{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);grid-template-rows:repeat(10,auto) 1fr;column-gap:32px;align-items:start}
+ .screen:has(>.c4b,>.ttb,>.mmb,>.dsb,>.bsg,>.bspl){max-width:1120px}
+ .screen:has(>.c4b,>.ttb,>.mmb,>.dsb,>.bsg)>*,.bspl>*{grid-column:1;min-width:0}
+ .screen>:is(.c4b,.ttb,.mmb,.dsb,.bsg),.bspl>.bsg{grid-column:2;grid-row:1/12;width:100%;margin:0 auto}
+ .screen>.c4b{max-width:min(100%,max(300px,calc((100dvh - 100px)*7/6)))}
+ .screen>:is(.ttb,.mmb,.dsb,.bsg){max-width:min(100%,max(250px,calc(100dvh - 100px)))}
+ .bspl>.bsg{max-width:min(100%,max(250px,calc(100dvh - 180px)))}
+ .screen:has(>.mmb) .dsp,.screen:has(>.dsb) .dsp,.screen>.c4s{display:grid;grid-template-columns:1fr;gap:8px}
+ .c4p .nm{max-width:210px}
+ .screen:has(>.c4b,>.ttb,>.mmb,>.dsb,>.bsg)>.card.ans{padding:18px}
+
+ /* Warteraum: links du und der Code, rechts das Wohnzimmer */
+ .screen:has(>.room){max-width:1120px;display:grid;grid-template-columns:minmax(280px,2fr) minmax(0,4fr);column-gap:26px;align-items:center}
+ .screen:has(>.room)>*{grid-column:1/-1}.screen>.room{grid-column:1}.screen>.lroom{grid-column:2;height:min(560px,calc(100dvh - 210px));margin:0}
+
+ /* Uhr, Bombe, Karte links – Text und Knöpfe rechts */
+ .screen:has(>.ringw,>.bomb,>.pcard){max-width:1040px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(7,auto);column-gap:36px;align-items:center}
+ .screen:has(>.ringw,>.bomb,>.pcard)>*{grid-column:2;min-width:0}
+ .screen:has(>.ringw)>.row:first-child{grid-column:1/-1}
+ .screen>:is(.ringw,.bomb,.pcard){grid-column:1;grid-row:1/8;justify-self:center;margin:0}
+ .screen:has(>.row:first-child)>.ringw{grid-row:2/8}
+ .screen>.ringw{width:min(300px,100%,calc(100dvh - 130px));height:auto;aspect-ratio:1}
+ .screen>.bomb{width:min(300px,100%,calc(100dvh - 130px))}.screen>.bomb .gi{width:100%;height:auto}
+ .screen>.pcard{width:min(260px,100%,calc((100dvh - 110px)*5/7))}
+
+ /* Schätzfrage: links Frage und Feld, rechts die Zifferntasten */
+ .screen:has(.card>.np){max-width:1040px}
+ .card:has(>.np){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:30px}
+ .card:has(>.np)>*{grid-column:1;min-width:0}
+ .card:has(>.np)>.np{grid-column:2;grid-row:1/8;margin:0;align-self:center}
+}
+
+/* ----- iPhone quer: wenig Höhe, alles flacher ----- */
+@media (min-width:480px) and (orientation:landscape) and (max-height:500px){
+ #fs.show{display:none}
+ .screen,.screen:has(.hgrid){padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ body.live .screen,.screen:has(>.prgw),body.live .screen:has(>.prgw){padding-top:46px}
+ .prgw{top:10px;left:calc(50% - 50vw + max(8px,env(safe-area-inset-left)) + 140px);right:calc(50% + 60px)}
+ #hm{font-size:13px;padding:7px 13px}
+ .card{padding:14px 16px;border-radius:20px;margin:8px 0}
+ button{padding:12px;margin-top:8px}
+ .logo h1{font-size:30px}.q{font-size:22px}.big{font-size:28px}h2{font-size:19px;margin-bottom:8px}
+ .opt{padding:7px 12px}.opt span{font-size:18px}.opt .av{width:34px!important;height:34px!important}
+ input,input.num,input.txt{padding:8px 12px;font-size:20px}
+ .word{padding:14px;margin:4px 0}.word span{font-size:32px}.word div{font-size:46px!important}.word .gi,.card.ans>div>.gi{width:60px;height:60px}
+ .start{min-height:calc(100dvh - 24px)}
+ .sthead{padding:0 0 4px}.sthead .logo h1{font-size:34px}.sthead p{font-size:15px;margin-top:2px}
+ .stb{height:56px;margin-top:6px}.stb b{font-size:18px}.stb small{font-size:13px;margin-top:2px}.stb .gi{width:42px;height:42px}
+ .stor{margin:6px 4px 0;font-size:13px}
+ .stways{padding-right:0}
+ .screen:has(.lbtop) .two{margin-top:8px}
+ .setup .gpan{padding:4px 12px 12px}.gpan .gi{width:92px;height:92px}.gpan h1{font-size:26px}.gdesc{margin-top:8px;font-size:15px}
+ .card:has(>.opt){display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.card:has(>.opt)>:not(.opt){grid-column:1/-1}
+ .screen>.ringw{width:min(260px,100%,calc(100dvh - 150px))}
+ .bspl .row button,.bspl>.ok{padding:9px 4px;font-size:15px}
+ .err{min-height:0;margin-top:4px}
+ .screen .card .slfl{line-height:.9;font-size:46px!important;margin:0 0 4px}.slfg:has(>.card){grid-template-columns:repeat(2,1fr)}
+ button.ttc{font-size:34px;border-radius:12px}
+ .room{padding:10px}.room .rmfig{width:36px;height:80px}.screen>.lroom{height:calc(100dvh - 130px)}
+ .screen:has(.lbgrid){max-width:1100px}
+ .lbgrid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 18px}
+ .lbgrid .lbcode{flex-direction:row;text-align:left;grid-column:1;padding:10px}.lbgrid .lbcode .qrbox{width:112px;padding:7px}.lbgrid .lbc{text-align:left}.lbc .big{font-size:26px;letter-spacing:3px}
+ .lbgrid .lbbtn{grid-column:1;grid-row:2}.lbgrid .lroom{grid-column:2;grid-row:1/3;height:calc(100dvh - 80px);margin-top:8px}
+ .two{align-items:start}input.jc+p{display:none}
+ .screen>.card.ans>div>.gi,.screen>.card.ans>div:has(>.gi){display:none}.screen>.card.ans .big{font-size:21px!important}
+ .screen:has(>#hg+.card){display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}.screen:has(>#hg+.card)>.dsp{grid-column:1/-1}
+ input.jc{font-size:22px;padding:5px}.card p{margin-top:6px;margin-bottom:6px}
+ /* Weitergeben: Gegenstand links, Name und Knopf rechts */
+ .gh{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:repeat(6,auto);align-content:center;column-gap:20px;min-height:calc(100dvh - 80px)}
+ .gh>*{grid-column:2}.gh>.gi{grid-column:1;grid-row:1/7;align-self:center}
+ .gh button{margin-top:12px}
+ button.npk{height:42px}
+ .wheelw{width:min(100%,calc(100dvh - 110px));margin:16px auto 0}
+ .rx{min-height:calc(100dvh - 70px);margin-top:0}
+ .res{padding:8px 12px;margin:5px 0}.rh .av{width:30px!important;height:30px!important}
+ .sb{margin:4px 0}
+ .hgs{width:62px;height:72px}
+ #hg{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:repeat(3,auto);column-gap:20px;align-items:center}
+ #hg>*{grid-column:1}#hg>.hgr{grid-column:2}#hg>.hgr:nth-last-child(3){grid-row:1}#hg>.hgr:nth-last-child(2){grid-row:2}#hg>.hgr:last-child{grid-row:3}
+ .hword{margin:2px 0;gap:4px}.hl{min-width:20px;font-size:21px;height:30px;line-height:30px}
+ .screen:has(>#hg) .dsp{margin:0 0 4px}.c4p{padding:5px 10px}
+ .slfg{grid-template-columns:repeat(3,1fr)}.slfg label{margin:2px 0!important}
+ .locs{grid-template-columns:repeat(4,1fr)}.locs .lo{padding:5px;font-size:13px}
+}

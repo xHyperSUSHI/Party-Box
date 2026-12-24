@@ -59,9 +59,9 @@ function boBoom(){
   clearInterval(G.iv);flash('radial-gradient(circle,rgba(255,160,40,.8),rgba(255,46,77,.4) 50%,transparent 75%)');sfx.boom();
   const e=eOf(G.hold);G.pts[e]++;
   const last=G.r+1>=G.rounds;
-  scr(`${prg(G.r+1,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div style="font-size:90px;animation:pop .5s both">${gico('bomb',140)}</div><div class="big" style="color:var(--red2)">BUMM!</div><p style="margin:6px 0 0"><b style="color:var(--tx)">${esc(S.P[G.hold])}</b>${G.team?` (Team ${TN[e][1]})`:''} hatte die Bombe in der Hand.</p></div>
+  scr(`${prg(G.r+1,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card ans"><div style="font-size:90px;animation:pop .5s both">${gico('bomb',140)}</div><div class="big" style="color:var(--red2)">BUMM!</div><p style="margin:6px 0 0"><b style="color:var(--tx)">${esc(S.P[G.hold])}</b>${G.team?` (Team ${TN[e][1]})`:''} hatte die Bombe in der Hand.</p></div></div><div>
   ${G.o.drink?drinkBox([esc(S.P[G.hold])+' trinkt 2 Schlucke']):''}${boardHTML(G.pts,{label:'Explosionen (weniger ist besser)',unit:''})}
-  <button onclick="${last?'boFinish()':'G.r++;boRound()'}">${last?'Endergebnis':'Nächste Bombe'}</button>`);
+  <button onclick="${last?'boFinish()':'G.r++;boRound()'}">${last?'Endergebnis':'Nächste Bombe'}</button></div></div>`);
 }
 function boFinish(){finish({asc:true,unit:''})}
 
