@@ -21,7 +21,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(c.mq.n>=70&&c.mq.dup===0,`Wer würde am ehesten: ${c.mq.n} Aussagen, keine doppelt`);
  ok(c.tb.n>=140&&!c.tb.bad.length&&!c.tb.selfword.length&&!c.tb.dupInner.length&&!c.tb.dupTerm.length,`Tabu: ${c.tb.n} Karten, jede mit Begriff + 5 verbotenen Wörtern, keine Doppelten/Selbstverbote`+JSON.stringify([c.tb.bad,c.tb.selfword,c.tb.dupInner,c.tb.dupTerm]));
  ok(c.hi.n===0,'Mehr oder weniger: 2500 zufällige Duelle gültig, Werte ausreichend verschieden'+(c.hi.n?JSON.stringify(c.hi.bad):''));
- ok(await L.evaluate(()=>Object.keys(GAMES).length===20&&['most','taboo','hilo','never','kings'].every(k=>GAMES[k])),'Neue Spiele vorhanden, insgesamt 20 Spiele');
+ ok(await L.evaluate(()=>Object.keys(GAMES).length===21&&['most','taboo','hilo','never','kings'].every(k=>GAMES[k])),'Neue Spiele vorhanden, insgesamt 21 Spiele');
 
  console.log('== Wer würde am ehesten (lokal) ==');
  await L.evaluate(()=>{S.names=['Anna','Ben','Cem'];OPT.most.timer=0;OPT.most.rounds=5;OPT.most.cats={};pickGame('most')});await sleep(250);

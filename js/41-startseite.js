@@ -22,9 +22,9 @@ function startLocal(){
 }
 /* ---------- Startseite mit Kategorien ---------- */
 Object.keys(GCAT).forEach(k=>{if(GAMES[k])GAMES[k].cat=GCAT[k]});
-const ORDER=['arsch','bluff','bomb','spy','pant','wave','taboo','react','most','hilo','slf','c4','hang','memo','code','bs','dots','ttt','never','kings'];   // Reihenfolge in „Alle“
+const ORDER=['arsch','bluff','bomb','spy','pant','wave','taboo','react','most','hilo','slf','krimi','c4','hang','memo','code','bs','dots','ttt','never','kings'];   // Reihenfolge in „Alle“
 /* Kurzzeile auf der Kachel (muss auf 320 px in eine Zeile passen); ohne Eintrag steht dort GAMES[id].tag */
-const KURZ={arsch:'Gut schätzen!',bluff:'Lügen erwünscht',bomb:'Schnell antworten',spy:'Einer weiß nichts',pant:'Ohne Worte',wave:'Gleich denken',taboo:'Verbotene Wörter',react:'Wer ist schneller?',most:'Wer passt dazu?',hilo:'Was ist größer?',slf:'Der Klassiker',c4:'Vier in einer Reihe',hang:'Wörter erraten',memo:'Paare finden',code:'Farben knacken',bs:'Flotte finden',dots:'Kästchen sammeln',ttt:'Drei in einer Reihe',never:'Ehrlich sein',kings:'Karte ziehen'};
+const KURZ={arsch:'Gut schätzen!',bluff:'Lügen erwünscht',bomb:'Schnell antworten',spy:'Einer weiß nichts',pant:'Ohne Worte',wave:'Gleich denken',taboo:'Verbotene Wörter',react:'Wer ist schneller?',most:'Wer passt dazu?',hilo:'Was ist größer?',slf:'Der Klassiker',c4:'Vier in einer Reihe',hang:'Wörter erraten',memo:'Paare finden',code:'Farben knacken',bs:'Flotte finden',krimi:'Wer war der Dieb?',dots:'Kästchen sammeln',ttt:'Drei in einer Reihe',never:'Ehrlich sein',kings:'Karte ziehen'};
 function home(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];CUR=null;S.P=null;profSync();
   const n=S.names.length,dr=drinkOn(),cats=CATS.filter(c=>dr||c.id!=='drink');
