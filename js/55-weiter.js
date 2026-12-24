@@ -4,11 +4,9 @@
    von VOR dem Aufruf gemerkt (RUN.g); nach dem Neuladen wird genau dieser Aufruf wiederholt, Punkte zählen also nie doppelt.
    Ändert sich danach noch etwas, ohne dass ein neuer Bildschirm kommt (laufende Uhr, Treffer, Spielstein), steht statt null eine Funktion
    dabei: Sie bekommt den letzten Stand schon in G und passt nur noch die Anzeige an (Parameter: Restzeit in ms, wie lange die Seite weg war in ms).
-   Gespeichert wird alles in einem Eintrag (pb_run), auch Zusätze anderer Teile der App (runTeil). Die Uhren stehen, solange die Seite weg ist. */
-const RUN_KEY='pb_run',RUN_MAX=3*36e5,RUNN=Object.create(null),RUNT={};
+   Gespeichert wird alles in einem Eintrag (pb_run); das Turnier behält seinen eigenen (pb_cup). Die Uhren stehen, solange die Seite weg ist. */
+const RUN_KEY='pb_run',RUN_MAX=3*36e5,RUNN=Object.create(null);
 let RUN=null,RUNW=null,RUNEND=false,RUNHP=null,runTi=0,runLetzt='';
-/* Zusätzlichen Zustand mitspeichern (z. B. Turnier): holen() liefert JSON-Daten oder null, setzen(x) bekommt sie beim Start zurück. Bleibt auch zwischen zwei Spielen erhalten. */
-function runTeil(k,holen,setzen){RUNT[k]={holen,setzen}}
 
 /* ---------- Spielstand ein- und auspacken (JSON kennt weder Infinity noch Set noch Listen mit Zusatzfeldern) ---------- */
 const RUNLOS=['def','o','iv','iv2','reelNext'];   // gehört nicht in den Speicher bzw. wird neu gesetzt
@@ -32,11 +30,10 @@ function runAus(s,id,opt){
 const runGeht=()=>!NET.client&&!RUNW&&G&&G.id&&GAMES[G.id]&&G.ents&&S.P;
 function runMerk(f,a){RUN={f,a,g:runPack(G),act:ACT,w:WAIT,pf:PUBN,hp:RUNHP};runBald()}
 function runBald(){if(RUN&&!runTi)runTi=setTimeout(runSave,80)}
-function runTeile(){const o={};let n=0;for(const k in RUNT){let v=null;try{v=RUNT[k].holen()}catch(e){}if(v!=null){o[k]=v;n++}}return n?o:null}
 function runSave(){
   clearTimeout(runTi);runTi=0;
   if(NET.client||RUNW)return;   // beim Warten auf die Mitspieler bleibt der gespeicherte Stand, wie er ist
-  const teile=runTeile(),t=Date.now();let r=null;
+  const t=Date.now();let r=null;
   if(RUN&&runGeht()){
     const j=runPack(G);
     r=Object.assign({},RUN,{id:G.id,j:j===RUN.g?null:j,P:S.P,names:S.names,mode:S.mode,nt:S.nt,tm:S.tm,tmKey:S.tmKey,opt:G.o,rest:TM?Math.max(0,TM.end-t):null});
@@ -47,9 +44,9 @@ function runSave(){
     if(NET.host){r.m=NET.m.map(m=>({name:m.name,cid:m.cid,av:m.av,l:m.last}));r.neu=HNEW;r.karte=KARTE[0]}
   }
   try{
-    if(!r&&!teile){localStorage.removeItem(RUN_KEY);runLetzt='';return}
-    const s=JSON.stringify(Object.assign({room:NET.host?NET.code:null,teile},r));
-    if(s===runLetzt&&!(r&&(r.par||r.rest!=null||G.end)))return;   // nichts Neues und keine Uhr läuft
+    if(!r){localStorage.removeItem(RUN_KEY);runLetzt='';return}
+    const s=JSON.stringify(Object.assign({room:NET.host?NET.code:null},r));
+    if(s===runLetzt&&!(r.par||r.rest!=null||G.end))return;   // nichts Neues und keine Uhr läuft
     localStorage.setItem(RUN_KEY,JSON.stringify(Object.assign({t},JSON.parse(s))));runLetzt=s;
   }catch(e){}
 }
@@ -84,11 +81,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&RUN)runSav
 
 /* ---------- Weiterspielen ---------- */
 const runEnde=r=>r.f==='finish'||r.f==='kiEnd';
-/* Beim Start der App: gehört der gemerkte Stand hierher? Zusätze (Turnier) gleich zurückgeben. code = wiederhergestellter Raum oder null */
+/* Beim Start der App: gehört der gemerkte Stand hierher?  code = wiederhergestellter Raum oder null */
 function runHolen(code){
   const r=runGet();
   if(!r||(r.room||null)!==(code||null)){try{localStorage.removeItem(RUN_KEY)}catch(e){}return null}
-  for(const k in r.teile||{})if(RUNT[k])try{RUNT[k].setzen(r.teile[k])}catch(e){}
   if(!r.f||!GAMES[r.id]||!OPT[r.id]||typeof window[r.f]!=='function'||(r.n||0)>=3)return null;   // dreimal hintereinander gescheitert: aufgeben
   try{localStorage.setItem(RUN_KEY,JSON.stringify(Object.assign({},r,{n:(r.n||0)+1})))}catch(e){}
   return r;
