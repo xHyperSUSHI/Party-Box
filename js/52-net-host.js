@@ -37,7 +37,7 @@ function netTryHost(tries,name){
   });
 }
 /* Host-Lobby merken: Wird die Seite im Hintergrund vom System beendet/neu geladen, baut der Host die Lobby beim nächsten Start unter
-   demselben Code wieder auf; die Mitspieler warten ja bis zu 3 Minuten und verbinden sich dann still neu. Ein laufendes Spiel geht dabei verloren. */
+   demselben Code wieder auf; die Mitspieler warten ja bis zu 3 Minuten und verbinden sich dann still neu. Ein laufendes Spiel geht danach weiter (js/55-weiter.js). */
 function hostSave(){try{if(NET.host&&NET.code&&NET.m&&NET.m[0])localStorage.setItem('pb_host',JSON.stringify({code:NET.code,name:NET.m[0].name,t:Date.now()}))}catch(e){}}
 function hostClear(){try{localStorage.removeItem('pb_host')}catch(e){}}
 function hostGet(){try{const x=JSON.parse(localStorage.getItem('pb_host')||'null');if(x&&x.code&&x.name&&Date.now()-x.t<SESS_MAX)return x}catch(e){}return null}
@@ -52,7 +52,7 @@ function netHostRestore(h,tries){
     if(run!==HREST)return;
     if(opened){if(!(e&&e.type==='unavailable-id'))toast('Netzwerk: '+((e&&e.type)||'Fehler'));return}
     try{p.destroy()}catch(_){}
-    if(e&&e.type==='unavailable-id'&&tries<20){setTimeout(()=>{if(run===HREST&&!NET.on&&hostGet())netHostRestore(h,tries+1)},3000);return}   // der alte Eintrag beim Vermittlungsserver braucht einen Moment
+    if(tries<20){setTimeout(()=>{if(run===HREST&&!NET.on&&hostGet())netHostRestore(h,tries+1)},3000);return}   // der alte Eintrag beim Server braucht einen Moment, oder das Handy hat noch kein Netz
     hostClear();toast('Raum konnte nicht wiederhergestellt werden');home();
   });
   p.on('disconnected',()=>{if(opened&&NET.peer===p){try{p.reconnect()}catch(e){}}});
@@ -63,7 +63,8 @@ function netHostRestore(h,tries){
     NET.m=[{name:h.name,av:charLocal(h.name),conn:null,last:Date.now(),view:'mirror',perm:true}];S.names=[h.name];
     startMirror();wake();hbStart();
     p.on('connection',netOnConn);
-    hostSave();lobbyScreen();toast('Raum '+h.code+' wiederhergestellt – deine Mitspieler kommen gleich zurück');
+    hostSave();const r=runHolen(h.code);
+    if(r)runRaum(r);else{lobbyScreen();toast('Raum '+h.code+' wiederhergestellt – deine Mitspieler kommen gleich zurück')}
   });
 }
 function netOnConn(c){

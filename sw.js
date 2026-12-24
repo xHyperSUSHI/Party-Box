@@ -105,6 +105,7 @@ const ASSETS=[
   'js/51-net-rechte.js',
   'js/52-net-host.js',
   'js/53-net-client.js',
+  'js/55-weiter.js',
   'js/60-vollbild-pwa.js',
   'js/61-tastatur.js',
   'js/62-diagnose.js',

@@ -5,6 +5,7 @@ window.hand=function(pi,msg,go,pr,tag){
   ACT=pi;PERM=null;WAITF=null;WAIT=waitHTML(pi,pr,tag);HF=go;
   go();syncViews();
 };
+let PUBN=null;   // zuletzt aufgebauter öffentlicher Bildschirm (für js/55-weiter.js)
 const PUBW=['neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','waRevealAll','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn'];
 const PERMS={
   spyTalk:()=>'all',
@@ -26,7 +27,7 @@ const MENU=['home','settings','gameSetup','ownScreen'];
 function wrapPub(n,permFn){
   const f=window[n];if(typeof f!=='function')return;
   window[n]=function(){
-    ACT=null;parEnd();PERM=permFn?permFn():null;
+    ACT=null;PUBN=n;parEnd();PERM=permFn?permFn():null;
     if(n==='startSession')NET.inGame=true;
     if(MENU.indexOf(n)>=0){NET.inGame=false;NET.setup=(n==='gameSetup');NET.scr=(n==='home')?'home':(n==='settings'?'settings':null);netPrune()}
     else{NET.scr=null;NET.setup=false}

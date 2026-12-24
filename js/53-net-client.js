@@ -33,7 +33,7 @@ function myCid(){
   catch(e){return NET.cid=Math.random().toString(36).slice(2)+Date.now().toString(36)}
 }
 function netJoin(code,name,quiet){
-  lostInfo=null;
+  lostInfo=null;if(!quiet)runClear();
   // Ein früherer Versuch/eine frühere Verbindung desselben Geräts wird beendet, sonst steht man doppelt in der Lobby
   const oc=NET.conn,op=NET.peer;NET.conn=null;NET.peer=null;hbStop();
   try{oc&&oc.close()}catch(e){}try{op&&op.destroy()}catch(e){}
@@ -107,6 +107,9 @@ function werZeigt(t){
 function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollbild anfordern, höchstens alle 3 s
   const n=Date.now();if(NET.rsT&&n-NET.rsT<3000)return;NET.rsT=n;NET.mm=0;sendC({ty:'resync'});
 }
+/* Kommt dasselbe Formular nochmal (Gastgeber hat neu geladen, Verbindung war weg), steht darin wieder, was schon getippt war */
+let OWNH=null,OWNV=null;
+function ownStash(){const b=app.querySelector('[data-p]');if(!b)return;OWNV={};b.querySelectorAll('input[data-f]').forEach(e=>{OWNV[e.getAttribute('data-f')]=e.value})}
 function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep()}
 function netClientData0(d){
   if(!d||typeof d!=='object')return;
@@ -123,7 +126,7 @@ function netClientData0(d){
     if(d.q!=null&&NET.rq!=null&&d.q!==NET.rq){if(++NET.mm>=2)netResync()}else NET.mm=0;
   }
   else if(d.t==='full'||d.t==='wait'){
-    NET.rq=d.q==null?null:d.q;NET.mm=0;
+    NET.rq=d.q==null?null:d.q;NET.mm=0;ownStash();
     const k=scrKey(),y=app.scrollTop;parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=k&&scrKey()===k?y:0;
     if(d.t==='full'&&NET.perm){const i=app.querySelector('input.num,input.txt');if(i)setTimeout(()=>{try{i.focus()}catch(e){}},120)}
   }
@@ -140,7 +143,9 @@ function netClientData0(d){
   }
   else if(d.t==='own'){
     NET.rq=d.q==null?null:d.q;NET.mm=0;
+    ownStash();const neu=OWNH!==d.html;OWNH=d.html;if(neu)OWNV=null;
     parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;karteMerken(app);
+    if(OWNV){app.querySelectorAll('input[data-f]').forEach(e=>{const v=OWNV[e.getAttribute('data-f')];if(v!=null)e.value=v});draftSend()}
     setTimeout(()=>{const i=app.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},120);
   }
   else if(d.t==='err'){toast(String(d.m||'Ungültig'));vib(60)}

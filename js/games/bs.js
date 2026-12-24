@@ -149,3 +149,5 @@ function bsCpuPick(){
   return pick(free);
 }
 
+
+GAMES.bs.weiter={bsPlace:null,bsTurn:null};

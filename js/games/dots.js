@@ -20,13 +20,16 @@ function dsScreen(){
   }
   scr(`${logo('Käsekästchen',1)}${clsHead(' ▣')}<div class="sm" style="text-align:center;margin:8px 0">${G.fin?'Alle Kästchen sind vergeben':`${esc(S.P[G.cur])} ist dran`}</div><div class="dsb" style="--n:${N}">${h}</div>`,'dots');
 }
+function dsEnde(){const g=G;setTimeout(()=>{if(G===g)finish({unit:' Kästchen'})},1300)}
 function dsEdge(t,r,c){
   if(G.fin)return;const a=t==='h'?G.h:G.v;if(!a||!a[r]||a[r][c])return;
-  const g=G,N=G.n;a[r][c]=G.cur+1;let got=0;
+  const N=G.n;a[r][c]=G.cur+1;let got=0;
   const chk=(br,bc)=>{if(br<0||bc<0||br>=N||bc>=N||G.bx[br][bc]>=0)return;if(G.h[br][bc]&&G.h[br+1][bc]&&G.v[br][bc]&&G.v[br][bc+1]){G.bx[br][bc]=G.cur;got++}};
   if(t==='h'){chk(r-1,c);chk(r,c)}else{chk(r,c-1);chk(r,c)}
   if(got){G.pts[G.cur]+=got;G.left-=got;sfx.ok();vib(25)}else{G.cur=(G.cur+1)%S.P.length;sfx.pop()}
-  if(!G.left){G.fin=true;dsScreen();setTimeout(()=>{if(G===g)finish({unit:' Kästchen'})},1300);return}
+  if(!G.left){G.fin=true;dsScreen();dsEnde();return}
   dsScreen();
 }
 
+
+GAMES.dots.weiter={dsScreen(){if(G.fin)dsEnde()}};

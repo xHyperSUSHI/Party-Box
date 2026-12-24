@@ -98,3 +98,8 @@ function pEnd(){
   if(g>=3){confetti(100,['#8f6cff','#3f7bff','#fff','#35e0a1']);sfx.win()}
 }
 
+
+GAMES.pant.weiter={pTwist:null,pEnd:null,pPlay(ms){
+  const offen=!G.team&&G.cor[G.cor.length-1]===G.w[0];if(offen)G.cor.pop();   // „Wer hat's erraten?“ war noch offen
+  drawWord();pZuschauer(ms);if(offen)pOk();
+}};

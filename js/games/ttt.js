@@ -69,3 +69,5 @@ function ttMove(i){
   if(!G.over&&G.cpu&&G.turn===1)ttCpuSoon();
 }
 
+
+GAMES.ttt.weiter={ttScreen(){if(!G.over&&G.cpu&&G.turn===1)ttCpuSoon()}};
