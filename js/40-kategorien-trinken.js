@@ -17,14 +17,14 @@ function drinkGate(go){
   if(seen){go();return}
   if(document.getElementById('dnote'))return;
   const d=document.createElement('div');d.className='pk';d.id='dnote';d.style.zIndex=70;
-  d.innerHTML=`<div><h2>🍻 Nur für Erwachsene</h2><p style="margin-top:-4px">Trinkspiele sind ab 18 gedacht. Trinke nur, wenn du magst – <b>alkoholfrei geht genauso</b>, Schlucke sind nur Vorschläge. Niemand muss trinken, kein Alkohol am Steuer, achtet aufeinander.</p><button class="sec" onclick="dnoteNo()">Zurück</button><button onclick="dnoteYes()">Verstanden, ich bin 18 oder älter</button></div>`;
+  d.innerHTML=`<div><h2>${ic('drink')} Nur für Erwachsene</h2><p style="margin-top:-4px">Trinkspiele sind ab 18 gedacht. Trinke nur, wenn du magst – <b>alkoholfrei geht genauso</b>, Schlucke sind nur Vorschläge. Niemand muss trinken, kein Alkohol am Steuer, achtet aufeinander.</p><button class="sec" onclick="dnoteNo()">Zurück</button><button onclick="dnoteYes()">Verstanden, ich bin 18 oder älter</button></div>`;
   document.body.appendChild(d);DNEXT=go;setTimeout(()=>{const b=d.querySelector('button.sec');if(b)b.focus()},30);
 }
 function dnoteNo(){const d=document.getElementById('dnote');if(d)d.remove();DNEXT=null}
 function dnoteYes(){const d=document.getElementById('dnote');if(d)d.remove();try{localStorage.setItem('pb_dnote','1')}catch(e){}const f=DNEXT;DNEXT=null;if(f)f()}
 function drinkTog(g,el){drinkGate(()=>{OPT[g].drink=!OPT[g].drink;el.classList.toggle('on',OPT[g].drink)})}
-const drinkChip=g=>sipsOn()?`<p class="sm" style="margin:16px 0 8px">Trink-Variante (ab 18)</p><div class="chips"><span class="chip ${OPT[g].drink?'on':''}" onclick="drinkTog('${g}',this)">🍻 Schlucke verteilen</span></div><p class="sm" style="margin:8px 0 0">Nach jeder Runde stehen Vorschläge, wer wie viele Schlucke trinkt. Alkoholfrei geht genauso.</p>`:'';
-const drinkBox=l=>l.length?`<div class="card" style="border-color:rgba(255,200,61,.55);background:rgba(255,200,61,.08)"><div class="sm">🍻 Schlucke (Vorschläge – alkoholfrei geht auch)</div>${l.map(x=>`<div style="margin-top:6px;font-weight:700">${x}</div>`).join('')}</div>`:'';
-function rxDrink(idx){const bad=idx.filter(pi=>G.times[pi]===Infinity),l=bad.length?bad:[idx[idx.length-1]];return l.map(pi=>`${esc(S.P[pi])} trinkt 1 Schluck ${G.times[pi]===Infinity?'🙈':'🐢'}`)}
+const drinkChip=g=>sipsOn()?`<p class="sm" style="margin:16px 0 8px">Trink-Variante (ab 18)</p><div class="chips"><span class="chip ${OPT[g].drink?'on':''}" onclick="drinkTog('${g}',this)">${ic('drink')} Schlucke verteilen</span></div><p class="sm" style="margin:8px 0 0">Nach jeder Runde stehen Vorschläge, wer wie viele Schlucke trinkt. Alkoholfrei geht genauso.</p>`:'';
+const drinkBox=l=>l.length?`<div class="card" style="border-color:rgba(255,200,61,.55);background:rgba(255,200,61,.08)"><div class="sm">${ic('drink')} Schlucke (Vorschläge – alkoholfrei geht auch)</div>${l.map(x=>`<div style="margin-top:6px;font-weight:700">${x}</div>`).join('')}</div>`:'';
+function rxDrink(idx){const bad=idx.filter(pi=>G.times[pi]===Infinity),l=bad.length?bad:[idx[idx.length-1]];return l.map(pi=>`${esc(S.P[pi])} trinkt 1 Schluck`)}
 function bDrink(){return S.P.map((p,vi)=>{const k=G.votes[vi],o=k==null?null:G.opts[k];return o&&!o.real?`${esc(p)} trinkt 1 Schluck (auf „${esc(o.text)}“ hereingefallen)`:''}).filter(Boolean)}
 

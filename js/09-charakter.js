@@ -255,7 +255,7 @@ function profEdit(){
   };
   const part=([k,lab,names])=>`<div class="chp"><div class="chl"><b>${lab}</b><small>${names[c[k]]}</small></div><div class="chr">${names.map((nm,v)=>`<div class="cho${c[k]===v?' on':''}" onclick="chSet('${k}',${v})" aria-label="${lab}: ${nm}" title="${nm}">${thumb(k,v)}</div>`).join('')}</div></div>`;
   const tabs=[['kopf','🙂 Kopf'],['outfit','👕 Outfit'],['extra','✨ Extras']];
-  scr(`<button class="sec back" onclick="profCancel()">← Zurück</button>${logo(me?'Dein Profil':'Charakter',1)}
+  scr(`${topb('profCancel()',me?'Dein Profil':'Charakter')}
   <div class="chwrap"><div class="chstage" style="background:${charBg(c)}"><div class="chfig">${figSVG(c,{pose:'wave'})}</div></div>
   <div class="chside">
    <div class="card chname">${me?`<div class="sm">Dein Name</div><input id="pfn" maxlength="16" value="${esc(PED.n)}" placeholder="Name" autocomplete="off" oninput="chName(this)">`:`<div class="sm">Charakter für</div><b style="font-size:22px">${esc(PED.n)}</b>`}
@@ -294,24 +294,6 @@ function podiumHTML(idx,vals,unit){
   const pl=idx.slice(0,3),ord=pl.length>2?[pl[1],pl[0],pl[2]]:pl.length>1?[pl[1],pl[0]]:[pl[0]];
   const rank=i=>{let r=1;for(const j of idx){if(vals[j]===vals[i])return r;r++}return r};
   return `<div class="podi">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}"><div class="pf">${pos===0?'<span class="pcr">👑</span>':''}${figOf(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(nameOf(i)||'')}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
-}
-/* Wohnzimmer (Online-Lobby beim Host und Warteraum der Mitspieler): die ersten drei sitzen auf dem Sofa, die anderen
-   laufen herum oder winken. Reines HTML/SVG + CSS-Animation, läuft dadurch auch in der Spiegelung. */
-function roomScene(meIdx){
-  const ms=(NET.m||[]).slice(0,10),all=(NET.m||[]).length;
-  const lanes=[[8,'walk',26],[16,'wave',0],[4,'walk',31],[12,'stand',0],[20,'walk',23],[6,'wave',0],[14,'walk',35]];
-  const figs=ms.map((m,i)=>{
-    const on=i===0||isOpen(m),nm=esc(m.name);
-    const tag=`<span class="lrn${i===meIdx?' me':''}">${i===0?'👑 ':''}${nm}${i===meIdx?' (du)':''}</span>`;
-    const svg=pose=>figSVG(m.av,{pose,ini:m.name});
-    if(i<3){const x=[50,30,70][i];return `<div class="lrf lrs${on?'':' off'}" style="left:${x}%">${svg('sit')}${tag}</div>`}
-    const [b,pose,dur]=lanes[(i-3)%lanes.length],x=8+((i-3)*29)%78;
-    if(pose==='walk')return `<div class="lrf lrw${on?'':' off'}" style="left:${x}%;bottom:${b}%;animation-duration:${dur}s;animation-delay:-${(i*7)%dur}s"><div class="lrflip" style="animation-duration:${dur}s;animation-delay:-${(i*7)%dur}s">${svg('walk')}</div>${tag}</div>`;
-    return `<div class="lrf${on?'':' off'}" style="left:${x}%;bottom:${b}%">${svg(pose)}${tag}</div>`;
-  }).join('');
-  const lab=`<div class="lrlab">Im Raum (${all})${ms[0]?' · Gastgeber: '+esc(ms[0].name):''}${all<2?'<br><small>Warte auf Mitspieler …</small>':''}</div>`;
-  return `<div class="lroom" aria-label="Wohnzimmer">${lab}<div class="lrwin"><i></i></div><div class="lrlamp"></div><div class="lrpic"></div><div class="lrplant"><i></i><i></i><i></i></div>
-  <div class="lrrug"></div><div class="lrsofa"><i class="lb"></i><i class="ls"></i><i class="la1"></i><i class="la2"></i></div>${figs}</div>`;
 }
 /* Das eigene Profil spielt immer mit (nur „Ein Gerät“): Profilname steht als Spieler 1 in S.names.
    Steht dort noch ein Standardname, wird er ersetzt; fehlt das Profil, kommt es nach vorne; steht es weiter hinten, rückt es nach vorne. */

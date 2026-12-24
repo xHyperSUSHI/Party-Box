@@ -176,7 +176,7 @@ QX['Essen & Trinken 🍕'].push(
 ["Wie viel Prozent Wasser enthält eine Wassermelone ungefähr?",91,"%"],
 ["Wie viel Prozent Zucker enthält Honig ungefähr?",80,"%"],
 ["Wie viele Milliliter fasst ein üblicher Mess-Esslöffel?",15,"ml"],
-["Bei wie viel °C kocht Wasser auf dem Gipfel des Mount Everest ungefähr?",70,"°C","Je höher man steigt, desto niedriger ist der Luftdruck und desto früher kocht Wasser."],
+["Bei wie viel °C kocht Wasser auf dem Gipfel des Mount Everest ungefähr?",71,"°C","Je höher man steigt, desto niedriger ist der Luftdruck und desto früher kocht Wasser."],
 ["Mit wie viel bar Druck wird Espresso klassisch zubereitet?",9,"bar"],
 ["Aus wie vielen Kräutern und Gewürzen besteht die berühmte Würzmischung von KFC laut Werbung?",11,"","KFC (Kentucky Fried Chicken) ist eine amerikanische Schnellimbiss-Kette. Das Rezept ist geheim."],
 ["Wie viele Stücke ergibt eine Pizza, wenn man sie viermal gerade durch die Mitte schneidet?",8,"Stücke"]

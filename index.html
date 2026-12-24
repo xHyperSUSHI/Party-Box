@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d14">
+<meta name="theme-color" content="#17111f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,8 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Party Box">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="css/fonts/red-hat-display.woff2" as="font" type="font/woff2" crossorigin>
 <title>Party Box</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/raum.css">
 </head>
 <body>
 <div class="bg"><i></i><i></i><i></i></div>
@@ -20,11 +22,11 @@
 <main id="app"></main>
 <main id="hw"></main>
 <div id="lv"></div>
-<div id="hm" role="button" tabindex="0" aria-label="Hauptmenü" onclick="hmAsk()">🏠 Hauptmenü</div>
+<div id="hm" role="button" tabindex="0" aria-label="Hauptmenü" onclick="hmAsk()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/></svg> Hauptmenü</div>
 <div id="tmr" class="tmr"></div>
 <div id="fs" role="button" tabindex="0" aria-label="Vollbild" onclick="toggleFs()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path id="fsp" d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></div>
 <script>
-const APP_VERSION='2026-12-24.7';   // bei jeder Auslieferung erhöhen (Einstellungen → Auf Update prüfen)
+const APP_VERSION='2026-12-24.10';   // bei jeder Auslieferung erhöhen (Einstellungen → Auf Update prüfen)
 </script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -39,6 +41,7 @@ const APP_VERSION='2026-12-24.7';   // bei jeder Auslieferung erhöhen (Einstell
 <script src="js/07-ui-einstellungen.js"></script>
 <script src="js/08-ui-session.js"></script>
 <script src="js/09-charakter.js"></script>
+<script src="js/09-raum.js"></script>
 <script src="js/10-eigene-fragen.js"></script>
 <script src="js/games/arsch.js"></script>
 <script src="js/games/pant.js"></script>

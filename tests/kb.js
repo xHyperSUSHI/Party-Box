@@ -28,7 +28,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await L.evaluate(()=>G.t[0]===1),'Taste 1 wählt den ersten Tipp (Ben)');
  await K.press('Enter');await sleep(400);await K.type('900');await K.press('Enter');await sleep(500);await K.press('2');await sleep(800);
  await K.press('Enter');await sleep(400);await K.type('300');await K.press('Enter');await sleep(500);await K.press('1');await sleep(1500);
- ok((await L.evaluate(()=>document.body.innerText)).toLowerCase().includes('richtige antwort'),'Nach dem dritten Spieler erscheint die Auswertung');
+ ok(await L.evaluate(()=>!!document.getElementById('arsc')&&document.querySelectorAll('.arg').length===3),'Nach dem dritten Spieler erscheint die Auswertung');
  await K.press('Enter');await sleep(400);
  ok(await L.evaluate(()=>G.r===1),'Enter in der Auswertung → nächste Frage');
 

@@ -13,7 +13,7 @@ function boRound(){
   const f=FUSE[G.o.fuse];G.total=rnd(f[0]*1000,f[1]*1000);
   if(G.team){G.ht=G.r%G.tm.length;G.hix=G.tm.map(()=>0);G.hold=G.tm[G.ht][G.hix[G.ht]++%G.tm[G.ht].length]}
   else G.hold=G.r%S.P.length;
-  scr(`${prg(G.r,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card hand"><div style="font-size:70px">💣</div><p style="margin:0">Gleich geht's los. Fangen soll</p><div class="big">${esc(S.P[G.hold])}</div>${G.team?`<p style="margin:0">${TN[eOf(G.hold)][0]} Team ${TN[eOf(G.hold)][1]}</p>`:''}<p>Sag die Antwort laut, bevor du weitergibst!</p><button onclick="boLight()">Zündschnur anzünden 🔥</button></div>`);
+  scr(`${prg(G.r,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card hand gh" style="${gbg('bomb')}">${gico('bomb',150)}<p>Gleich geht's los. Fangen soll</p><div class="big">${esc(S.P[G.hold])}</div>${G.team?`<p style="margin:0">${TN[eOf(G.hold)][0]} Team ${TN[eOf(G.hold)][1]}</p>`:''}<p>Sag die Antwort laut, bevor du weitergibst!</p><button onclick="boLight()">Zündschnur anzünden</button></div>`);
 }
 function boLight(){
   G.bst=[];G.end=Date.now()+G.total;G.nextBeat=0;G.beats=0;sfx.go();
@@ -22,9 +22,9 @@ function boLight(){
 }
 function boScreen(){
   scr(`${prg(G.r,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="sm">Kategorie</div><div class="q" style="font-size:26px;margin:6px 0">${esc(G.cat)}</div></div>
-  <div class="bomb" id="bb" style="--bd:1s">💣<span class="spark">✨</span></div>
+  <div class="bomb" id="bb" style="--bd:1s">${gico('bomb',210)}</div>
   <div class="card hand" style="padding:16px;margin-top:0"><div class="sm">Dran ist</div><div class="big" id="hn">${esc(S.P[G.hold])}</div><div class="sm" id="ht">${G.team?TN[eOf(G.hold)][0]+' Team '+TN[eOf(G.hold)][1]:''}</div></div>
-  <button onclick="boPass()" style="font-size:20px;padding:20px">Weitergeben ➜</button>
+  <button onclick="boPass()" style="font-size:20px;padding:20px">Weitergeben</button>
   <button class="sec" id="bk" onclick="boBack()" style="opacity:.45">↩ Falsch / schon genannt</button>`);
 }
 function boTick(){
@@ -59,9 +59,9 @@ function boBoom(){
   clearInterval(G.iv);flash('radial-gradient(circle,rgba(255,160,40,.8),rgba(255,46,77,.4) 50%,transparent 75%)');sfx.boom();
   const e=eOf(G.hold);G.pts[e]++;
   const last=G.r+1>=G.rounds;
-  scr(`${prg(G.r+1,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div style="font-size:90px;animation:pop .5s both">💥</div><div class="big" style="color:var(--red2)">BUMM!</div><p style="margin:6px 0 0"><b style="color:var(--tx)">${esc(S.P[G.hold])}</b>${G.team?` (Team ${TN[e][1]})`:''} hatte die Bombe in der Hand.</p></div>
-  ${G.o.drink?drinkBox([esc(S.P[G.hold])+' trinkt 2 Schlucke 💥']):''}${boardHTML(G.pts,{label:'Explosionen (weniger ist besser)',unit:' 💥'})}
-  <button onclick="${last?'boFinish()':'G.r++;boRound()'}">${last?'Endergebnis 🏆':'Nächste Bombe'}</button>`);
+  scr(`${prg(G.r+1,G.rounds,`Bombe ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div style="font-size:90px;animation:pop .5s both">${gico('bomb',140)}</div><div class="big" style="color:var(--red2)">BUMM!</div><p style="margin:6px 0 0"><b style="color:var(--tx)">${esc(S.P[G.hold])}</b>${G.team?` (Team ${TN[e][1]})`:''} hatte die Bombe in der Hand.</p></div>
+  ${G.o.drink?drinkBox([esc(S.P[G.hold])+' trinkt 2 Schlucke']):''}${boardHTML(G.pts,{label:'Explosionen (weniger ist besser)',unit:''})}
+  <button onclick="${last?'boFinish()':'G.r++;boRound()'}">${last?'Endergebnis':'Nächste Bombe'}</button>`);
 }
-function boFinish(){finish({asc:true,unit:' 💥'})}
+function boFinish(){finish({asc:true,unit:''})}
 

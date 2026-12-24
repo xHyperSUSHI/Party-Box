@@ -1,12 +1,16 @@
 /* ---------- Einstieg: erster Bildschirm nach dem Öffnen (ohne Beitritts-Link) – drei Wege ins Spiel, keine Vorkenntnisse nötig ---------- */
+const ICO={
+  gear:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
+  back:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'};
 function startScreen(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];CUR=null;S.P=null;
   const nm=profGet().n||myName();
-  const way=(cls,f,e,t,d)=>`<button class="stb ${cls}" onclick="${f}"><span>${e}</span><div><b>${t}</b><small>${d}</small></div><em>›</em></button>`;
-  scr(`<div class="start"><div class="stgear"><button class="sec ib" onclick="settings()" aria-label="Einstellungen">⚙️</button></div>
+  const way=(cls,f,img,t,d)=>`<button class="stb ${cls}" onclick="${f}">${gico(img,64)}<div><b>${t}</b><small>${d}</small></div><em>›</em></button>`;
+  scr(`<div class="start"><button class="sec ib stgear" onclick="settings()" aria-label="Einstellungen">${ICO.gear}</button>
+  <img class="sthero" src="css/bild/hero.webp" alt="" draggable="false">
   <div class="sthead">${logo('Party Box')}<p>${nm&&!chDefault(nm)?`Hallo ${esc(nm)}! Wie`:'Wie'} wollt ihr spielen?</p></div>
-  <div class="stways">${way('','startRoom()','🎉','Raum öffnen','Jeder am eigenen Handy')}${way('st2 sec','joinScreen(\'\')','🙋','Mitspielen','Mit dem Code von Freunden')}
-  <div class="stor"><span>oder ohne Raum</span></div>${way('st3 sec','startLocal()','📱','Ein Handy für alle','Ihr gebt es reihum weiter')}</div></div>`);
+  <div class="stways">${way('','startRoom()','boxs','Raum öffnen','Jeder am eigenen Handy')}${way('st2','joinScreen(\'\')','ticket','Mitspielen','Mit dem Code von Freunden')}
+  <div class="stor"><span>oder ohne Raum</span></div>${way('st3 sec','startLocal()','phone','Ein Handy für alle','Ihr gebt es reihum weiter')}</div></div>`);
 }
 /* Raum öffnen: Wer schon einen Namen hat, landet direkt im Raum */
 function startRoom(){const n=myName();if(n&&!chDefault(n))netHostStart(n);else onlineMenu()}
@@ -17,29 +21,28 @@ function startLocal(){
 }
 /* ---------- Startseite mit Kategorien ---------- */
 Object.keys(GCAT).forEach(k=>{if(GAMES[k])GAMES[k].cat=GCAT[k]});
+const ORDER=['arsch','bluff','bomb','spy','pant','wave','taboo','react','most','hilo','slf','c4','hang','memo','code','bs','dots','ttt','never','kings'];   // Reihenfolge in „Alle“
+/* Kurzzeile auf der Kachel (muss auf 320 px in eine Zeile passen); ohne Eintrag steht dort GAMES[id].tag */
+const KURZ={arsch:'Gut schätzen!',bluff:'Lügen erwünscht',bomb:'Schnell antworten',spy:'Einer weiß nichts',pant:'Ohne Worte',wave:'Gleich denken',taboo:'Verbotene Wörter',react:'Wer ist schneller?',most:'Wer passt dazu?',hilo:'Was ist größer?',slf:'Der Klassiker',c4:'Vier in einer Reihe',hang:'Wörter erraten',memo:'Paare finden',code:'Farben knacken',bs:'Flotte finden',dots:'Kästchen sammeln',ttt:'Drei in einer Reihe',never:'Ehrlich sein',kings:'Karte ziehen'};
 function home(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];CUR=null;S.P=null;profSync();
   const n=S.names.length,dr=drinkOn(),cats=CATS.filter(c=>dr||c.id!=='drink');
   if(HCAT!=='all'&&!cats.some(c=>c.id===HCAT))HCAT='all';
   const ids=Object.keys(GAMES).filter(id=>dr||GAMES[id].cat!=='drink');
-  const tile=(id,k)=>{const d=GAMES[id];return `<button class="gt${n<d.min?' dim':''}" style="--k:${k};--g1:${d.c[0]};--g2:${d.c[1]}" onclick="pickGame('${id}')"><span class="te">${d.e}</span><b>${d.name}</b><small>${d.tag}</small><span class="bd">👥 ab ${d.min}${d.teams?' · Teams':''}${d.cat==='drink'?' · 18+':''}</span></button>`};
-  const head=(c,l,link)=>`<div class="sech"${link?` onclick="setHCat('${c.id}')"`:' style="cursor:default"'}><span class="ci" style="--c1:${c.c[0]};--c2:${c.c[1]}">${c.e}</span><div class="ct"><b>${c.n}</b><small>${l.length} ${l.length==1?'Spiel':'Spiele'}</small></div>${link?'<em>Alle ›</em>':''}</div>`;
-  let body='';
-  if(HCAT==='all'){let k=0;cats.forEach(c=>{const l=ids.filter(id=>GAMES[id].cat===c.id);if(l.length){body+=head(c,l,true)+`<div class="rowh">${l.map((id,q)=>tile(id,k+q)).join('')}</div>`;k+=l.length}})}
-  else{const c=cats.find(x=>x.id===HCAT),l=ids.filter(id=>GAMES[id].cat===HCAT);body=`${head(c,l,false)}<div class="grid">${l.map((id,k)=>tile(id,k)).join('')}</div>`}
-  const stack=S.names.slice(0,5).map((nm,i)=>av(i,'',34)).join('')+(n>5?`<div class="av" style="width:34px;height:34px;font-size:13px;background:#2a2f45">+${n-5}</div>`:'');
-  const p=profGet(),me=p.av,nm=p.n;
-  const chips=`<div class="hcats">${[{id:'all',e:'✨',n:'Alle'}].concat(cats).map(c=>`<span class="chip${HCAT===c.id?' on':''}" onclick="setHCat('${c.id}')">${c.e} ${c.n}</span>`).join('')}</div>`;
+  const show=(HCAT==='all'?ORDER.filter(id=>ids.includes(id)).concat(ids.filter(id=>!ORDER.includes(id))):ids.filter(id=>GAMES[id].cat===HCAT));
+  const tile=(id,k)=>{const d=GAMES[id],few=n<d.min;return `<button class="gt${few?' dim':''}${d.name.length>15?' ln':''}" style="--k:${k};${gbg(id)}" onclick="pickGame('${id}')">${gico(id,130)}<b>${d.name}</b><small>${few?`ab ${d.min} Spielern`:KURZ[id]||d.tag}</small></button>`};
+  const stack=S.names.slice(0,4).map((nm,i)=>av(i,'',34)).join('');
+  const p=profGet(),who=NET.on?'lobbyScreen()':'playersScreen()';
   scr(`<div class="hgrid"><div class="hside">
-  <div class="htop"><div class="logo"><div class="rc"></div><h1>Party Box</h1></div><div class="row" style="gap:8px;width:auto">${NET.on?'':'<button class="sec ib" onclick="statsScreen()" aria-label="Statistik">📊</button>'}<button class="sec ib" onclick="settings()" aria-label="Einstellungen">⚙️</button></div></div>
-  <div class="card hcard">
-   <div class="hme" onclick="profOpen('home')">${me?charAv(me,'',54):`<div class="av" style="width:54px;height:54px;font-size:26px;background:linear-gradient(135deg,#3a4160,#2a2f45)">🙂</div>`}<div class="hmt"><small>${nm?'Hallo 👋':'Willkommen!'}</small><b>${nm?esc(nm):'Profil anlegen'}</b></div><em>${me?'Profil ›':'Charakter ›'}</em></div>
-   <div class="mode2"><button class="${NET.on?'sec':''} sg" onclick="goLocal()">📱 Ein Handy</button><button class="${NET.on?'':'sec'} sg" onclick="goOnline()">🎉 Raum${NET.on?' · '+NET.code:''}</button></div>
-   <div class="pbar" onclick="${NET.on?'lobbyScreen()':'playersScreen()'}"><div class="stack">${stack}</div><div class="pt"><b>${S.names.map(x=>esc(x.trim()||'?')).join(', ')}</b><small>${n} Spieler${NET.on?' · Raum &amp; QR-Code':''}</small></div><em>${NET.on?'Raum ›':'ändern ›'}</em></div>
-  </div>
-  <div class="rnd" onclick="randomGame()"><span>🎲</span><div><b>Zufallsspiel</b><small>Wir suchen eins, das zu euch passt</small></div><em>›</em></div>
-  <div class="hstage" onclick="${NET.on?'lobbyScreen()':'playersScreen()'}">${S.names.slice(0,6).map((x,i)=>`<div class="hsf">${figOf(i,i===0?'wave':'stand')}<span>${esc(x.trim()||'?')}</span></div>`).join('')}</div>
-  </div><div class="hmain">${chips}${body}</div></div>`);
+  <div class="htop"><button class="sec ib" onclick="${NET.on?'lobbyScreen()':'startScreen()'}" aria-label="Zurück">${ICO.back}</button><div class="pbar" onclick="${who}"><div class="stack">${stack}</div><b>${NET.on?'Raum '+NET.code:n+' Spieler'}</b></div><button class="sec ib" onclick="settings()" aria-label="Einstellungen">${ICO.gear}</button></div>
+  <div class="hstage" onclick="${who}">${S.names.slice(0,6).map((x,i)=>`<div class="hsf">${figOf(i,i===0?'wave':'stand')}<span>${esc(x.trim()||'?')}</span></div>`).join('')}</div>
+  </div><div class="hmain">${logo('Was spielen wir?')}
+  <div class="hcats">${[{id:'all',s:'Alle'}].concat(cats).map(c=>`<span class="chip${HCAT===c.id?' on':''}" onclick="setHCat('${c.id}')">${c.s}</span>`).join('')}</div>
+  <div class="rnd" onclick="randomGame()">${gico('dice',38)}<b>Zufallsspiel</b><em>›</em></div>
+  <div class="grid">${show.map(tile).join('')}</div>
+  <div class="hend"><div class="hme" onclick="profOpen('home')">${p.av?charAv(p.av,'',44):`<div class="av" style="width:44px;height:44px;font-size:26px;background:var(--glass)">${ic('user')}</div>`}<div class="hmt"><b>${p.n?esc(p.n):'Profil anlegen'}</b><small>Name und Charakter</small></div><em>›</em></div>
+  ${NET.on?'':`<div class="hme" onclick="statsScreen()"><div class="hmt"><b>Statistik</b><small>Siege, Punkte und Rekorde</small></div><em>›</em></div>`}</div>
+  </div></div>`);
 }
 function pickGame(id){
   const d=GAMES[id];

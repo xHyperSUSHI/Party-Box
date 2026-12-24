@@ -10,7 +10,7 @@ function hiCat(i,el){const k=HLC[i];OPT.hilo.cats[k]=!OPT.hilo.cats[k];el.classL
 GAMES.hilo={name:'Mehr oder weniger',e:'⚖️',tag:'Was ist höher, älter, größer?',c:['#84cc16','#16a34a'],min:2,teams:false,
   desc:'Zwei Dinge, eine Frage: Welches ist höher, älter, größer oder weiter weg? Schnell entscheiden!',
   rules:'Jede Runde zeigt zwei Möglichkeiten und eine Frage („Was ist höher?“, „Was geschah früher?“ …). Jeder wählt heimlich. Wer richtig liegt, bekommt <b>+1</b>. Danach werden die echten Werte gezeigt. Bei Länderwerten und Entfernungen sind die Zahlen ungefähr. Mit Timer zählt eine nicht abgegebene Wahl als falsch.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${HLC.map((k,i)=>`<span class="chip ${OPT.hilo.cats[k]?'on':''}" onclick="hiCat(${i},this)">${esc(k)}</span>`).join('')}</div>
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${HLC.map((k,i)=>`<span class="chip ${OPT.hilo.cats[k]?'on':''}" onclick="hiCat(${i},this)">${esc(oe(k))}</span>`).join('')}</div>
   <p class="sm" style="margin:16px 0 8px">Runden</p>${seg('hilo','rounds',[8,12,20])}<p class="sm" style="margin:14px 0 8px">Zeit zum Entscheiden</p>${seg('hilo','timer',[0,8,12,20],v=>v?v+' s':'Aus')}`,
   start:hiStart};
 function hiPair(list,ratio,diff){
@@ -66,7 +66,7 @@ function hiPick(k,btn){
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
   setTimeout(()=>{G.pk[G.i]=k;hiNext()},350);
 }
-function hiTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.pk[G.i]=null;toast('⏰ Zeit um – keine Wahl');hiNext()}
+function hiTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.pk[G.i]=null;toast('Zeit um – keine Wahl');hiNext()}
 function hiPar(){
   parBegin({head:hiProg,dur:G.o.timer?[G.o.timer*1000]:null,msg:'Alle entscheiden gleichzeitig …',steps:[
     {k:'v',timeout:pi=>{G.pk[pi]=null},html:pi=>hiCard(pi,true),
@@ -78,7 +78,7 @@ function hiResult(){
   const gain=S.P.map((_,i)=>G.pk[i]===ok?1:0);gain.forEach((g,i)=>{G.pts[i]+=g;G.hit[i]+=g});
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="q" style="font-size:19px">${esc(d.q)}</div></div>
   ${[d.a,d.b].map((o,k)=>`<div class="res ${k===ok?'best':''}" style="--d:${(.3+k*.4).toFixed(2)}s"><div class="rh"><div class="nm" style="font-size:18px">${esc(o[0])}${k===ok?'<span class="tag b">✓ richtig</span>':''}</div><div style="font-weight:850">${esc(hiVal(d,o[1]))}</div></div></div>`).join('')}
-  <div class="late" style="--d:1.1s">${S.P.map((p,i)=>`<div class="sb"><span class="nm" style="width:auto;flex:1">${av(i,'',26)} ${esc(p)}</span><span class="pt" style="width:auto">${G.pk[i]==null?'⏰ keine Wahl':G.pk[i]===ok?'✅ +1':'❌'}</span></div>`).join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;hiRound()'}">${last?'Endergebnis 🏆':'Nächste Runde'}</button>${rpBtn('hilo',d.q+' '+d.a[0]+' / '+d.b[0],[d.a,d.b].map(o=>o[0]+': '+hiVal(d,o[1])).join(' · '))}</div>`);
+  <div class="late" style="--d:1.1s">${S.P.map((p,i)=>`<div class="sb">${av(i,'',26)}<span class="nm" style="width:auto;flex:1">${esc(p)}</span><span class="pt" style="width:auto">${G.pk[i]==null?ic('clock')+' keine Wahl':G.pk[i]===ok?ic('ok')+' +1':ic('no')}</span></div>`).join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;hiRound()'}">${last?'Endergebnis':'Nächste Runde'}</button>${rpBtn('hilo',d.q+' '+d.a[0]+' / '+d.b[0],[d.a,d.b].map(o=>o[0]+': '+hiVal(d,o[1])).join(' · '))}</div>`);
   if(gain.some(g=>g)){setTimeout(()=>{confetti(40,GOLD);sfx.ok()},400)}else sfx.bad();
 }
 

@@ -59,7 +59,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await H.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Raum schließen/.test(b.textContent)).click());await sleep(200);
  await H.evaluate(()=>[...document.querySelectorAll('#lcd button')].find(b=>!b.classList.contains('sec')).click());await sleep(1200);
  ok(await H.evaluate(()=>!NET.on&&!NET.host&&NET.m.length===0&&S.names.join()==='Eigen1,Eigen2'),'Host: Lobby ist weg, eigene Spielerliste wiederhergestellt');
- ok(await H.evaluate(()=>document.body.innerText.includes('Party Box')&&!!document.querySelector('.gt')),'Host ist wieder auf der Startseite');
+ ok(await H.evaluate(()=>document.body.innerText.includes('Was spielen wir?')&&!!document.querySelector('.gt')),'Host ist wieder auf der Startseite');
  for(const [n,p] of [['Anna',A],['Ben',B]]){const x=await p.evaluate(()=>document.body.innerText);ok(x.includes('Der Raum wurde geschlossen'),n+' sieht „Der Raum wurde geschlossen“');}
  ok(await A.evaluate(()=>!NET.on&&!localStorage.getItem('pb_sess')),'Anna: Sitzung vergessen (kein automatisches Wiederverbinden)');
  console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);

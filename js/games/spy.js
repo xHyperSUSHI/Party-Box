@@ -12,7 +12,7 @@ function spyProg(){return prg(G.r,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
 function spyPar(){
   parBegin({head:spyProg,msg:'Alle schauen heimlich auf ihre Karte …',steps:[
     {k:'ok',html:pi=>{const sp=pi===G.spy;return `<div class="card word flipin" style="margin-top:14px">${sp
-      ?`<small>Deine Rolle</small><div style="font-size:70px">🕵️</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
+      ?`<small>Deine Rolle</small><div style="font-size:70px">${gico('spy',96)}</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
       :`<small>Der geheime Ort</small><div style="font-size:70px">${G.loc[1]}</div><span>${G.loc[0]}</span><p>Du bist kein Spion. Stelle clevere Fragen, ohne den Ort zu verraten.</p>`}</div>
       <button data-sub="ok">Verdecken &amp; fertig</button>`},
      sub:()=>true}
@@ -27,17 +27,17 @@ function spyRound(){
 function spyShow(){
   const sp=G.i===G.spy;
   scr(`${spyProg()}<div class="card word flipin" style="margin-top:14px">${sp
-    ?`<small>Deine Rolle</small><div style="font-size:70px">🕵️</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
+    ?`<small>Deine Rolle</small><div style="font-size:70px">${gico('spy',96)}</div><span>Du bist der Spion!</span><p>Finde heraus, wo ihr seid – ohne aufzufallen.</p>`
     :`<small>Der geheime Ort</small><div style="font-size:70px">${G.loc[1]}</div><span>${G.loc[0]}</span><p>Du bist kein Spion. Stelle clevere Fragen, ohne den Ort zu verraten.</p>`}</div>
   <button onclick="spyNext()">Verdecken &amp; weitergeben</button>`);
 }
 function spyNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Schau dir deine Karte an – niemand sonst!',spyShow,spyProg());else spyTalk()}
 function spyTalk(){
   const starter=rnd(0,S.P.length-1);G.total=G.o.mins*60;G.end=Date.now()+G.total*1000;
-  scr(`${spyProg()}<div class="card ans"><div style="font-size:48px">🗣️</div><div class="big">Fragerunde</div><p style="margin:0">${esc(S.P[starter])} beginnt: Stellt reihum Fragen an eine andere Person. Die Antwort darf den Ort nicht verraten – aber der Spion darf nicht auffliegen.</p></div>
+  scr(`${spyProg()}<div class="card ans"><div style="font-size:48px">${gico('spy',96)}</div><div class="big">Fragerunde</div><p style="margin:0">${esc(S.P[starter])} beginnt: Stellt reihum Fragen an eine andere Person. Die Antwort darf den Ort nicht verraten – aber der Spion darf nicht auffliegen.</p></div>
   <div class="ringw" id="rw"><svg viewBox="0 0 120 120"><defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="54"/><circle id="rg" class="rfg" cx="60" cy="60" r="54" stroke-dasharray="${PGR}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="rt" id="tt" style="font-size:34px"></div></div>
-  <button onclick="spyVote()">🗳️ Abstimmen: Wer ist der Spion?</button>
-  <button class="sec" onclick="spyGuess('self')">🕵️ Ich bin der Spion – Ort raten</button>`);
+  <button onclick="spyVote()">Abstimmen: Wer ist der Spion?</button>
+  <button class="sec" onclick="spyGuess('self')">Ich bin der Spion – Ort raten</button>`);
   clearInterval(G.iv);G.iv=setInterval(()=>{
     const left=Math.max(0,(G.end-Date.now())/1000),rg=$('rg');
     if(!rg){clearInterval(G.iv);return}
@@ -49,7 +49,7 @@ function spyTalk(){
 }
 // Online: Alle stimmen geheim und gleichzeitig ab; die meisten Stimmen entscheiden, bei Gleichstand kommt der Spion davon
 function spyVotePar(timeUp){
-  parBegin({head:spyProg,dur:[30000],msg:(timeUp===true?'⏰ Zeit um! ':'')+'Alle stimmen geheim ab, wer der Spion ist …',steps:[
+  parBegin({head:spyProg,dur:[30000],msg:(timeUp===true?'Zeit um! ':'')+'Alle stimmen geheim ab, wer der Spion ist …',steps:[
     {k:'v',html:pi=>`<div class="card"><div class="q">Wer ist der Spion?</div><p>Stimme geheim ab – erst danach wird ausgezählt.</p>
       ${S.P.map((p,i)=>i===pi?'':`<button class="opt" style="--k:${i}" data-sub="v" data-v="${i}">${av(i)}<span>${esc(p)}</span></button>`).join('')}</div>`,
      sub:(pi,d)=>{const t=Number(d.v);if(d.v==null||!Number.isInteger(t)||t<0||t>=S.P.length||t===pi)return 'Ungültige Wahl.';(G.sv=G.sv||[])[pi]=t;return true}}
@@ -64,14 +64,14 @@ function spyTally(){
 function spyVote(timeUp){
   clearInterval(G.iv);
   if(NET.host){spyVotePar(timeUp);return}
-  scr(`${spyProg()}<div class="card"><div class="q">${timeUp===true?'⏰ Zeit um! ':''}Wer ist der Spion?</div><p>Einigt euch gemeinsam und tippt die Person an.</p>
+  scr(`${spyProg()}<div class="card"><div class="q">${timeUp===true?ic('clock')+' Zeit um! ':''}Wer ist der Spion?</div><p>Einigt euch gemeinsam und tippt die Person an.</p>
   ${S.P.map((p,i)=>`<button class="opt" style="--k:${i}" onclick="spyAccuse(${i})">${av(i)}<span>${esc(p)}</span></button>`).join('')}</div>`);
 }
 function spyAccuse(i){G.acc=i;if(i===G.spy){sfx.ok();spyGuess('caught')}else spyEnd('missed')}
 function spyGuess(how){
   clearInterval(G.iv);G.how=how;
   const opts=shuffle([G.loc].concat(shuffle(famList(LOCS,l=>l[0]).filter(l=>l!==G.loc)).slice(0,11)));
-  scr(`${spyProg()}<div class="card"><div style="font-size:44px">${how==='caught'?'😬':'🕵️'}</div><div class="q" style="margin:6px 0">${esc(S.P[G.spy])} ${how==='caught'?'wurde enttarnt!':'deckt auf!'}</div><p>Letzte Chance: Wo seid ihr?</p>
+  scr(`${spyProg()}<div class="card"><div style="font-size:44px">${how==='caught'?gico('spy',96):gico('spy',96)}</div><div class="q" style="margin:6px 0">${esc(S.P[G.spy])} ${how==='caught'?'wurde enttarnt!':'deckt auf!'}</div><p>Letzte Chance: Wo seid ihr?</p>
   <div class="locs">${opts.map(l=>`<button class="sec lo" onclick="spyEnd('${how}',${LOCS.indexOf(l)})"><span style="font-size:26px">${l[1]}</span><br>${l[0]}</button>`).join('')}</div></div>`);
 }
 function spyEnd(how,gi){
@@ -82,9 +82,9 @@ function spyEnd(how,gi){
   gain.forEach((g,i)=>G.pts[i]+=g);
   const last=G.r+1>=G.rounds;
   const why=how==='tie'?'Gleichstand bei der Abstimmung – die Gruppe konnte sich nicht einigen, der Spion kommt davon!':how==='missed'?`${esc(S.P[G.acc])} war unschuldig – der Spion kommt davon!`:how==='caught'?(right?'Enttarnt, aber der Spion hat den Ort erraten!':'Enttarnt und der Ort wurde nicht erraten!'):(right?'Mutig aufgedeckt und richtig geraten!':'Aufgedeckt und falsch geraten!');
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div style="font-size:60px;animation:pop .6s both">${spyWins?'🕵️':'🎉'}</div><div class="big" style="color:${spyWins?'var(--red2)':'var(--ok)'}">${spyWins?'Der Spion gewinnt!':'Die Gruppe gewinnt!'}</div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div style="font-size:60px;animation:pop .6s both">${spyWins?gico('spy',96):gico('pokal',96)}</div><div class="big" style="color:${spyWins?'var(--red2)':'var(--ok)'}">${spyWins?'Der Spion gewinnt!':'Die Gruppe gewinnt!'}</div>
   <p style="margin:6px 0">${why}</p>${G.cnt?`<div class="sm" style="margin-bottom:8px">Abstimmung: ${S.P.map((p,i)=>esc(p)+' '+G.cnt[i]).join(' · ')}</div>`:''}<div class="sm">Der Spion war</div><div class="big">${esc(S.P[G.spy])}</div><div class="sm">Der Ort war</div><div style="font-size:44px">${G.loc[1]}</div><div class="big" style="font-size:26px">${G.loc[0]}</div></div>
-  ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;spyRound()'}">${last?'Endergebnis 🏆':'Nächste Runde'}</button>`);
+  ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;spyRound()'}">${last?'Endergebnis':'Nächste Runde'}</button>`);
   if(spyWins){flash();sfx.bad()}else{confetti(120,GOLD);sfx.win()}
 }
 

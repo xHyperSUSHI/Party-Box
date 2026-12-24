@@ -9,14 +9,14 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
   await p.goto(URL);await p.waitForSelector('#app .screen');await p.evaluate(()=>home());return p};
 
  console.log('== Handy 390 ==');
- const P=await mk(390,844);
+ const P=await mk(390,844);await sleep(900);   // Einblendung abwarten
  let r=await P.evaluate(()=>({me:document.querySelector('.hme').innerText,chips:document.querySelectorAll('.hcats .chip').length,cats:CATS.filter(c=>drinkOn()||c.id!=='drink').length,
-   sech:document.querySelectorAll('.sech').length,gt:document.querySelectorAll('.gt').length,rnd:!!document.querySelector('.rnd'),mode:!!document.querySelector('.hcard .mode2'),pbar:!!document.querySelector('.hcard .pbar'),
+   gt:document.querySelectorAll('.gt').length,rnd:!!document.querySelector('.rnd'),pbar:!!document.querySelector('.htop .pbar'),img:Object.keys(GAMES).every(id=>GF[id]&&ORDER.includes(id)),rtop:document.querySelector('.rnd').getBoundingClientRect().bottom<=innerHeight,
    stage:getComputedStyle(document.querySelector('.hstage')).display,over:app.scrollWidth-app.clientWidth}));
  ok(/Profil anlegen/.test(r.me),'Profilkarte lädt zum Anlegen ein');
  ok(r.chips===r.cats+1,'Kategorie-Chips: Alle + '+r.cats);
- ok(r.sech===r.cats&&r.gt===20,'Ansicht "Alle": alle Kategorien und 20 Spiele');
- ok(r.rnd&&r.mode&&r.pbar,'Zufallsspiel, Ein Handy/Raum und Spielerleiste vorhanden');
+ ok(r.gt===20&&r.img,'Ansicht "Alle": 20 Spiele, jedes mit Farbe und fester Reihenfolge');
+ ok(r.rnd&&r.rtop&&r.pbar,'Zufallsspiel sofort sichtbar, Spielerleiste vorhanden');
  ok(r.stage==='none','Figuren-Bühne auf dem Handy ausgeblendet');
  ok(r.over<=0,'Keine waagrechte Verschiebung der Seite');
  await P.evaluate(()=>[...document.querySelectorAll('.hcats .chip')].find(c=>c.getAttribute('onclick').includes("'quiz'")).click());
@@ -27,7 +27,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await P.evaluate(()=>!!document.getElementById('pfn')),'Tipp auf die Profilkarte öffnet das Profil');
  await P.fill('#pfn','Sascha');await P.evaluate(()=>profSave());
  r=await P.evaluate(()=>({me:document.querySelector('.hme').innerText,av:!!document.querySelector('.hme .av.ch'),stack:!!document.querySelector('.pbar .av.ch')}));
- ok(/Sascha/.test(r.me)&&r.av&&r.stack,'Danach: "Hallo Sascha" mit Charakter, auch in der Spielerleiste');
+ ok(/Sascha/.test(r.me)&&r.av&&r.stack,'Danach: Name mit Charakter, auch in der Spielerleiste');
  await P.keyboard.press('1');await sleep(300);
  ok(await P.evaluate(()=>CUR==='arsch'),'Taste 1 öffnet weiterhin das erste Spiel');
 

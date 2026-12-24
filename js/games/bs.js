@@ -8,7 +8,7 @@ GAMES.bs={name:'Schiffe versenken',e:'🚢',tag:'Der Klassiker auf dem Gitter',c
   opts:()=>{
     const o=OPT.bs,solo=S.names.length<2;if(solo)o.vs='cpu';
     let h=`<p class="sm" style="margin:0 0 8px">Spielfeld</p>${seg('bs','size',['klein','klassisch'],v=>v==='klein'?'Klein 8×8':'Klassisch 10×10')}<p class="sm" style="margin:14px 0 8px">Gewinnrunden (Best of)</p>${seg('bs','best',[1,3])}<p class="sm" style="margin:14px 0 8px">Nach einem Treffer</p>${seg('bs','again',['wechsel','nochmal'],v=>v==='wechsel'?'Gegner ist dran':'Nochmal schießen')}`;
-    h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: 🤖 Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('bs','vs',['mensch','cpu'],v=>v==='cpu'?'🤖 Computer':'🧑 Mensch')}`;
+    h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('bs','vs',['mensch','cpu'],v=>v==='cpu'?'Computer':'Mensch')}`;
     if(o.vs==='cpu')h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('bs','lvl',['leicht','schwer'],v=>v==='leicht'?'Leicht (zufällig)':'Schwer (jagt Treffer)')}${S.names.length>1?`<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${bsNm('a')}`:''}`;
     else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px">Spieler 1</p>${bsNm('a')}<p class="sm" style="margin:14px 0 8px">Spieler 2</p>${bsNm('b')}`;
     return h;
@@ -75,7 +75,7 @@ function bsPlace(){
   <div class="bsf" style="margin-bottom:10px">${G.ships.map((l,i)=>`<span class="fl ${i<P.placed.length?'ok':''}">${'<i></i>'.repeat(l)}</span>`).join('')}</div>
   <p class="sm" style="margin:0 0 8px">${left?`Tippe auf das Startfeld für das Schiff mit ${G.ships[P.placed.length]} Feldern (es liegt ${P.dir==='h'?'nach rechts':'nach unten'}).`:'Alle Schiffe liegen. Prüfe die Flotte und tippe auf „Fertig“.'}</p>
   <div class="bsg" style="--n:${n}">${grid}</div>
-  <div class="row"><button class="sec" onclick="bsDir()">${P.dir==='h'?'↔ Quer':'↕ Hoch'}</button><button class="sec" onclick="bsUndo()">↶ Zurück</button><button class="sec" onclick="bsRnd()">🎲 Zufällig</button></div>
+  <div class="row"><button class="sec" onclick="bsDir()">${P.dir==='h'?'↔ Quer':'↕ Hoch'}</button><button class="sec" onclick="bsUndo()">↶ Zurück</button><button class="sec" onclick="bsRnd()">${ic('dice')} Zufällig</button></div>
   <button class="ok" onclick="bsDone()">Fertig ✓</button></div>`);
 }
 function bsDir(){G.pl.dir=G.pl.dir==='h'?'v':'h';bsPlace()}
@@ -100,10 +100,10 @@ function bsTurn(){
   let grid='<div></div>'+Array.from({length:n},(_,c)=>`<div class="bl">${BSL[c]}</div>`).join('');
   for(let r=0;r<n;r++){grid+=`<div class="bl">${r+1}</div>`;for(let c=0;c<n;c++){
     const i=r*n+c,v=G.sh[e][i],si=G.own[e][i],sunk=v===2&&si>=0&&G.fl[e][si].sunk,rev=G.over&&v!==2&&si>=0;
-    grid+=`<button class="bc kx ${v===1?'m':v===2&&!sunk?'h':''} ${sunk?'sx sk'+bsNb(G.own[e],i,n):rev?'sx sp'+bsNb(G.own[e],i,n):''} ${G.last===i?'lst':''}" ${v||lock?'disabled':''} onclick="bsShoot(${i})" aria-label="${bsLab(n,i)}">${v===2?(sunk?'✕':'💥'):''}</button>`}}
+    grid+=`<button class="bc kx ${v===1?'m':v===2&&!sunk?'h':''} ${sunk?'sx sk'+bsNb(G.own[e],i,n):rev?'sx sp'+bsNb(G.own[e],i,n):''} ${G.last===i?'lst':''}" ${v||lock?'disabled':''} onclick="bsShoot(${i})" aria-label="${bsLab(n,i)}">${v===2?(sunk?'✕':ic('boom')):''}</button>`}}
   const head=`<div class="c4s">${[0,1].map(x=>`<div class="c4p ${G.t===x&&!G.over?'on':''}">${G.ents[x].av(34)}<div><div class="nm">${esc(G.ents[x].name.replace(/^Team /,''))}</div><div class="sm">${G.fl[x].filter(s=>!s.sunk).length} Schiffe · ${G.pts[x]} / ${G.need}</div></div></div>`).join('')}</div>`;
   const series=G.over&&G.pts[t]>=G.need;
-  const res=!G.over?'':`<div class="card ans" style="margin-top:14px"><div style="font-size:50px;animation:pop .6s both">${G.cpu&&t===1?'🤖':'🎉'}</div><div class="big">${esc(G.ents[t].name)} gewinnt ${series?'die Serie!':'die Runde!'}</div><div class="sm">Alle Schiffe versenkt · Stand ${G.pts[0]} : ${G.pts[1]}</div><button onclick="${series?"finish({unit:' Siege'})":'G.r++;bsNew()'}">${series?'Endergebnis 🏆':'Nächste Runde'}</button></div>`;
+  const res=!G.over?'':`<div class="card ans" style="margin-top:14px"><div style="font-size:50px;animation:pop .6s both">${G.cpu&&t===1?ic('bot'):gico('pokal',96)}</div><div class="big">${esc(G.ents[t].name)} gewinnt ${series?'die Serie!':'die Runde!'}</div><div class="sm">Alle Schiffe versenkt · Stand ${G.pts[0]} : ${G.pts[1]}</div><button onclick="${series?"finish({unit:' Siege'})":'G.r++;bsNew()'}">${series?'Endergebnis':'Nächste Runde'}</button></div>`;
   scr(`${bsProg()}${head}
   <div class="sm" style="text-align:center;margin:8px 0">${G.over?'':`${esc(G.ents[t].name)} ${G.cpu&&t===1?'zielt …':'schießt auf das Gitter von '+esc(G.ents[e].name)}`}</div>
   ${G.msg?`<div class="bsm ${G.mc||''}">${G.msg}</div>`:''}
@@ -123,7 +123,7 @@ function bsShoot(i){
   G.cpuGo=false;const t=G.t,e=1-t;if(G.sh[e][i])return;
   const res=bsApply(t,i),who=G.ents[t].name,lab=bsLab(G.n,i);
   G.mc=res;
-  G.msg=res==='miss'?`${esc(who)}: ${lab} – Wasser 💧`:res==='hit'?`${esc(who)}: ${lab} – Treffer! 💥`:`${esc(who)}: ${lab} – Schiff versenkt! 🔥`;
+  G.msg=res==='miss'?`${esc(who)}: ${lab} – Wasser`:res==='hit'?`${esc(who)}: ${lab} – Treffer!`:`${esc(who)}: ${lab} – Schiff versenkt!`;
   if(res==='miss'){sfx.pop();vib(15)}else{sfx.ok();vib([30,20,30])}
   if(bsSunkAll(e)){G.over=true;G.pts[t]++;sfx.win();confetti(80,GOLD);bsTurn();return}
   if(!(res!=='miss'&&G.o.again==='nochmal'))G.t=1-t;

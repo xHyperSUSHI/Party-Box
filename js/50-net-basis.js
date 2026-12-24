@@ -137,7 +137,7 @@ function parOwn(mi){
   return null;
 }
 function parScreen(){
-  return PAR.head()+`<div class="card"><div class="sm" style="margin-bottom:6px">${esc(PAR.msg)}${PAR.skip!=null?`<br>✍️ ${esc(S.P[PAR.skip])} hat die Frage geschrieben und setzt aus.`:''}</div>${S.P.map((n,i)=>`<div class="row" style="align-items:center;margin-top:8px">${av(i,'',34)}<b style="flex:1">${esc(n)}</b><span>${i===PAR.skip?'✍️':PAR.st[i]>=PAR.steps.length?'✅':'⏳'}</span></div>`).join('')}</div>`;
+  return PAR.head()+`<div class="ghs" style="${gbg(G.id)}">${gico(G.id,104)}</div><div class="card ghl"><div class="sm" style="margin-bottom:6px">${esc(PAR.msg)}${PAR.skip!=null?`<br>${ic('pen')} ${esc(S.P[PAR.skip])} hat die Frage geschrieben und setzt aus.`:''}</div>${S.P.map((n,i)=>`<div class="row" style="align-items:center;margin-top:8px">${av(i,'',34)}<b style="flex:1">${esc(n)}</b><span>${i===PAR.skip?ic('pen'):PAR.st[i]>=PAR.steps.length?ic('ok'):ic('clock')}</span></div>`).join('')}</div>`;
 }
 let PARID=0;
 function parEnd(){
@@ -214,9 +214,9 @@ function roomHTML(i){
   <div class="card room"><div class="roomme"><div class="rmfig">${figSVG(me.av,{pose:'wave',ini:me.name})}</div><div><div class="sm">Du bist dabei als</div><b style="font-size:22px">${esc(me.name)}</b><div class="sm">Raum-Code <b class="rmcode">${esc(NET.code)}</b></div></div></div>
   <div class="roomst"><span class="rdots"><i></i><i></i><i></i></span><span>${st}</span></div></div>
   ${roomScene(i)}
-  <p class="sm" style="text-align:center;margin:8px 0 0">Lass die App offen – es geht gleich los. 🎉</p></div>`;
+  <p class="sm" style="text-align:center;margin:8px 0 0">Lass die App offen – es geht gleich los.</p></div>`;
 }
 function waitHTML(pi,pr,tag){
-  return `<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}">${pr||''}<div class="card hand">${av(pi,'l')}<p style="margin:0">${tag?tag+' – ':''}Gerade dran</p><div class="big">${esc(S.P?S.P[pi]:nameOf(pi))}</div><p>Warte kurz … ${NET.on?'🔒':''}</p></div></div>`;
+  return `<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}">${pr||''}<div class="card hand gh"${G&&GF[G.id]?` style="${gbg(G.id)}"`:''}>${G&&GF[G.id]?gico(G.id,150):''}<p>${tag?tag+' – ':''}Gerade dran</p><div class="ghn">${av(pi,'',52)}<div class="big">${esc(S.P?S.P[pi]:nameOf(pi))}</div></div><p>Warte kurz …</p></div></div>`;
 }
 

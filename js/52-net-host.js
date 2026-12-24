@@ -1,16 +1,14 @@
 /* ---------- Host: Lobby ---------- */
-function goLocal(){if(NET.on)netStop();home()}
-function goOnline(){if(NET.on)lobbyScreen();else startScreen()}
 function onlineMenu(){
   setLive(false);stopAll();ACT=null;PERM=null;NET.scr=null;TH=['var(--red2)','var(--red)'];
   const nm=myName()||(/^Spieler \d+$/.test((S.names[0]||'').trim())?'':(S.names[0]||''));
-  scr(`<button class="sec back" onclick="startScreen()">← Zurück</button>${logo('Raum öffnen',1)}
-  <div class="card"><h2>Wie heißt du?</h2><input id="myn" maxlength="16" value="${esc(nm)}" placeholder="Dein Name" autocomplete="off" enterkeyhint="go"><button onclick="netHostStart()">🎉 Raum öffnen</button>${profMini('online')}</div>
+  scr(`${topb('startScreen()','Raum öffnen')}
+  <div class="card"><h2>Wie heißt du?</h2><input id="myn" maxlength="16" value="${esc(nm)}" placeholder="Dein Name" autocomplete="off" enterkeyhint="go"><button onclick="netHostStart()">Raum öffnen</button>${profMini('online')}</div>
   <p class="sm">Danach bekommst du einen QR-Code für die anderen. Lass die Party Box auf deinem Handy offen, solange ihr spielt.</p>`);
   if(!nm){const e=$('myn');if(e)e.focus()}
 }
 function netStatus(txt,back){
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">🌐</div><p style="margin:8px 0 0">${txt}</p></div>${back?`<button class="sec" onclick="${back}">← Zurück</button>`:''}`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('boxs',96)}</div><p style="margin:8px 0 0">${txt}</p></div>${back?`<button class="sec" onclick="${back}">Zurück</button>`:''}`);
 }
 function netHostStart(name){   // name: schon bekannt (Einstieg), sonst aus dem Feld
   const e=$('myn'),n=cleanName(name||(e?e.value:''),'');
@@ -62,7 +60,7 @@ function netHostRestore(h,tries){
     NET.m=[{name:h.name,av:charLocal(h.name),conn:null,last:Date.now(),view:'mirror',perm:true}];S.names=[h.name];
     startMirror();wake();hbStart();
     p.on('connection',netOnConn);
-    hostSave();lobbyScreen();toast('🔄 Raum '+h.code+' wiederhergestellt – deine Mitspieler kommen gleich zurück');
+    hostSave();lobbyScreen();toast('Raum '+h.code+' wiederhergestellt – deine Mitspieler kommen gleich zurück');
   });
 }
 function netOnConn(c){
@@ -114,10 +112,10 @@ function lobbyScreen(){
   const link=roomLink();
   const addr=(location.host+location.pathname).replace(/(index\.html)?$/,'').replace(/\/$/,'');
   let qr='';try{const q=qrcode(0,'M');q.addData(link);q.make();qr=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){}
-  scr(`<div class="lbtop"><button class="sec back" onclick="home()">← Spiele</button>${logo('Euer Raum',1)}</div>
-  <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">${famCode()?`Mit der Kamera scannen. Wer schon freigeschaltet ist, kann auch <b>${esc(addr)}</b> öffnen und den Code eingeben.`:`Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.`}</p><button class="sec" onclick="netShare()">🔗 Link teilen</button></div></div>
+  scr(`${topb('home()','Euer Raum')}
+  <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">${famCode()?`Mit der Kamera scannen. Wer schon freigeschaltet ist, kann auch <b>${esc(addr)}</b> öffnen und den Code eingeben.`:`Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.`}</p><button class="sec" onclick="netShare()">${ic('link')} Link teilen</button></div></div>
   ${roomScene()}
-  <div class="lbbtn"><button onclick="home()">Spiel auswählen ➜</button><button class="sec" onclick="lobClose()">🚪 Raum schließen</button></div></div>`);
+  <div class="lbbtn"><button onclick="home()">Spiel auswählen</button><button class="sec" onclick="lobClose()">${ic('door')} Raum schließen</button></div></div>`);
   if(NET.host)syncViews();
 }
 function lobClose(){
@@ -223,7 +221,7 @@ function netWaitBanner(on,ms){
   if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement('div');b.id='hwait';document.body.appendChild(b)}
   const left=Math.max(0,Math.round((NET_GRACE-(ms||0))/1000));
-  b.textContent='⏳ Der Gastgeber ist kurz weg – ich warte … (noch '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')';
+  b.textContent='Der Gastgeber ist kurz weg – ich warte … (noch '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+')';
 }
 function netWaitStart(){
   if(!NET.client||NET.wait)return;
