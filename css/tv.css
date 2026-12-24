@@ -1,0 +1,74 @@
+/* Fernseher-Ansicht (js/54-tv.js). body.tv = dieses Gerät ist der Fernseher. Maße gelten für eine Fläche von rund 1100 × 620, der Rest ist Vergrößerung. */
+.tv #app{pointer-events:none;overflow:hidden}
+.tv:not(.tvm){cursor:none}
+.tv:not(.tvm) :is(#hm,#fs){display:none!important}
+/* Knöpfe gehören auf die Handys; nur Spielfelder und Auswahlkarten bleiben sichtbar */
+.tv #app :is(button:not(.kx,.lo),.rpb,.fin,.arre,details,.toast){display:none!important}
+.tv #app .bspl button{display:none!important}
+.tv #app .screen{max-width:none;padding:calc(9*var(--tvh)) 36px 24px!important;animation-duration:.4s}
+.tv #app .screen .prgw{top:14px;left:36px;right:370px}
+.tv #app .sm{font-size:17px}.tv #app .sb{font-size:20px}.tv #app .q{font-size:27px}
+.tv #lv{font-size:clamp(15px,2.3vh,34px);padding:.35em 1em;left:auto;right:calc(3vw + 13vh);top:2.2vh;bottom:auto}
+.tv:has(.tvr) #lv{display:none!important}
+.tv #tmr{left:auto;right:2vw;top:1.6vh;transform:none;font-size:clamp(24px,5vh,72px);padding:.15em .6em}
+.tv #wer{display:none}
+.tv .podi{gap:14px}.tv .pf{width:130px;height:225px}.tv .pd1 .pf{width:150px;height:262px}.tv .pn{font-size:21px}.tv .pd small{font-size:16px}
+
+.tv #app .tvs{height:100%;min-height:0;box-sizing:border-box;animation:none}
+.tvs h1{font-weight:900;letter-spacing:-.03em}
+/* Raum */
+.tv #app .tvr{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px;padding:24px 30px!important}
+.tvr .lroom{height:auto;margin:0}
+.tvr .lrn{font-size:16px;padding:2px 10px}.tvr .lrn .gi{width:20px;height:20px}.tvr .lrlab{font-size:17px;padding:6px 14px}
+.tvrs{display:flex;flex-direction:column;justify-content:center;text-align:center}
+.tvrs .logo h1{font-size:44px}.tvrs .qrbox{width:100%;max-width:none;box-sizing:border-box;margin:16px 0;padding:16px}
+.tvcode{font:900 54px/1.1 var(--hf);letter-spacing:6px;margin-right:-6px}.tvrs p{font-size:19px;margin:14px 0 0;min-height:2.6em}
+/* Spiel wird eingestellt: Regeln */
+.tv #app .tvg{display:grid;grid-template-columns:380px minmax(0,1fr);gap:40px;padding:34px 40px!important}
+.tvg .gpan{justify-content:center;margin:0}.tvg .gpan h1{font-size:44px}.tvg .gpan p{font-size:20px}
+.tvrg{align-self:center}.tvd{font-size:25px;line-height:1.35;color:var(--tx);margin:0 0 20px}.tvre{font-size:18px;line-height:1.5;color:var(--mu)}.tvre b{color:var(--tx)}
+/* Alle tippen */
+.tv #app .tvpar{display:grid;grid-template-rows:minmax(min-content,1fr) auto 200px;padding:78px 36px 20px!important}
+.tvq{display:flex;align-items:center;gap:30px;padding:16px 40px;border-radius:28px;background:radial-gradient(circle at 12% 50%,var(--t2),var(--t1) 70%)}
+.tvqi{flex:none}.tvqi .gi{display:block}.tvqt{flex:1;min-width:0}
+.tvqt small{display:block;font-size:22px;font-weight:700;color:#f1e8ee;margin-bottom:10px}
+.tvh{font:900 46px/1.14 var(--hf);letter-spacing:-.02em;overflow-wrap:break-word}.tvh.m{font-size:38px}.tvh.l{font-size:30px}
+.tvo{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.tvo span{background:rgba(12,8,17,.42);border-radius:14px;padding:9px 18px;font-size:23px;font-weight:700}
+.tvw{display:flex;align-items:center;gap:18px;margin-top:22px;font-size:25px}.tvw i{flex:1;height:26px;border-radius:13px;background:linear-gradient(90deg,#3f7bff,#8f6cff 50%,#ff2e4d)}
+.tvl{font:900 130px/1 var(--hf)}
+.tvc{font-size:20px;font-weight:700;color:var(--mu);text-align:center;margin:12px 0 4px}
+.tvf{display:flex;justify-content:center;gap:14px;min-height:0}
+.tvp{flex:0 1 120px;min-width:0;display:flex;flex-direction:column;align-items:center}
+.tvb{flex:1;min-height:0;display:flex;justify-content:center}.tvi{height:100%;aspect-ratio:120/268;margin:0 auto}
+.tvp:not(.fer) .tvb{opacity:.72}.tvp span{overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;max-width:100%;font-size:18px;font-weight:800;white-space:nowrap;padding:2px 10px;margin-top:4px;border-radius:99px;color:var(--mu)}
+.tvp.fer span{background:var(--ok);color:#10231b}
+/* Jemand ist allein dran */
+.tv #app .tvt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center;padding:64px 40px 34px!important}
+.tv #app .tvt.solo{grid-template-columns:minmax(0,820px);justify-content:center}
+.tvt .gpan{flex-direction:row;height:100%;box-sizing:border-box;margin:0;padding:30px;gap:26px}.tvt .gpan .tvi{margin:0;flex:none}
+.tvtn{flex:1;min-width:0;text-align:left}.tvtn h1{font-size:50px!important;overflow-wrap:anywhere}.tvt .gpan p{font-size:22px}
+/* Zuschauer-Karte (Pantomime, Tabu) */
+.tv .wtc .big{font-size:44px}.tv .wtc p{font-size:23px}.tv .wtn{font-size:26px}
+/* Einstieg und Anleitung */
+.sttv{display:none}
+@media (min-width:900px){.sttv{display:block;width:auto;margin:16px auto 0;padding:10px 18px;font-size:16px}}
+.tvan{margin:0;padding-left:22px;line-height:1.5}.tvan li{margin:8px 0}
+#tvst{display:flex;gap:8px;align-items:center;font-weight:700}
+.lbr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lbr button{white-space:nowrap;padding-left:4px;padding-right:4px;font-size:clamp(14px,4vw,17px)}
+/* Arschkarte: Die Schätzungen stehen schon im Bild links, die Einzelheiten bleiben auf den Handys */
+.tv .screen:has(.arsc) .res{display:none}
+.tv #app :is(.tvr,.tvt,.tvg){grid-template-rows:minmax(0,1fr);align-content:stretch}
+.tvr .lroom{grid-area:1/1}.tvr .tvrs{grid-area:1/2;min-width:0}
+.tv .spyo{display:none}
+.tvp span .ic{color:inherit;margin-right:4px;vertical-align:-3px}
+/* Stadt, Land, Fluss prüfen: nur Wörter und Punkte, drei Spalten */
+.tv .slfg .rh,.tv .rvbar+.sm{display:none}
+.tv .screen:has(.rvbar) .slfg{grid-template-columns:repeat(3,1fr)}
+/* Viele Mitspieler: lange Ergebnislisten in zwei Spalten */
+.tv .two>div:has(>.res:nth-of-type(7)),.tv .two>div>div:has(>.res:nth-of-type(6)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start}
+.tv .two>div:has(>.res:nth-of-type(7))>*,.tv .two>div>div:has(>.res:nth-of-type(6))>*{margin:0}
+.tv .two>div:has(>.res:nth-of-type(7))>:not(.res){grid-column:1/-1}
+.tv .two:has(>div:first-child :is(.res:nth-of-type(6))){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+/* Spielbretter füllen die Höhe selbst aus */
+.tv #app .screen:has(>.c4b,>.ttb,>.mmb,>.dsb,>.bsg){padding-top:46px!important;max-width:1250px}
+.tv:has(.screen>:is(.c4b,.ttb,.mmb,.dsb,.bsg)) #lv{display:none!important}

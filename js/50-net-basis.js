@@ -76,7 +76,7 @@ function flush(){
   clearTimeout(ft);ft=0;lastF=Date.now();
   if(!recs.length||!NET.host)return;
   const rs=recs;recs=[];
-  const targets=NET.m.filter((m,i)=>i>0&&m.view==='mirror'&&isOpen(m)&&eligible(i)&&(NET.inGame||NET.setup));
+  const targets=NET.m.filter((m,i)=>i>0&&m.view==='mirror'&&isOpen(m)&&eligible(i)&&(NET.inGame||NET.setup)).concat(tvMirror());
   if(!targets.length)return;
   let full=false;const dirty=new Set(),attrs=new Map();
   for(const r of rs){
@@ -128,7 +128,7 @@ function syncViews(){
     else if(want==='wait'){const h=waitFor(i);if(m.view!=='wait'||m.wh!==h){sendTo(m,{t:'wait',html:h});m.view='wait';m.wh=h}}
     if(PAR&&PAR.dur&&m.tmId!==PAR.id+':'+PAR.k){sendTo(m,{t:'tm',ms:Math.max(0,PAR.end-Date.now())});m.tmId=PAR.id+':'+PAR.k}
   });
-  sendPerms();
+  tvSync();sendPerms();
 }
 function sendPerms(){
   // w = wer gerade bedient (nur wenn dieses Gerät bloß zusieht), z = erst nach Spielbeginn dazugekommen, g = laufendes Spiel (für die Regeln im Menü)
@@ -178,7 +178,7 @@ function parEnd(){
   const c=PAR;PAR=null;
   if(c&&c.iv)clearInterval(c.iv);
   if(c)clearInterval(c.sk);
-  if(c&&c.dur){tmrHide();NET.m.forEach((m,i)=>{if(i>0)sendTo(m,{t:'tm',off:1})})}
+  if(c&&c.dur){tmrHide();NET.m.forEach((m,i)=>{if(i>0)sendTo(m,{t:'tm',off:1})});tvSend({t:'tm',off:1})}
   return c;
 }
 function autoSub(sel){   // Zeit abgelaufen: eingetippten Wert (auch aus mehreren Feldern) noch abschicken
@@ -233,15 +233,15 @@ function parSub(mi,d){
   scr(parScreen());syncViews();
 }
 /* Zeit auf öffentlichen Bildschirmen auch bei den Mitspielern zeigen (ohne ms: ausblenden, macht stopAll von selbst) */
-function tmAll(ms){NET.tmA=ms!=null;NET.m.forEach((m,i)=>{if(i>0)sendTo(m,ms!=null?{t:'tm',ms:Math.max(0,ms)}:{t:'tm',off:1})})}
+function tmAll(ms){NET.tmA=ms!=null;tvSend(ms!=null?{t:'tm',ms:Math.max(0,ms)}:{t:'tm',off:1});NET.m.forEach((m,i)=>{if(i>0)sendTo(m,ms!=null?{t:'tm',ms:Math.max(0,ms)}:{t:'tm',off:1})})}
 /* Zuschauer bei Pantomime und Tabu: f(i) = Bildschirm für Gerät i statt „Warte kurz“; ms = Zeit für alle außer dem Gerät, das dran ist */
 function waitAs(f,ms){
   if(!NET.host||ACT==null)return;WAITF=f;
-  if(ms!=null){const dr=devIdx(ACT);NET.tmA=true;NET.m.forEach((m,i)=>{if(i===dr)return;if(i===0)tmrShow(ms);else sendTo(m,{t:'tm',ms:Math.max(0,ms)})})}
+  if(ms!=null){const dr=devIdx(ACT);NET.tmA=true;tvSend({t:'tm',ms:Math.max(0,ms)});NET.m.forEach((m,i)=>{if(i===dr)return;if(i===0)tmrShow(ms);else sendTo(m,{t:'tm',ms:Math.max(0,ms)})})}
   syncViews();
 }
 function waitCard(o){return `<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}"><div class="card hand gh wtc" style="${gbg(G.id)}">${gico(G.id,o.x?84:130)}<div class="big">${o.t}</div><p>${o.s}</p>${o.x||''}${o.n!=null?`<div class="wtn">${ic('ok')} <b>${o.n}</b> erraten</div>`:''}</div></div>`}
-function fxSend(o){if(!NET.host)return;NET.m.forEach((m,i)=>{if(i>0&&m.view==='mirror'&&isOpen(m))sendTo(m,{t:'fx',k:o.k,a:o.a})})}
+function fxSend(o){if(!NET.host)return;NET.m.forEach((m,i)=>{if(i>0&&m.view==='mirror'&&isOpen(m))sendTo(m,{t:'fx',k:o.k,a:o.a})});tvMirror().forEach(m=>sendTo(m,{t:'fx',k:o.k,a:o.a}))}
 /* Warteraum für Mitspieler: solange kein Spiel läuft, sehen sie nicht das Menü des Hosts, sondern wer da ist und worauf gewartet wird */
 function roomHTML(i){
   const me=NET.m[i];if(!me)return '';

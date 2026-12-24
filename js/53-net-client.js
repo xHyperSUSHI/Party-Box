@@ -24,7 +24,7 @@ function netJoinStart(code){
 }
 /* Client-Sitzung merken: nach Neuladen/App-Neustart wieder in die Lobby (gleiche Geräte-ID übernimmt den Platz) */
 const SESS_KEY='pb_sess',SESS_MAX=3*36e5;
-function sessSave(){try{localStorage.setItem(SESS_KEY,JSON.stringify({code:NET.code,name:NET.name,t:Date.now()}))}catch(e){}}
+function sessSave(){if(TVM)return;try{localStorage.setItem(SESS_KEY,JSON.stringify({code:NET.code,name:NET.name,t:Date.now()}))}catch(e){}}
 function sessClear(){try{localStorage.removeItem(SESS_KEY)}catch(e){}}
 function sessGet(){try{const x=JSON.parse(localStorage.getItem(SESS_KEY)||'null');if(x&&x.code&&x.name&&Date.now()-x.t<SESS_MAX)return x}catch(e){}return null}
 function myCid(){
@@ -49,7 +49,7 @@ function netJoin(code,name,quiet){
   p.on('open',()=>{
     if(jid!==NET.jid)return;
     const c=p.connect(PRE+code,{reliable:true,serialization:'json'});NET.conn=c;
-    c.on('open',()=>{clearTimeout(to);NET.lastHost=Date.now();c.send({t:'hi',n:name,id:myCid(),av:charLocal(name)});c.send({t:'seen',h:hPack()});c.send({t:'own',l:ownGet()});hbStart();wake()});
+    c.on('open',()=>{clearTimeout(to);NET.lastHost=Date.now();if(TVM)c.send({t:'hi',tv:1,id:myCid()});else{c.send({t:'hi',n:name,id:myCid(),av:charLocal(name)});c.send({t:'seen',h:hPack()});c.send({t:'own',l:ownGet()})}hbStart();wake()});
     c.on('data',d=>{if(NET.conn===c)netClientData(d)});
     c.on('close',()=>{if(NET.client&&NET.conn===c)netWaitStart()});
     c.on('error',()=>{});
@@ -58,6 +58,7 @@ function netJoin(code,name,quiet){
   $('lv').style.display='block';$('lv').textContent=code+' · '+name;
 }
 function netClientFail(msg){
+  if(TVM){tvLost();return}
   sessClear();netCleanup();
   scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">${msg}</p></div><button onclick="joinRetry()">Code nochmal eingeben</button><button class="sec" onclick="joinCancel()">Zurück</button>`);
 }
@@ -71,11 +72,13 @@ document.addEventListener('visibilitychange',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&lostInfo&&!NET.on){const l=lostInfo;lostInfo=null;netJoin(l.code,l.name)}});
 function netClientLost(){
+  if(TVM){tvLost();return}
   const code=NET.code,name=NET.name;
   netCleanup();lostInfo={code,name};
   scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin(NET.code,NET.name)">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
 }
 function netLeave(){
+  if(TVM){tvLeave();return}
   if(!NET.client)return;lostInfo=null;sessClear();
   netCleanup();joinCancel();
 }
@@ -107,7 +110,7 @@ function werZeigt(t){
 function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollbild anfordern, höchstens alle 3 s
   const n=Date.now();if(NET.rsT&&n-NET.rsT<3000)return;NET.rsT=n;NET.mm=0;sendC({ty:'resync'});
 }
-function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep()}
+function netClientData(d){try{netClientData0(d)}catch(e){netResync()}if(TVM)tvFit(d);else{rxWatch();kbPrep()}}
 function netClientData0(d){
   if(!d||typeof d!=='object')return;
   NET.lastHost=Date.now();NET.got=true;if(NET.wait)netWaitStop();
@@ -156,6 +159,7 @@ function netClientData0(d){
       else if(d.k==='vib')vib.apply(null,d.a);
     }catch(e){}
   }
+  else if(d.t==='bye'&&TVM)tvClosed();
   else if(d.t==='bye'){const w=d.why||'Der Raum wurde geschlossen.';sessClear();netCleanup();scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('ticket',96)}</div><p style="margin:8px 0 0">${esc(w)}</p></div><button onclick="joinCancel()">Zurück</button>`)}
 }
 /* Reflex: Zeit auf dem Client messen (ab Grün auf diesem Gerät) */

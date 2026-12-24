@@ -11,7 +11,7 @@ function startScreen(){
   <img class="sthero" src="css/bild/hero.webp" alt="" draggable="false">
   <div class="sthead">${logo('Party Box')}<p>${nm&&!chDefault(nm)?`Hallo ${esc(nm)}! Wie`:'Wie'} wollt ihr spielen?</p></div>
   <div class="stways">${way('','startRoom()','boxs','Raum öffnen','Jeder am eigenen Handy')}${way('st2','joinScreen(\'\')','ticket','Mitspielen','Mit dem Code von Freunden')}
-  <div class="stor"><span>oder ohne Raum</span></div>${way('st3 sec','startLocal()','phone','Ein Handy für alle','Ihr gebt es reihum weiter')}</div></div>`);
+  <div class="stor"><span>oder ohne Raum</span></div>${way('st3 sec','startLocal()','phone','Ein Handy für alle','Ihr gebt es reihum weiter')}<button class="sec sttv" onclick="tvOpen()">${ic('tv')} Auf dem Fernseher zeigen</button></div></div>`);
 }
 /* Raum öffnen: Wer schon einen Namen hat, landet direkt im Raum */
 function startRoom(){const n=myName();if(n&&!chDefault(n))netHostStart(n);else onlineMenu()}
