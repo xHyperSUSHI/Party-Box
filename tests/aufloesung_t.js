@@ -28,10 +28,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
  console.log('== Bilder ==');
  const sw=fs.readFileSync(__dirname+'/../sw.js','utf8'),have=fs.readdirSync(__dirname+'/../css/bild');
- const ids=await H.evaluate(()=>Object.keys(GAMES).concat(['dice','boxs','ticket','phone','hero'],...Object.values(ARBILD).map(b=>[b.img+'-hell',b.img+'-dunkel'])));
+ const ids=await H.evaluate(()=>Object.keys(GAMES).concat(['dice','boxs','ticket','phone','hero'],...Object.values(ARBILD).map(b=>b.v?[b.img+'-hell',b.img+'-dunkel']:[b.img])));
  ok(ids.every(i=>have.includes(i+'.webp')),'Jedes Spiel und jede Auflösung hat ihr Bild');
  ok(have.every(f=>sw.includes("'css/bild/"+f+"'")),'Alle Bilder sind für offline eingetragen');
- ok(await H.evaluate(()=>Object.keys(ARBILD).every(t=>[].concat(Q,...Object.values(QX)).some(q=>q[0]===t))),'Bild-Auflösungen gehören zu vorhandenen Fragen');
+ ok(await H.evaluate(()=>Object.keys(ARBILD).every(t=>[].concat(Q,...Object.values(QX)).some(q=>q[0].replace(' ungefähr?','?')===t))),'Bild-Auflösungen gehören zu vorhandenen Fragen');
 
  console.log('== Zahlenfeld ==');
  ok(await H.evaluate(()=>{const t=k=>k.split(' ').reduce((v,x)=>npType(v,x),'');return t('1 2 0 0')==='1.200'&&t('1 2 0 0 0 0 0')==='1.200.000'&&t('1 2 0 0 del')==='120'&&t(', 5')==='0,5'&&t('3 , , 1')==='3,1'&&t('2 7 3 neg')==='-273'&&t('5 del del')===''&&arParse('1.200.000')===1200000&&arParse('-273,15')===-273.15}),'Tausenderpunkte, Komma, Löschen, Minus');
@@ -41,6 +41,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    const q=['x',a,jahr?'Jahr':''],s=arScale(q,gs);if(!(s.to>s.from)||a<s.from||a>s.to)return false;
    S.P=gs.map((_,i)=>'P'+i);const h=arScene(q,gs,gs.map(()=>false),gs.map(()=>false)).html;if(/NaN|Infinity|undefined/.test(h))return false}S.P=null;return true}),'3000 Zufallsrunden: Antwort liegt immer im Bild, keine kaputten Werte');
 
+ ok(await H.evaluate(()=>{const all=[].concat(Q,...Object.values(QX)),d=document.createElement('div');S.P=['A','B'];const bad=all.filter(q=>{const a=q[1],gs=[a*3,a*.5];d.innerHTML=arScene(q,gs,[false,false],[false,false]).html;const f=arForm(q),im=d.querySelector('.arimg');
+   return !!arBild(q)!==!!im||!arBild(q)&&!!f!==!!d.querySelector('.arcol.on.'+(f||'x'))||[...d.querySelectorAll('[style*=height]')].some(e=>parseFloat(e.style.height)<0||parseFloat(e.style.height)>AR_H)});S.P=null;return bad.length===0}),'Jede feste Frage bekommt Bild, Thermometer, Glas oder Säule in passender Größe');
  console.log('== Auflösung im Raum ==');
  const A=cl.Anna,DOM='Wie viele Stufen hat der Südturm des Kölner Doms?';
  await H.evaluate(t=>{const o=buildDeck;buildDeck=n=>{const q=Q.find(q=>q[0]===t);return [q,q,q]};OPT.arsch.rounds=5;home();pickGame('arsch');startSession('arsch');buildDeck=o},DOM);await sleep(500);

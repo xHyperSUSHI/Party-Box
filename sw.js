@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v24';
+const CACHE='pbox-v25';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
 const FIGUR='pbox-figur-v1';
@@ -27,6 +27,18 @@ const ASSETS=[
   'css/bild/dom-dunkel.webp',
   'css/bild/dom-hell.webp',
   'css/bild/dots.webp',
+  'css/bild/h-baum.webp',
+  'css/bild/h-burj.webp',
+  'css/bild/h-everest.webp',
+  'css/bild/h-fall.webp',
+  'css/bild/h-korb.webp',
+  'css/bild/h-muenzen.webp',
+  'css/bild/h-netz.webp',
+  'css/bild/h-olympus.webp',
+  'css/bild/h-papier.webp',
+  'css/bild/h-pinguin.webp',
+  'css/bild/h-statue.webp',
+  'css/bild/h-zugspitze.webp',
   'css/bild/hang.webp',
   'css/bild/hero.webp',
   'css/bild/hilo.webp',
