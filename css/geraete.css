@@ -174,3 +174,6 @@ body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{posit
  .slfg{grid-template-columns:repeat(3,1fr)}.slfg label{margin:2px 0!important}
  .locs{grid-template-columns:repeat(4,1fr)}.locs .lo{padding:5px;font-size:13px}
 }
+/* Runde geht nach dem Neuladen weiter: alles ohne Scrollen auf einen Blick */
+.gh.rwart{min-height:0}
+@media (orientation:landscape) and (max-height:500px){.gh.rlok{min-height:calc(100dvh - 150px)}}

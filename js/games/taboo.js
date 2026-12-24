@@ -82,3 +82,8 @@ function tEnd(){
   if(net>=3){confetti(100,['#f43f5e','#f97316','#fff','#35e0a1']);sfx.win()}
 }
 
+
+GAMES.taboo.weiter={tEnd:null,tPlay(ms){
+  const offen=!G.team&&G.cor[G.cor.length-1]===G.card[1][0];if(offen)G.cor.pop();   // „Wer hat's erraten?“ war noch offen
+  tDraw();tZuschauer(ms);if(offen)tOk();
+}};

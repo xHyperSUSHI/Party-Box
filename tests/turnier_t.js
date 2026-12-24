@@ -44,7 +44,8 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await T('Abbruch und Neuladen',async()=>{
   await L.click('.go');await L.click('#hm');ok(/zählt nicht/.test(await L.locator('#hmc').innerText()),'Menü erklärt den Abbruch');await L.click('.hme2');
   ok(await L.evaluate(()=>CUP.k===2&&CUPV==='table'),'Abbruch führt zur Tabelle, Stand bleibt');
-  await L.click('.go');await L.reload();await L.waitForSelector('.cupt');ok(await L.evaluate(()=>CUP.k===2&&CUP.pl.map(cupSum).join()==='7,6,8,4'),'Neu laden mitten im Spiel: Tabelle ist noch da');
+  await L.click('.go');const sp=await L.evaluate(()=>G.id);await L.reload();await L.getByText('Weiterspielen').click();ok(await L.evaluate(id=>G.id===id&&G.cup&&LIVE,sp),'Neu laden mitten im Spiel: Das Turnierspiel geht weiter');
+  await L.reload();await L.getByText('Runde beenden').click();ok(await L.evaluate(()=>CUP.k===2&&CUP.pl.map(cupSum).join()==='7,6,8,4'),'„Runde beenden“ nach dem Neuladen führt zur Tabelle, Stand bleibt');
   await L.click('.back');ok(/Turnier fortsetzen/.test(await text(L)),'Übersicht bietet „Turnier fortsetzen“ an');await L.click('.cupr');
  });
  await T('Ende',async()=>{
@@ -86,8 +87,9 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  });
  await T('Gastgeber lädt neu',async()=>{
   await H.evaluate(()=>{hostSave();cupPlay()});await sleep(200);await H.reload();await H.waitForFunction(()=>NET.on&&NET.host,null,{timeout:70000});
-  ok(/Turnier fortsetzen/.test(await text(H)),'Raum ist wieder da und bietet „Turnier fortsetzen“ an');
   await A.waitForFunction(()=>/Euer Raum|Sushi/.test(document.body.innerText)&&!document.getElementById('hwait'),null,{timeout:40000});await H.waitForFunction(()=>S.names.length>1,null,{timeout:40000});
+  await H.waitForFunction(()=>!RUNW,null,{timeout:40000}).catch(()=>{});ok(await H.evaluate(()=>!!G.cup&&NET.inGame&&!RUNW),'Das Turnierspiel geht nach dem Neuladen weiter');
+  await H.evaluate(()=>{stopAll();G={};lobbyScreen()});await H.reload();await H.waitForFunction(()=>NET.on&&NET.host,null,{timeout:70000});await A.evaluate(()=>netJoin(NET.code,NET.name,true));await H.waitForFunction(()=>S.names.length>1,null,{timeout:40000});
   await H.getByText('Turnier fortsetzen').click();await sleep(400);ok(await H.evaluate(()=>CUP.k===2&&cupSum(CUP.pl[1])===6)&&/Finale/.test(await text(A)),'Der Stand hat das Neuladen überlebt');
   await H.evaluate(()=>{cupPlay();G.pts=G.pts.map((_,i)=>i);finish();cupTable()});await sleep(500);ok(/Turniersieger/.test(await text(A)),'Siegerehrung bei allen');await shot(A,'raum-ende');
  });

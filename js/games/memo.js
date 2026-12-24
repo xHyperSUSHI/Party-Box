@@ -24,18 +24,24 @@ function mmScreen(){
 }
 function mmFlip(i){
   if(G.busy||G.st[i]!==0)return;
-  const g=G;G.st[i]=1;G.open.push(i);sfx.pop();vib(15);
+  G.st[i]=1;G.open.push(i);sfx.pop();vib(15);
   if(G.open.length<2){mmScreen();return}
   G.moves++;
   const [a,b]=G.open;
   if(G.cards[a]===G.cards[b]){
     G.st[a]=G.st[b]=2;G.own[a]=G.own[b]=G.cur;G.pts[G.cur]++;G.open=[];G.left--;sfx.ok();vib([20,20,20]);
     mmScreen();
-    if(!G.left){G.busy=true;setTimeout(()=>{if(G===g)mmEnd()},900)}
+    mmSpaeter();
     return;
   }
-  G.busy=true;mmScreen();sfx.bad();
-  setTimeout(()=>{if(G!==g)return;G.st[a]=G.st[b]=0;G.open=[];G.busy=false;G.cur=(G.cur+1)%S.P.length;mmScreen()},1100);
+  G.busy=true;mmScreen();sfx.bad();mmSpaeter();
+}
+function mmSpaeter(){   // was nach einer kurzen Pause passiert: Ende oder zwei verschiedene Karten wieder umdrehen
+  const g=G,[a,b]=G.open;
+  if(!G.left){G.busy=true;setTimeout(()=>{if(G===g)mmEnd()},900)}
+  else if(b!=null)setTimeout(()=>{if(G!==g)return;G.st[a]=G.st[b]=0;G.open=[];G.busy=false;G.cur=(G.cur+1)%S.P.length;mmScreen()},1100);
 }
 function mmEnd(){S.P.length<2?finish({asc:true,vals:[G.moves],unit:' Züge'}):finish({unit:' Paare'})}
 
+
+GAMES.memo.weiter={mmScreen:mmSpaeter};

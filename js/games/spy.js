@@ -20,7 +20,7 @@ function spyPar(){
 }
 function spyRound(){
   G.loc=G.locs[G.r%G.locs.length];mark('l',G.loc[0]);
-  G.spy=rnd(0,S.P.length-1);G.i=0;G.sv=null;G.cnt=null;
+  G.spy=rnd(0,S.P.length-1);G.sb=rnd(0,S.P.length-1);G.i=0;G.sv=null;G.cnt=null;
   if(NET.host){spyPar();return}
   hand(G.i,'Schau dir deine Karte an – niemand sonst!',spyShow,spyProg());
 }
@@ -33,7 +33,7 @@ function spyShow(){
 }
 function spyNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Schau dir deine Karte an – niemand sonst!',spyShow,spyProg());else spyTalk()}
 function spyTalk(){
-  const starter=rnd(0,S.P.length-1);G.total=G.o.mins*60;G.end=Date.now()+G.total*1000;
+  const starter=G.sb;G.total=G.o.mins*60;G.end=Date.now()+G.total*1000;
   scr(`${spyProg()}<div class="card ans"><div style="font-size:48px">${gico('spy',96)}</div><div class="big">Fragerunde</div><p style="margin:0">${esc(S.P[starter])} beginnt: Stellt reihum Fragen an eine andere Person. Die Antwort darf den Ort nicht verraten – aber der Spion darf nicht auffliegen.</p></div>
   <div class="ringw" id="rw"><svg viewBox="0 0 120 120"><defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="54"/><circle id="rg" class="rfg" cx="60" cy="60" r="54" stroke-dasharray="${PGR}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="rt" id="tt" style="font-size:34px"></div></div>
   <button onclick="spyVote()">Abstimmen: Wer ist der Spion?</button>
@@ -77,12 +77,12 @@ function spySelf(){   // im Raum darf nur das Gerät des Spions aufdecken
 }
 function spyGuess(how){
   clearInterval(G.iv);G.how=how;
-  const opts=shuffle([G.loc].concat(shuffle(famList(LOCS,l=>l[0]).filter(l=>l!==G.loc)).slice(0,11)));
+  const opts=shuffle([G.loc].concat(shuffle(famList(LOCS,l=>l[0]).filter(l=>l[0]!==G.loc[0])).slice(0,11)));
   scr(`${spyProg()}<div class="card"><div style="font-size:44px">${how==='caught'?gico('spy',96):gico('spy',96)}</div><div class="q" style="margin:6px 0">${esc(S.P[G.spy])} ${how==='caught'?'wurde enttarnt!':'deckt auf!'}</div><p>Letzte Chance: Wo seid ihr?</p>
-  <div class="locs">${opts.map(l=>`<button class="sec lo" onclick="spyEnd('${how}',${LOCS.indexOf(l)})"><span style="font-size:26px">${l[1]}</span><br>${l[0]}</button>`).join('')}</div></div>`);
+  <div class="locs">${opts.map(l=>`<button class="sec lo" onclick="spyEnd('${how}',${LOCS.findIndex(x=>x[0]===l[0])})"><span style="font-size:26px">${l[1]}</span><br>${l[0]}</button>`).join('')}</div></div>`);
 }
 function spyEnd(how,gi){
-  const right=gi!=null&&LOCS[gi]===G.loc;
+  const right=gi!=null&&LOCS[gi][0]===G.loc[0];
   // Spion gewinnt: falsch beschuldigt (missed), oder richtig geraten (caught/self)
   const spyWins=how==='missed'||how==='tie'||right;
   const gain=S.P.map((_,i)=>i===G.spy?(spyWins?3:0):(spyWins?0:2));
@@ -95,3 +95,5 @@ function spyEnd(how,gi){
   if(spyWins){flash();sfx.bad()}else{confetti(120,GOLD);sfx.win()}
 }
 
+
+GAMES.spy.weiter={spyPar:null,spyShow:null,spyTalk:null,spyVote:null,spyVotePar:null,spyGuess:null,spyEnd:null};

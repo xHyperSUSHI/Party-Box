@@ -27,11 +27,13 @@ function kaOpts(){
 }
 /* Karte starten: Wettrennen, sobald im Raum mehr als einer mitspielt, sonst ein gemeinsamer Bildschirm */
 function kaRun(id){
-  stopAll();OPT.krimi.ort=G.ort=id;optSave();G.res=S.P.map(()=>null);G.prog=S.P.map(()=>0);G.run=Date.now().toString(36);G.race=!!NET.host&&S.P.length>1;
+  stopAll();OPT.krimi.ort=G.ort=id;optSave();G.res=S.P.map(()=>null);G.prog=S.P.map(()=>0);G.run=Date.now().toString(36);G.race=!!NET.host&&S.P.length>1;G.t0=Date.now()+3000;
+  kaSpiel(id);
+}
+function kaSpiel(id){   // Bildschirm zu den Werten in G; nach dem Neuladen des Gastgebers mit derselben Kennung G.run, damit auf den Geräten alle Figuren stehen bleiben
   const da=(p,h)=>`<div class="ka" data-krimi="${id}" data-run="${p==null?'solo':G.run+'-'+p}"${p==null?'':' data-race="1"'}>${h}<p class="sm">Die Karte wird geladen …</p></div>`;
   if(!G.race){scr(da(null,''));return}
   const rv=`<div class="karv">${S.P.map((n,i)=>`<div data-kr="${i}"><span>${esc(n)}</span><i><u></u></i></div>`).join('')}</div>`;
-  G.t0=Date.now()+3000;
   parBegin({head:()=>`<div class="sm" style="text-align:center">Kein Alibi: ${KAO[id].n}</div>`,msg:'Alle rätseln am selben Fall. Wer zuerst fertig ist, gewinnt.',done:kaResult,
     steps:[{k:'k',html:p=>devIdx(p)===p?da(p,rv):`<div class="card"><h2>${esc(S.P[p])} ist gerade nicht verbunden</h2><p>Kommt das Handy zurück, geht es dort weiter.</p><button data-sub="k" data-v="auf">Ohne ${esc(S.P[p])} weiter</button></div>`,
       sub:(p,d)=>kaSub(p,d),timeout:()=>{},draft:(p,f)=>{const n=+f.n;if(Number.isInteger(n)&&n>=0&&n<=KAO[id].N&&n!==G.prog[p]){G.prog[p]=n;kaSend()}}}]});
@@ -65,6 +67,8 @@ function kaResult(solo){
   ${h}<button onclick="kaRun('${nx}')">Nächster Fall: ${KAO[nx].n}</button><button class="sec" onclick="gameSetup('krimi')">Andere Karte wählen</button><button class="sec" onclick="${G.race?'finish()':'home()'}">${G.race?'Siegerehrung':'Alle Spiele'}</button></div></div>`);
   if(!G.race||G.res.some(x=>x!=null)){sfx.win();confetti(120,GOLD)}
 }
+
+GAMES.krimi.weiter={kaResult:null,kaSpiel(ms,weg){G.t0+=weg;if(G.race)kaSend()}};   // nach dem Neuladen weiterspielen (js/55-weiter.js)
 
 /* ---------- Das Rätsel selbst (auf dem eigenen Gerät) ---------- */
 let KAG=null;   // {el, S: Stand, K, C}; Stand (pb_kasp) übersteht Neuladen und erneutes Senden des Bildschirms

@@ -65,3 +65,5 @@ function boBoom(){
 }
 function boFinish(){finish({asc:true,unit:''})}
 
+
+GAMES.bomb.weiter={boRound:null,boBoom:null,boLight(){G.nextBeat=0;boShowHold()}};

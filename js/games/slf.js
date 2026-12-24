@@ -285,3 +285,5 @@ function slfCommit(){
   G.r++;slfRound();
 }
 
+
+GAMES.slf.weiter={slfRound:null,slfPlay:null,slfShow:null,slfScoreOnline:null,slfScore(){slfScore()},slfReview:null,slfDType:null,slfDPar:null};

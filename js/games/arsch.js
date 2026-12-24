@@ -209,3 +209,5 @@ function arFinish(){
   finish({extra:loser.length?`<div class="card late" style="--d:1.2s;text-align:center;border-color:var(--red)"><div class="sm">Arschkarte des Abends</div>${gico('arsch',110)}<div class="big" style="color:var(--red2)">${esc(loser.join(', '))}</div><div class="sm">${mxc}× am weitesten danebengelegen</div></div>`:''});
 }
 
+
+GAMES.arsch.weiter={arPar:null,arGuess:null,arTip:null,arResult:null};   // nach dem Neuladen weiterspielen (js/55-weiter.js)
