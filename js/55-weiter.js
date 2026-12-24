@@ -138,10 +138,10 @@ function runRaum(r){
 }
 function runWarte(){
   if(!RUNW)return;const r=RUNW,fehlt=NET.m.filter(m=>m.muss&&!isOpen(m));
-  scr(`<div class="card hand gh" style="${gbg(r.id)}">${gico(r.id,110)}<div class="big">Gleich geht's weiter</div><p>${fehlt.length?'Eure Runde ist gesichert. Es fehlen noch:':'Alle sind wieder da!'}</p></div>
+  scr(`<div class="card hand gh rwart" style="${gbg(r.id)}">${gico(r.id,90)}<div class="big">Gleich geht's weiter</div><p>${fehlt.length?'Eure Runde ist gesichert. Es fehlen noch:':'Alle sind wieder da!'}</p></div>
   <div class="card">${NET.m.slice(0,r.P.length).map((m,i)=>`<div class="row" style="align-items:center;margin:4px 0">${av(i,'',34)}<b style="flex:1">${esc(m.name)}</b><span>${i===0||isOpen(m)?ic('ok'):m.muss?ic('clock'):ic('no')}</span></div>`).join('')}</div>
   ${fehlt.length?`<button class="sec honly" onclick="runOhne()">Ohne ${fehlt.length>2?fehlt.length+' Spieler':fehlt.map(m=>esc(m.name)).join(' und ')} weiter</button>`:''}`);
-  syncViews();
+  syncViews();tmAll();
   if(!fehlt.length)setTimeout(()=>{if(RUNW===r&&NET.m.every(m=>!m.muss||isOpen(m)))runLos(r)},900);
 }
 function runOhne(){if(RUNW)runLos(RUNW)}
@@ -153,7 +153,7 @@ function runLokal(){
   try{runBau(r)}catch(e){runKaputt(e);return true}
   if(runEnde(r)){runLos(r);return true}
   RUNW=r;
-  scr(`<div class="card hand gh" style="${gbg(r.id)}">${gico(r.id,130)}<div class="big">Weiter geht's!</div><p>Eure Runde ${esc(GAMES[r.id].name)} läuft noch.${r.hp!=null&&r.P.length>1?` Dran ist <b>${esc(r.P[r.hp])}</b>, die anderen schauen weg.`:''}</p><button onclick="runOhne()">Weiterspielen</button></div>
+  scr(`<div class="card hand gh rlok" style="${gbg(r.id)}">${gico(r.id,130)}<div class="big">Weiter geht's!</div><p>Eure Runde ${esc(GAMES[r.id].name)} läuft noch.${r.hp!=null&&r.P.length>1?` Dran ist <b>${esc(r.P[r.hp])}</b>, die anderen schauen weg.`:''}</p><button onclick="runOhne()">Weiterspielen</button></div>
   <button class="sec" onclick="runWeg()">Runde beenden</button>`);
   return true;
 }

@@ -135,7 +135,7 @@ function sendPerms(){
   const on=permOf(),spielt=NET.inGame&&S.P;
   NET.m.forEach((m,i)=>{
     if(i===0||!isOpen(m))return;
-    const p=canAct(i),z=!!(spielt&&i>=S.P.length),w=!p&&!z&&spielt&&m.view==='mirror'?(on==='host'?NET.m[0].name+' macht weiter':on==='all'?'':(NET.m[on]||{}).name+' ist dran'):'',g=(NET.inGame&&G&&G.id)||(NET.setup&&CUR)||'';
+    const p=canAct(i),z=!!(spielt&&i>=S.P.length),w=!p&&!z&&spielt&&m.view==='mirror'?(RUNW?'':on==='host'?NET.m[0].name+' macht weiter':on==='all'?'':(NET.m[on]||{}).name+' ist dran'):'',g=(NET.inGame&&G&&G.id)||(NET.setup&&CUR)||'';
     const k=[p,z,w,g].join('|');if(m.perm!==k){m.perm=k;sendTo(m,{t:'perm',ok:p,z,w,g})}
   });
 }
