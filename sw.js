@@ -1,5 +1,8 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v23';
+const CACHE='pbox-v26';
+/* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
+   Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
+const FIGUR='pbox-figur-v1';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -9,6 +12,8 @@ const ASSETS=[
   'apple-touch-icon.png',
   'favicon-32.png',
   'css/style.css',
+  'css/figur.css',
+  'css/raum.css',
   'css/fonts/red-hat-display.woff2',
   'css/fonts/red-hat-text.woff2',
   'css/bild/arsch.webp',
@@ -22,6 +27,18 @@ const ASSETS=[
   'css/bild/dom-dunkel.webp',
   'css/bild/dom-hell.webp',
   'css/bild/dots.webp',
+  'css/bild/h-baum.webp',
+  'css/bild/h-burj.webp',
+  'css/bild/h-everest.webp',
+  'css/bild/h-fall.webp',
+  'css/bild/h-korb.webp',
+  'css/bild/h-muenzen.webp',
+  'css/bild/h-netz.webp',
+  'css/bild/h-olympus.webp',
+  'css/bild/h-papier.webp',
+  'css/bild/h-pinguin.webp',
+  'css/bild/h-statue.webp',
+  'css/bild/h-zugspitze.webp',
   'css/bild/hang.webp',
   'css/bild/hero.webp',
   'css/bild/hilo.webp',
@@ -32,6 +49,7 @@ const ASSETS=[
   'css/bild/pant.webp',
   'css/bild/phone.webp',
   'css/bild/pokal.webp',
+  'css/bild/raum.webp',
   'css/bild/react.webp',
   'css/bild/slf.webp',
   'css/bild/spy.webp',
@@ -50,7 +68,9 @@ const ASSETS=[
   'js/06-ui-basis.js',
   'js/07-ui-einstellungen.js',
   'js/08-ui-session.js',
+  'js/09-figur-daten.js',
   'js/09-charakter.js',
+  'js/09-raum.js',
   'js/10-eigene-fragen.js',
   'js/games/arsch.js',
   'js/games/pant.js',
@@ -91,13 +111,19 @@ const ASSETS=[
 ];
 const INDEX=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'no-cache'})).then(r=>{if(!r.ok)throw new Error(a);return c.put(new URL(a,self.registration.scope).href,r)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==FIGUR).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;   // PeerJS/WebSocket und alles Fremde läuft am Cache vorbei
   if(u.searchParams.has('c'))return;      // Update-Prüfung der App: immer echt ans Netz (offline soll sie scheitern)
+  if(u.pathname.includes('/css/figur/')){
+    e.respondWith(caches.open(FIGUR).then(async c=>{
+      const hit=await c.match(r.url);if(hit)return hit;
+      const res=await fetch(r);if(res.ok&&res.type==='basic')c.put(r.url,res.clone());return res;
+    }));return;
+  }
   const isIndex=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);

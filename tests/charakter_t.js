@@ -13,27 +13,34 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  console.log('== Prüfung (charOk) ==');
  const L=await mk('Lokal');
  const v=await L.evaluate(()=>{
-  const good={f:1,h:2,c:0,g:1,e:0,y:1,m:0,t:1,o:0,p:0,q:0,s:0,k:0,a:0,b:0};
+  const good={f:1,h:2,c:0,g:1,e:0,y:1,m:0,t:1,o:0,p:0,q:0,s:0,k:0,a:0,b:0,n:4,w:1,i:2,u:3};
   return {
    good:JSON.stringify(charOk(good))===JSON.stringify(good),
-   missing:JSON.stringify(charOk({h:3}))===JSON.stringify(Object.assign({},...CH_PARTS.map(p=>({[p[0]]:p[0]==='h'?3:0})))),
+   missing:(()=>{const r=charOk({h:3,n:0});return CH_PARTS.every(([k])=>r[k]===(k==='h'?3:0))})(),
+   alt:(()=>{const r=charOk({f:1,h:3,c:0,g:0,e:3,y:1,m:4,t:1,o:0,p:0,q:0,s:0,k:0,a:2,b:7});return !!r&&r.n>=3&&r.w===1&&r.i===2&&r.a===0&&r.h===3&&r.b===7&&r.m<3&&JSON.stringify(charOk(r))===JSON.stringify(r)})(),
+   auto:JSON.stringify(charAuto('Leni'))===JSON.stringify(charAuto(' leni '))&&JSON.stringify(charAuto('Leni'))!==JSON.stringify(charAuto('Max'))&&!!charOk(charAuto('Oma')),
+   lang:Array.from({length:300},()=>JSON.stringify(charRand()).length).every(n=>n<=CH_MAX),
+   teile:(()=>{for(let i=0;i<400;i++){const c=charOk(charRand());for(const p of FIG_P)for(const [n] of figList(c,p))if(!FIGT[n])return n}return true})(),
    extra:(()=>{const r=charOk(Object.assign({x:'<img src=x onerror=alert(1)>'},good));return !!r&&!('x' in r)})(),
-   bad:[null,'abc',42,[1,2],{f:'1'},{f:1.5},{f:-1},{f:99},{h:12},{a:9},{b:NaN},{f:true},{f:{}},
+   bad:[null,'abc',42,[1,2],{f:'1'},{f:1.5},{f:-1},{f:99},{h:14},{a:13},{b:NaN},{f:true},{f:{}},
         Object.assign({pad:'x'.repeat(300)},good)].map(x=>charOk(x)).every(r=>r===null),
    svgSafe:!/onerror|<script/i.test(figSVG(Object.assign({x:'<img onerror=1>'},good)))
   }});
  ok(v.good,'Gültiger Charakter wird unverändert übernommen');
  ok(v.missing,'Fehlende Schlüssel = 0');
+ ok(v.alt,'Charakter aus der alten Fassung: Gesicht/Statur ergänzt, Brille übernommen');
+ ok(v.auto,'Namen ohne Charakter bekommen immer dieselbe Figur');
+ ok(v.lang&&v.teile===true,'Zufallsfiguren passen in 200 Bytes, alle Einzelteile vorhanden');
  ok(v.extra,'Unbekannte Schlüssel werden verworfen');
  ok(v.bad,'Kaputte Daten (Text, Kommazahl, negativ, außerhalb der Liste, Arrays, > 200 Bytes) werden abgelehnt');
- ok(v.svgSafe,'Im SVG landet kein fremder Text');
+ ok(v.svgSafe,'Im Bild landet kein fremder Text');
 
  console.log('== Lokal: Profil, Spielerliste, Avatar ==');
- await L.evaluate(()=>{localStorage.setItem('pb_chars','{kaputt');CHM=null;S.names=['Spieler 1','Leni','Max'];home()});
- ok(await L.evaluate(()=>Object.keys(charsGet()).length===0&&!document.querySelector('.av.ch')),'Kaputter Speicher wird ignoriert, ohne Charakter bleibt der Initialen-Kreis');
+ await L.evaluate(()=>{localStorage.setItem('pb_chars','{kaputt');CHM=null;S.names=['Spieler 1','Spieler 2'];home()});
+ ok(await L.evaluate(()=>Object.keys(charsGet()).length===0&&!document.querySelector('.av.ch')),'Kaputter Speicher wird ignoriert, Standardnamen behalten den Initialen-Kreis');
  await L.evaluate(()=>profOpen());await L.fill('#pfn','Sascha');
  await L.evaluate(()=>{chSet('h',2);chSet('g',3);chTab('outfit');chSet('s',1)});
- ok(await L.evaluate(()=>document.querySelectorAll('.cho').length>20&&!!document.querySelector('.chstage svg.fig')),'Editor mit Vorschau und Auswahl');
+ ok(await L.evaluate(()=>document.querySelectorAll('.cho').length>20&&!!document.querySelector('.chstage canvas.fig')),'Editor mit Vorschau und Auswahl');
  await L.evaluate(()=>profSave());
  let r=await L.evaluate(()=>({p:JSON.parse(localStorage.getItem('pb_prof')),my:localStorage.getItem('pb_my'),n0:S.names[0],home:!!document.querySelector('.av.ch')}));
  ok(r.p&&r.p.v===1&&r.p.n==='Sascha'&&r.p.av.h===2&&r.p.av.g===3&&r.p.av.s===1,'Profil gespeichert (pb_prof: v, n, av)');
@@ -43,7 +50,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
   S.names=['Spieler 1'];home();out.push(S.names.join());
   S.names=['Anna','Ben'];home();out.push(S.names.join());
   S.names=['Anna','sascha','Ben'];home();out.push(S.names.join());
-  S.names=['Sascha','Leni','Max'];home();out.push(!!document.querySelector('.pbar .stack .av:first-child svg')&&S.names[0]==='Sascha'&&document.querySelector('.pbar').innerText.includes('3 Spieler')?'leiste':'-');
+  S.names=['Sascha','Leni','Max'];home();out.push(!!document.querySelector('.pbar .stack .av:first-child canvas')&&S.names[0]==='Sascha'&&document.querySelector('.pbar').innerText.includes('3 Spieler')?'leiste':'-');
   playersScreen();out.push(!!document.querySelector('#pl .pme')&&getComputedStyle(document.querySelector('#pl input[data-i="0"]')).display==='none'?'fest':'-');
   delP();delP();delP();out.push(S.names.join());S.names=['Sascha','Leni','Max'];return out});
  ok(r[0]==='Sascha','Profil ersetzt "Spieler 1"');
@@ -57,11 +64,16 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await L.evaluate(()=>{chSet('h',3);profSave()});
  r=await L.evaluate(()=>({m:JSON.parse(localStorage.getItem('pb_chars')),n:document.querySelectorAll('#pl .av.ch').length}));
  ok(r.m&&r.m.leni&&r.m.leni.h===3,'pb_chars speichert Leni (Schlüssel = Name klein)');
- ok(r.n===2,'Spielerliste zeigt 2 Charaktere (Sascha, Leni), Max hat den Initialen-Kreis');
+ ok(r.n===3,'Spielerliste zeigt 3 Charaktere (Max automatisch aus dem Namen)');
+ // Gemalt wird ohne Attribute zu ändern (sonst verschickt die Spiegelung alles doppelt)
+ r=await L.evaluate(async()=>{const t=Date.now(),leer=()=>[...document.querySelectorAll('canvas.fig')].filter(c=>!c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]).length;
+  while(leer()&&Date.now()-t<8000)await new Promise(r=>setTimeout(r,50));
+  let n=0;const o=new MutationObserver(l=>n+=l.length);o.observe(app,{attributes:true,subtree:true});document.querySelectorAll('canvas.fig').forEach(figPaint);await new Promise(r=>setTimeout(r,60));o.disconnect();return {leer:leer(),n}});
+ ok(r.leer===0,'Alle Figuren sind gemalt');ok(r.n===0,'Malen ändert keine Attribute');
  ok(await L.evaluate(()=>{charsSet('Spieler 7',charRand());return !('spieler 7' in charsGet())}),'Standardnamen werden nicht gespeichert');
  ok(await L.evaluate(()=>{document.querySelector('#pl input[data-i="2"]').value='';charOpen(2);return !PED&&!!document.getElementById('pl')}),'Ohne Namen kein Editor');
  await L.evaluate(()=>{S.names=['Sascha','Leni','Max'];startSession('arsch');finish({vals:[3,9,5]})});
- r=await L.evaluate(()=>({pd:document.querySelectorAll('.podi .pd').length,first:document.querySelector('.pd1 .pn').textContent,fig:document.querySelectorAll('.podi svg.fig').length,cheer:!!document.querySelector('.pd1 .p-cheer'),t:document.body.innerText}));
+ r=await L.evaluate(()=>({pd:document.querySelectorAll('.podi .pd').length,first:document.querySelector('.pd1 .pn').textContent,fig:document.querySelectorAll('.podi canvas.fig').length,cheer:!!document.querySelector('.pd1 .p-cheer'),t:document.body.innerText}));
  ok(r.pd===3&&r.first==='Leni'&&r.fig===3&&r.cheer,'Siegerehrung: Podest mit 3 Figuren, Siegerin jubelt');
  ok(/Gewinner/.test(r.t),'... Gewinner-Zeile bleibt');
  if(SHOT)await L.screenshot({path:SHOT+'/podest.png'});
@@ -84,8 +96,9 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(JSON.stringify(r)==='[0,3,null]','Host kennt die Charaktere: Host, Anna (lang), Ben ohne');
  r=await H.evaluate(()=>({room:document.querySelectorAll('#app .lroom .lrf').length,sit:document.querySelectorAll('#app .lroom .lrs').length,ch:document.querySelectorAll('#app .av.ch').length}));
  ok(r.room===3&&r.sit===3,'Host-Lobby: Wohnzimmer mit 3 Figuren auf dem Sofa');
- r=await A.evaluate(()=>({room:document.querySelectorAll('#app .lroom .lrf').length,me:!!document.querySelector('#app .rmfig svg.fig'),ch:document.querySelectorAll('#app .av.ch').length,on:[...document.querySelectorAll('#app [onclick],#app [onerror]')].length}));
+ r=await A.evaluate(()=>({room:document.querySelectorAll('#app .lroom .lrf').length,me:!!document.querySelector('#app .rmfig canvas.fig'),ch:document.querySelectorAll('#app .av.ch').length,on:[...document.querySelectorAll('#app [onclick],#app [onerror]')].length}));
  ok(r.room===3&&r.me&&await A.evaluate(()=>!!document.querySelector('.lrn.me')),'Annas Warteraum: Wohnzimmer, eigene Figur, sie ist markiert');
+ ok(await A.waitForFunction(()=>[...document.querySelectorAll('#app .lrf canvas.fig')].every(c=>c.getContext('2d').getImageData(c.width>>1,c.height*.6|0,1,1).data[3]>0),null,{timeout:8000}).then(()=>true,()=>false),'... die Figuren sind auf dem Mitspieler-Gerät gemalt');
  ok(r.on===0,'... ohne ausführbare Attribute (strip)');
  ok(await H.evaluate(()=>app.scrollHeight<=app.clientHeight+1)&&await A.evaluate(()=>app.scrollHeight<=app.clientHeight+1),'Lobby (Host) und Warteraum passen ohne Scrollen auf den Bildschirm (390×800)');
  if(SHOT){await A.screenshot({path:SHOT+'/warteraum.png',fullPage:true});await H.screenshot({path:SHOT+'/lobby.png',fullPage:true})}

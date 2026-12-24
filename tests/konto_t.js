@@ -91,7 +91,7 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
  ok(sa.a.arsch.n===7&&sm.a.arsch.n===7&&sa.a.arsch.w===5&&sa.a.arsch.p===70&&sa.a.arsch.s.near===7&&sa.a.react.m.ms===250,'Beide offline gespielt: Siege werden zusammengezählt, nichts doppelt ('+sa.a.arsch.n+'/'+sm.a.arsch.n+')');
  ok(sa.own.map(x=>x.a).join()==='ja,80 Jahre'&&JSON.stringify(sa.own)===JSON.stringify(sm.own),'Neue Frage kommt an, gelöschte bleibt gelöscht');ok(sa.av.h===5&&sm.av.h===5,'Geänderte Figur kommt an');
  // Antwort des Servers geht verloren, nachdem er gespeichert hat
- await spiel(A,400);await A.route('**/konto/speichern',async x=>{await x.fetch();await x.abort()});await A.evaluate(()=>kSync());await A.unroute('**/konto/speichern');await spiel(A,400);await A.evaluate(()=>kSync());await M.evaluate(()=>kSync());
+ await spiel(A,400);await A.route('**/konto/speichern',async x=>{const h=await x.request().allHeaders();await req('/konto/speichern',{b:x.request().postData(),c:h.cookie});await x.abort()});await A.evaluate(()=>kSync());await A.unroute('**/konto/speichern');await spiel(A,400);await A.evaluate(()=>kSync());await M.evaluate(()=>kSync());
  ok((await st(A)).a.arsch.n===9&&(await st(M)).a.arsch.n===9,'Verlorene Antwort: trotzdem nichts doppelt');
  // Gleichzeitig
  await spiel(A,400);await spiel(M,400);await spiel(X,400);await Promise.all([A,M,X].map(p=>p.evaluate(()=>kSync())));await Promise.all([A,M,X].map(p=>p.evaluate(()=>kSync())));
