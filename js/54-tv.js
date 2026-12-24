@@ -41,7 +41,7 @@ function tvView(){   // fertiges HTML oder null = Spiegelung
   if(!NET.inGame)return NET.setup&&CUR&&NET.scr!=='cup'?tvSetup():tvRoom();
   if(PAR)return tvPar();
   if(ACT!=null)return WAITF?WAITF(99):tvTurn();   // 99 = niemand aus der Runde: bekommt nur, was alle wissen dürfen
-  if(app.querySelector('[data-krimi]'))return tvScr('krimi','tvpar',`<div class="tvq"><div class="tvqi">${gico('krimi',150)}</div><div class="tvqt">${tvH(KAO[G.ort].n,'Kein Alibi')}</div></div><div class="tvc">Gerätselt wird auf dem Handy</div>`);   // das Brett malt jedes Gerät selbst
+  if(app.querySelector('[data-krimi]'))return tvScr('krimi','tvpar',`<div class="tvq" data-kv="${G.ort}"><div class="tvqi">${gico('krimi',150)}</div><div class="tvqt">${tvH(KAO[G.ort].n,'Kein Alibi')}</div></div><div class="tvc">Gerätselt wird auf dem Handy</div>`);   // das Brett malt jedes Gerät selbst
   return null;
 }
 function tvSync(){
@@ -93,7 +93,7 @@ Object.entries({
   never:()=>tvH(G.st,'Ich hab noch nie …'),
   spy:k=>k==='v'?tvH('Wer ist der Spion?','Stimmt geheim ab'):tvH('Schaut heimlich auf eure Karte','Einer von euch ist der Spion'),
   wave:()=>tvH(`Wo liegt der Hinweis von ${S.P[G.a]}?`)+`<div class="tvw"><b>${esc(G.pair[0])}</b><i></i><b>${esc(G.pair[1])}</b></div>`,
-  krimi:()=>tvH(KAO[G.ort].n,'Wer löst den Fall zuerst?'),
+  krimi:()=>tvH(KAO[G.ort].n,'Wer löst den Fall zuerst?')+`<i data-kv="${G.ort}" hidden></i>`,   // data-kv: Karte für die Auflösung schon laden
   slf:k=>k==='s'?tvH('Zählt eure Punkte zusammen','Stopp!'):`<div class="tvl">${esc(G.lt)}</div>`+tvO(G.cats)
 }).forEach(([id,f])=>{if(GAMES[id]&&!GAMES[id].tvq)GAMES[id].tvq=f});
 if(GAMES.krimi)GAMES.krimi.tvn=i=>`${Math.max(0,G.prog[i])}/${KAO[G.ort].N}`;   // tvn: kleiner Zwischenstand neben dem Namen (hier: gesetzte Personen)

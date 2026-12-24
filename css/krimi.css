@@ -20,7 +20,8 @@
 .karv>div{background:var(--pan);border-radius:9px;padding:4px 8px 6px;font-size:13px;font-weight:700;line-height:1.25;min-width:0}.karv span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .karv i{display:block;height:6px;border-radius:3px;background:var(--glass);margin-top:3px;overflow:hidden}.karv u{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}.karv .fin{color:var(--ok)}.karv .fin u{background:var(--ok)}
 .kab{position:relative;width:100%;aspect-ratio:1;container-type:inline-size;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 8px 12px rgba(10,5,15,.5))}
-.kab>svg{display:block;width:100%;height:100%}
+.kab>canvas{display:block;width:100%;height:100%}
+.kawarte .kab{background:var(--pan);border-radius:12px}.kawarte .kab>*{visibility:hidden}.kawarte .kab::after{content:"Die Karte wird geladen …";position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:15px}
 .kag{position:absolute;inset:var(--in);display:grid;grid-template:repeat(var(--n),1fr)/repeat(var(--n),1fr);touch-action:manipulation}.kag.zieh{touch-action:none}
 .kag>*{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
 .ka .kag button{background:none;border:0;border-radius:0;padding:0;min-height:0;touch-action:inherit;transform:none}
