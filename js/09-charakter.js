@@ -4,10 +4,10 @@
    Fremde Daten (Online-Paket, localStorage) laufen IMMER durch charOk(): nur bekannte Schlüssel, ganze Zahlen im
    erlaubten Bereich, JSON < 200 Bytes – sonst verworfen. Gezeichnet wird nur mit Farben/Bildern aus den festen Listen. */
 const CH_SKIN=['#e3b397','#dca17a','#cc8d5c','#b07340','#845033','#5a3926'];
-const CH_HAIR=['#2a2228','#4a2c17','#7a4a26','#c99a55','#f0d27a','#b0482a','#a7aeb8','#ff5fa2','#7a6bff','#2ec4b6'];
+const CH_HAIR=['#1c1618','#41281a','#6f4527','#b98a4e','#e6c878','#a8441f','#b3b6bb','#ff5fa2','#7a6bff','#2ec4b6'];
 const CH_EYE=['#5a3a22','#3f7bff','#2f9a5b','#6b7280'];
-const CH_TOP=['#2fbf5b','#ffffff','#1f1f26','#7a4a2a','#3f7bff','#ff2e4d','#ffc145','#8f6cff','#ff7a45','#9aa3ad','#ff9ec8','#14b8a6'];
-const CH_PANT=['#4a6fa5','#2b3a55','#1f1f26','#c9b48a','#6b7280','#e8e8ee','#3d6b45','#8b3a3a'];
+const CH_TOP=['#2f8a57','#f4f2ee','#24242a','#74492d','#2a68ad','#b02638','#e0a838','#7458bd','#dd7b34','#8d959e','#df93ad','#1f958b'];
+const CH_PANT=['#456690','#2b3a55','#26262b','#c4b08a','#6b7280','#e6e4e0','#4d6148','#7f3a42'];
 const CH_BG=[['#ff7a45','#ff2e4d'],['#8f6cff','#3f7bff'],['#2ec4b6','#167a8a'],['#ffc145','#ff7a45'],['#ff5fa2','#b13cff'],['#34d399','#0e8f68'],['#6b7590','#2a2f45'],['#5ad1ff','#2f6bff']];
 /* [Schlüssel, Bezeichnung, Varianten, Bereich im Editor] – die Länge der Variantenliste ist der erlaubte Wertebereich.
    Erweitern: nur hinten anhängen (alte Profile behalten ihre Indizes). */
@@ -73,8 +73,12 @@ function charRand(R){
 /* Feste Figur zu einem Namen ohne eigenen Charakter (auf jedem Gerät gleich) */
 function charAuto(n){
   let h=2166136261;for(const x of chKey(n)||'?'){h^=x.codePointAt(0);h=Math.imul(h,16777619)>>>0}
-  const r=charRand(m=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=(h+2654435769)>>>0;return Math.floor((h>>>8)/16777216*m)});r.a=0;return r;
+  const r=charRand(m=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=(h+2654435769)>>>0;return Math.floor((h>>>8)/16777216*m)});r.a=0;
+  const f=CH_FAM.find(x=>x[0].test(chKey(n)));   // Mama, Opa …: passende Figur statt Zufall (aus Vornamen wird nichts abgeleitet)
+  if(f){const z=f[1],alt=f[2],l=z?(alt?[2,5,2]:[3,5,6,13]):(alt?[12,10,12]:[0,9,10]);r.w=z;r.n=z*3+h%3;r.e=z?4:0;r.h=l[(h>>>3)%l.length];r.g=z?0:alt?[4,0,3][(h>>>6)%3]:[0,1,3][(h>>>6)%3];r.c=alt?6:[0,1,2,3][(h>>>9)%4];if(alt){r.i=1;r.t=z?6:1;r.p=z&&(h>>>14)%2?4:0}else{r.t=[z?0:1,6,0][(h>>>12)%3];r.p=r.i=0}r.s=r.k=0}
+  return r;
 }
+const CH_FAM=[[/^(mama|mami|mutti|mutter|tante)\b/,1,0],[/^(papa|papi|vati|vater|onkel)\b/,0,0],[/^(oma|omi|gro(ß|ss)mutter)\b/,1,1],[/^(opa|opi|gro(ß|ss)vater)\b/,0,1]];
 const chKey=n=>String(n==null?'':n).trim().toLowerCase().slice(0,16);
 const chDefault=n=>!String(n||'').trim()||/^spieler \d+$/i.test(String(n).trim());
 /* ---------- Speicher (alles in try/catch) ---------- */
@@ -116,7 +120,7 @@ const charBg=c=>`linear-gradient(135deg,${CH_BG[c.b][0]},${CH_BG[c.b][1]})`;
 const FIG_P=['stand','wave','cheer','sit','oh'];   // oh = „Oh nein“: Hände am Kopf, ernst, traurige Brauen
 /* Ausschnitte: [links, unten, Breite, Höhe]; full wird je nach Pose/Statur auf die Sohlen gestellt */
 const FIG_C={full:[-5.28,-13.95,10.56,19.65],bust:[-3.4,-2.6,6.8,6.8],face:[-2.15,-.95,4.3,4.3],hat:[-3.3,-.95,6.6,6.6],top:[-3.4,-6.5,6.8,6.8],legs:[-4.3,-13.2,8.6,8.6],feet:[-2.7,-14.05,5.4,5.4]};
-const FIG_BACK=[2,3,5,6,9,11],FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12];
+const FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12],FIG_CUTV=2.95,FIG_OHV=[1.9,1.9];
 const FIGI={},FIGC=new Map();let figWait=new Set(),figA=null,figB=null;
 function figImg(n){
   let e=FIGI[n];if(e)return e;
@@ -126,29 +130,30 @@ function figImg(n){
 }
 /* Liste der Teile von hinten nach vorn: [Name, Farbe, Optionen] */
 function figList(c,pose){
-  const oh=pose==='oh',li=pose==='wave'?1:pose==='cheer'?2:oh?3:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,m=oh?2:pose==='cheer'?1:c.m,L=[];
+  const oh=pose==='oh',li=pose==='wave'?1:pose==='cheer'?2:oh?3:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,z=g>2?1:0,m=oh?2:pose==='cheer'?1:c.m,L=[];
   const sk=CH_SKIN[c.f],hc=CH_HAIR[c.c],tc=CH_TOP[c.o],pc=CH_PANT[c.q],uc=CH_TOP[c.u];
-  const add=(n,f,o)=>{if(FIGT[n])L.push([n,f,o||{}])},cut=FIG_CUT.includes(c.a)?{cut:2.42}:{};
-  if(FIG_BACK.includes(c.h))add('hh'+c.h,hc,cut);
+  const add=(n,f,o)=>{if(FIGT[n])L.push([n,f,o||{}])},cut=FIG_CUT.includes(c.a)?{cut:FIG_CUTV}:{};
+  const offen=[1,4,6].includes(c.s),kurz=[1,2,4].includes(c.p);   // offene Schuhe bzw. barfuß, kurze Hose oder Rock
   const low=()=>{
-    if(sit)add('c'+w+'1',sk);
-    if(c.k&&c.s!==6||c.k&&c.s===6)add('o'+w+sit+c.k);
+    if(kurz||offen)add('c'+w+sit,sk);
+    if(offen)c.k&&c.s!==6?add('o'+w+sit+'0'):add('f'+w+sit,sk);
+    if(c.k)add('o'+w+sit+c.k);
     if(c.s!==6)add('s'+w+sit+c.s);
-    add('p'+w+sit+c.p,pc,sit&&c.p===4?{sx:1.2}:{});
+    add('p'+w+sit+c.p,pc);
   };
-  const lang=[3,5,6,7].includes(c.t); // lange Ärmel: darunter keine Haut, sonst blitzt sie zwischen Arm und Körper durch
-  if(sit)add('k'+w+'0',sk,{lo:lang?-1.4:-5.7});
-  else{add('k'+w+li,sk,{hi:w?-6.2:-6.9});add('k'+w+li,sk,{lo:lang?-1.4:w?-4.95:-5.4})}
+  add('k'+w+li,sk);
   if(!sit)low();
+  add('n'+w+c.t,c.t===7?'#ffffff':tc);
   add('m'+w+li,sk);
   add('g'+g+m,sk);
-  add('t'+w+li+c.t,c.t===7?null:tc);if(c.t===7)add('u'+w+li,tc);
+  add('t'+w+li+c.t,c.t===7?'#ffffff':tc);if(c.t===7)add('u'+w+li,tc);
   if(sit)low();
   add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,c.h===7&&c.c>6?CH_HAIR[0]:hc,oh?{br:.24}:{});
-  if(c.g)add(c.g===1?'b1'+g:c.g===3?'b3'+g+m:'b'+c.g+g+'0',hc);
-  if(c.h!==7)add('h'+c.h,hc,Object.assign({sh:1},cut));
-  if(c.i)add('i'+c.i);
+  if(c.g)add('b'+c.g+g+(c.g===3?m:0),hc);
+  if(c.h!==7){add('h'+z+c.h,hc,Object.assign({sh:1},cut));add('xh'+z+c.h,null,Object.assign({glanz:1},cut))}
+  if(c.i)add('i'+z+c.i);
   if(c.a>2)add('a'+c.a,FIG_TINT.includes(c.a)?uc:null);
+  if(oh)add('m'+w+li,sk,{lo:FIG_OHV[w]});   // Hände vor den Haaren
   return L;
 }
 function figDraw(cv,L,box){
@@ -160,7 +165,7 @@ function figDraw(cv,L,box){
     const sx=o.sx||1,X=(t[0]*sx-box[0])*k,Y=(box[1]+box[3]-t[1])*k,w=t[2]*sx*k,h=t[3]*k;
     const x0=Math.max(0,Math.floor(X)),y0=Math.max(0,Math.floor(Y)),x1=Math.min(W,Math.ceil(X+w)),y1=Math.min(H,Math.ceil(Y+h));
     if(x1<=x0||y1<=y0)return;
-    if(!f&&!o.cut&&o.lo==null&&o.hi==null){x.drawImage(e.im,X,Y,w,h);return}
+    if(!f&&!o.cut&&!o.glanz&&o.lo==null&&o.hi==null){x.drawImage(e.im,X,Y,w,h);return}
     const R=[x0,y0,x1-x0,y1-y0];
     y.globalCompositeOperation='source-over';y.imageSmoothingQuality='high';y.clearRect(...R);y.drawImage(e.im,X,Y,w,h);
     if(f){y.globalCompositeOperation='multiply';y.fillStyle=figCol(n,f);y.fillRect(...R);y.globalCompositeOperation='destination-in';y.save();y.beginPath();y.rect(...R);y.clip();y.drawImage(e.im,X,Y,w,h);y.restore()}
@@ -183,12 +188,13 @@ function figDraw(cv,L,box){
       [-1,1].forEach(d=>{x.save();x.translate(mx+d*q,my);x.rotate(d*o.br);x.translate(-mx-d*q,-my);const a=d<0?x0:mx,b=d<0?mx:x1;x.beginPath();x.rect(a,y0-h,b-a,R[3]+2*h);x.clip();x.drawImage(A,...R,...R);x.restore()});
       return;
     }
-    x.drawImage(A,...R,...R);
+    if(o.glanz)x.globalCompositeOperation='lighter';   // Glanz der Haare liegt als Licht obendrauf
+    x.drawImage(A,...R,...R);x.globalCompositeOperation='source-over';
   });
 }
-/* Haare, Bärte und Haut sind in den Bildern abgedunkelt (Glanz bleibt erhalten), dafür wird die Farbe aufgehellt */
+/* Die Bilder sind etwas abgedunkelt (Glanz bleibt erhalten), dafür wird die Farbe aufgehellt (gleiche Werte wie in pack3.py) */
 function figCol(n,f){
-  const q=/^[hrb]/.test(n)?1.35:/^[gkmc]/.test(n)?1.14:0;if(!q)return f;
+  const q=/^[hrb]/.test(n)?1.18:/^[gkmcftupn]/.test(n)?1.12:0;if(!q)return f;
   return 'rgb('+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(f.substr(i,2),16)*q))).join(',')+')';
 }
 function figPaint(cv){
@@ -332,7 +338,7 @@ function podiumHTML(idx,vals,unit){   // idx = Plätze in G.ents; bei Duellen st
   const pl=idx.slice(0,3),ord=pl.length>2?[pl[1],pl[0],pl[2]]:pl.length>1?[pl[1],pl[0]]:[pl[0]];
   const rank=i=>{let r=1;for(const j of idx){if(vals[j]===vals[i])return r;r++}return r};
   const t=podTimes(pl.length);
-  return `<div class="podi" onclick="podSkip(this)">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}" style="--d:${t[pos]}s">${pos===0?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${fig(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(G.ents[i].name)}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
+  return `<div class="podi" onclick="podSkip(this)">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${r}" style="--d:${t[pos]}s">${r===1?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${fig(i,r===1?'cheer':r===2?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(G.ents[i].name)}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
 }
 /* Das eigene Profil spielt immer mit (nur „Ein Gerät“): Profilname steht als Spieler 1 in S.names.
    Steht dort noch ein Standardname, wird er ersetzt; fehlt das Profil, kommt es nach vorne; steht es weiter hinten, rückt es nach vorne. */
