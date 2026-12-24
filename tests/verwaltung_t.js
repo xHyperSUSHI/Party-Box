@@ -34,7 +34,7 @@ const Z=()=>JSON.parse(fs.readFileSync(dir+'/relay/zahlen.json','utf8')).d,tun=(
  WER=ICH;ok((await tun({was:'sperren',id:'0'.repeat(32)},{Origin:'https://boese.example'})).s===403&&(await tun({},{'Content-Type':'text/plain'})).s===403&&(await req('/tun')).s===403,'Fremde Seiten können nichts auslösen');
  for(const p of ['/css/bild/../../server/konten.js','/server/konten.js','/css/fonts/..%2f..%2fCLAUDE.md','/CLAUDE.md'])ok((await req(p)).s===404,'Nicht abrufbar: '+p);
  await down('verwaltung');await verwUp('');WER='';ok((await req('/daten')).s===403,'Ohne eingetragenen Besitzer bleibt alles zu');WER=ICH;await down('verwaltung');await verwUp(ICH);
- let r=await req('/daten');ok(r.j.konten.length===0&&r.j.meld.length===0&&!Object.keys(r.j.tage).length&&Object.keys(r.j.spiele).length===20&&r.j.spiele.arsch==='Arschkarte','Leerer Stand, Spielnamen kommen aus dem Spiel');
+ let r=await req('/daten');ok(r.j.konten.length===0&&r.j.meld.length===0&&!Object.keys(r.j.tage).length&&Object.keys(r.j.spiele).length===21&&r.j.spiele.arsch==='Arschkarte','Leerer Stand, Spielnamen kommen aus dem Spiel');
 
  console.log('== Zählung ==');
  ok((await ws({k:'cnt',l:[{e:'r',d:heute},{e:'s',g:'arsch',n:4,o:1,d:heute},{e:'f',g:'arsch',n:4,o:1,d:heute}]})).ok,'Angenommen');
