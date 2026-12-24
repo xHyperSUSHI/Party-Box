@@ -48,12 +48,13 @@ function szOf(q){
   if(q.j)return {t:'zeit',y:q.j[0],r:q.j[1],n:q.j[2]};   // erzeugte Fragen: v Jahre nach (r=1) oder vor (r=-1) dem Jahr y
   if(m=t.match(/^Was ergibt (\d+) × (\d+)\?$/))return {t:'zahl',k:'mal',m:[+m[1],+m[2]]};
   if(m=t.match(/^Wie viele Ziffern hat (?:die Zahl 2 hoch )?(\d+)/)){let z=1n;for(let i=1n;i<=BigInt(m[1]);i++)z*=/ 2 hoch /.test(t)?2n:i;return {t:'zahl',k:'ziffern',z:String(z)}}
+  const mehr=szMehr(q,t);if(mehr)return mehr;
   const art=arArt(q),alt=/^Wie alt wurde/.test(t);
   if((art==='menge'&&!SZMASS.test(q[2])||alt||/Schaltjahr\?$/.test(t))&&Number.isInteger(a)&&a>1&&a<=700){const f=ARZ.find(z=>t.startsWith(z[0]));return {t:'zahl',k:f?f[1]:'punkt'}}
   return null;
 }
 /* Dauer der Auflösung in Sekunden: Karten und lange Zählungen brauchen etwas länger */
-const szDauer=s=>s.t==='land'?(s.w.length>12?4.6:3.8):s.t==='welt'||s.t==='erde'?5:3.2;
+const szDauer=s=>s.t==='land'?(s.w.length>12?4.6:3.8):s.t==='welt'||s.t==='erde'?5:s.t==='rechen'||s.t==='licht'?4:3.2;
 
 /* ---------- Karte ---------- */
 const KPAK={};
@@ -141,9 +142,9 @@ erde(d,W,H){
 },
 weg(d,W,H){
   const [a,b]=d.s.p,w=kwinkel(a,b),c=kbogen(a,b,.5),T=kugel(c,1,0,0),A=T(a),B=T(b),mx=Math.max(Math.abs(A[0]),Math.abs(B[0])),my=Math.max(Math.abs(A[1]),Math.abs(B[1]));
-  const R=Math.min(Math.max(Math.min((W/2-58)/mx,(H/2-44)/my),H/2-14),40000),cx=W/2,cy=H/2,P=kugel(c,R,cx,cy);
+  const R=Math.min(Math.max(Math.min((W/2-58)/mx,(H/2-(d.s.x?60:44))/my),H/2-14),40000),cx=W/2,cy=H/2-(d.s.x?14:0),P=kugel(c,R,cx,cy);
   const de=w<.2?kdat('DE').map(e=>kpfad(e,P)):null,ch=d.s.z?kdat('CH').map(e=>kpfad(e,P)):null,E=kdat('land').map(e=>[e,kpfad(e,P)]).filter(z=>z[1]&&z[1].b[2]>0&&z[1].b[0]<W&&z[1].b[3]>0&&z[1].b[1]<H);
-  const grund=kfest(W,H,x=>{kgrund(x,W,H,P,R,cx,cy);E.forEach(z=>kland(x,z[1],KFA.land));if(de)de.forEach(e=>{if(e){x.strokeStyle='rgba(32,38,74,.55)';x.lineWidth=.7;x.stroke(e.o)}});if(ch)ch.forEach(e=>{if(e){kland(x,e,'#6b5f93',.6)}});x.restore();});
+  const grund=kfest(W,H,x=>{kgrund(x,W,H,P,R,cx,cy);E.forEach(z=>kland(x,z[1],KFA.land));if(de)de.forEach(e=>{if(e){x.strokeStyle='rgba(32,38,74,.55)';x.lineWidth=.7;x.stroke(e.o)}});if(d.s.b)kdat('DE').forEach((e,i)=>e.n===d.s.b&&de[i]&&kland(x,de[i],'#8d7be0',1));if(ch)ch.forEach(e=>{if(e){kland(x,e,'#6b5f93',.6)}});x.restore();});
   const pa=P(a),pb=P(b);let t=null,gt=[];
   const strich=(x,t1,f,br,ds)=>{x.beginPath();const n=60;for(let i=0;i<=n;i++){const p=P(kbogen(a,b,t1*i/n));i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.strokeStyle=f;x.lineWidth=br;x.lineCap='round';x.setLineDash(ds||[]);x.stroke();x.setLineDash([])};
   return (x,k,n)=>{
@@ -152,11 +153,13 @@ weg(d,W,H){
       const lb=E.map(([e,q])=>[e,q,P(e.m)]).filter(z=>z[1].g>60&&z[2][2]).sort((p,q)=>q[1].g-p[1].g).slice(0,9);t.push(...lb.map(z=>ktext(x,z[0].n,z[2][0],z[2][1],W,H,o,{s:10.5,f:'rgba(247,242,234,.55)'})))}
     grund(x);
     t.slice(2).forEach(f=>f&&f());
+    if(d.s.x&&!(k>0))return;   // hier würden Ziel und Strecke die Antwort verraten
     strich(x,1,'rgba(255,255,255,.35)',1.5,[3,6]);if(k>0)strich(x,k,KFA.an,5);
     [pa,pb].forEach((p,i)=>{x.beginPath();x.arc(p[0],p[1],7,0,7);x.fillStyle='#1c1204';x.fill();x.beginPath();x.arc(p[0],p[1],5,0,7);x.fillStyle=i&&k<1?'#fff':KFA.an;x.fill()});
     if(k>0&&k<1){const p=P(kbogen(a,b,k));kpunkt(x,[p[0],p[1],true],'#fff')}
     t.slice(0,2).forEach(f=>f&&f());
     if(n>0){x.globalAlpha=n;gt.forEach(([p,f])=>{x.beginPath();x.arc(p[0],p[1],4,0,7);x.fillStyle='#d5c9df';x.fill();x.lineWidth=1.5;x.strokeStyle='#1c1204';x.stroke();if(f)f()});x.globalAlpha=1}
+    if(d.s.x)szFuss(x,d.s.x,W,H,n);
   };
 },
 fluss(d,W,H){

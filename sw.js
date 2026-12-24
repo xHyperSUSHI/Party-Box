@@ -73,6 +73,7 @@ const ASSETS=[
   'js/03-vergleiche.js',
   'js/03-karte-daten.js',
   'js/03-szenen.js',
+  'js/03-szenen-mehr.js',
   'js/04-info.js',
   'js/05-woerter-twists.js',
   'js/05-familienmodus.js',

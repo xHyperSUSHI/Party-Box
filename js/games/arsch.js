@@ -147,7 +147,7 @@ function arLeiste(q,sp,gs,best){
   const L=gs.map((g,i)=>({i,g})).filter(o=>o.g!=null).map(o=>Object.assign(o,{x:pz(o.g),out:o.g>to?'▶':o.g<from?'◀':''})).sort((p,r)=>p.x-r.x),n=L.length,two=n>5,step=two?2:1,gap=20;
   for(let r=0;r<step;r++){const R=L.filter((_,k)=>k%step===r);R.forEach((o,k)=>{o.r=r;o.p=Math.max(4,o.x,k?R[k-1].p+gap:0)});for(let k=R.length-1,mx=96;k>=0;k--){R[k].p=Math.min(R[k].p,mx);mx=R[k].p-gap}}
   const stepT=Math.min(.45,2/Math.max(1,n)),at=still?0:.3+n*stepT+.4,up=szDauer(sp),end=still?0:at+up,pa=pz(a),seq=shuffle(L.map((_,k)=>k)),T=`animation-duration:${up}s;animation-delay:${at.toFixed(2)}s`;
-  const unten=two?164:n>0?148:52,y0=52,ch=two?46:0,u=q[2]&&q[2]!=='Jahr'?q[2]:'',f=v=>q[2]==='Jahr'?String(v):fmt(v);
+  const unten=two?164:n>0?148:52,y0=52,ch=two?46:0,u=q[2]&&q[2]!=='Jahr'?q[2]:'',f=v=>q[2]==='Jahr'?String(v):Math.abs(v)>=1e9?fmt(+(v/1e9).toPrecision(3))+' Mrd.':Math.abs(v)>=1e6?fmt(+(v/1e6).toPrecision(3))+' Mio.':fmt(v);
   const d={s:sp,a,f:from,to,at:+at.toFixed(2),up:still?0:up,u,g:['weg','flaeche'].includes(sp.t)&&n<=5?L.map(o=>[S.P[o.i],o.g]):[]};
   const big=fmt(a,dec(a)).length+u.length>11;
   return {from,at,end,up,html:`<canvas class="szc" data-sz="${esc(JSON.stringify(d))}" style="height:${AR_H-unten}px" aria-hidden="true"></canvas>
