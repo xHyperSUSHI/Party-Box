@@ -9,32 +9,70 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Party Box</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:#17111f;color:#f7f2ea;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
-main{width:100%;max-width:360px}
-img{width:76px;height:76px;border-radius:18px}
-h1{margin:14px 0 6px;font-size:28px;letter-spacing:-.5px}
-p{margin:0 0 18px;color:#b9adc6;line-height:1.45}
-input,button{width:100%;font:inherit;border-radius:14px;padding:15px}
-input{font-size:22px;font-weight:700;letter-spacing:4px;text-align:center;text-transform:uppercase;color:#f7f2ea;background:#251c31;border:1.5px solid #43364f}
-input::placeholder{color:#7d7090}
-button{margin-top:12px;font-size:18px;font-weight:800;border:0;color:#1c1204;background:#f0b63f;cursor:pointer}
-#m{min-height:44px;margin:14px 0 0;color:#f0b63f}
+@font-face{font-family:"Red Hat Display";src:url(/css/fonts/red-hat-display.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Red Hat Text";src:url(/css/fonts/red-hat-text.woff2) format("woff2");font-weight:300 700;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:#17111f;color:#f7f2ea;font:500 16px/1.4 "Red Hat Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.s{background:radial-gradient(75vmin 82vmin at 50% 30%,#6d3a2c 0%,#3a2136 45%,rgba(23,17,31,0) 100%) no-repeat #17111f}
+main{display:flex;flex-direction:column;width:100%;max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+section{display:flex;flex-direction:column;flex:1;gap:12px}
+h1,button{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em}
+h1{margin:0;font-size:46px;font-weight:900;line-height:1.1;text-align:center}
+p{margin:0;color:#b9adc6;text-align:center;font-size:15px}
+p b{color:#f7f2ea}
+.hero{flex:1 1 0;min-height:90px;max-height:340px;width:100%;object-fit:contain}
+.lead{font-size:17px;margin:-4px 0 auto}
+button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;font-size:18px;font-weight:800;border:0;border-radius:16px;color:#1c1204;background:#f0b63f;cursor:pointer}
+button.b2{background:#352a44;color:#f7f2ea}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:2px solid #f0b63f;outline-offset:2px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.or{display:flex;align-items:center;gap:12px;color:#b9adc6;font-size:15px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#43364f}
+label{display:block;color:#b9adc6;font-size:15px}
+input{display:block;width:100%;height:56px;margin-top:6px;padding:0 16px;font:600 18px "Red Hat Text",system-ui,sans-serif;color:#f7f2ea;background:#17111f;border:1.5px solid #43364f;border-radius:14px}
+input::placeholder{color:#8f829c}
+#c{text-transform:uppercase}
+#c::placeholder{text-transform:none}
+.r{display:flex;gap:8px;align-items:flex-end}.r label{flex:1;min-width:0}.r button{width:auto;height:56px;padding:0 20px;font-size:17px}
+.card{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:20px;background:#251c31}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:4px}.top h1{font-size:28px}.top button{width:46px;height:46px;border-radius:14px;background:#251c31;color:#f7f2ea}
+.m{min-height:22px;color:#f0b63f;text-align:center}
+.end{margin-top:auto;padding-top:14px}
+@media (max-height:600px){h1{font-size:36px}section{gap:9px}button{height:52px}}
 </style>
 </head>
-<body>
+<body class="s">
 <main>
-<img src="/icon-192.png" alt="">
-<h1>Privates Spiel</h1>
-<p>Öffne den Link, den du bekommen hast, oder scanne den QR-Code beim Gastgeber. Du kannst den Code auch hier eingeben.</p>
-<form id="f"><input id="c" aria-label="Code" placeholder="CODE" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button>Freischalten</button></form>
-<p id="m" role="status"></p>
+<section id="s1">
+<img class="hero" src="/css/bild/hero.webp" alt="" onerror="this.style.visibility='hidden'">
+<h1>Party Box</h1>
+<p class="lead">Privates Spiel für Familie und Freunde</p>
+<p class="m" id="m" role="status"></p>
+<button id="an" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20q1.200-5.500 7.500-5.500t7.500 5.500"/></svg>Anmelden</button>
+<div id="od" class="or" hidden>oder mit Einladung</div>
+<form id="f" class="r"><label>Code aus der Einladung<input id="c" placeholder="8 Zeichen" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label><button class="b2">Öffnen</button></form>
+<p>Mit dem Einladungslink oder dem QR-Code vom Gastgeber bist du direkt drin, auch ohne Account.</p>
+</section>
+<section id="s2" hidden>
+<div class="top"><button id="zu" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Anmelden</h1></div>
+<p style="text-align:left;font-size:16px">Danach ist alles da: deine Figur, deine Siege und deine Fragen.</p>
+<div id="pk"><button id="pb" type="button"><svg viewBox="0 0 24 24"><circle cx="8" cy="14.500" r="4"/><path d="M11 11.500L19.500 3M16 6.500l3 3"/></svg>Mit Passkey anmelden</button>
+<p style="margin:10px 0 14px">Mit Face ID, Touch ID oder Fingerabdruck</p><div class="or">oder mit Passwort</div></div>
+<form id="g" class="card"><label>Dein Name<input id="n" maxlength="16" autocomplete="username" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+<label>Passwort<input id="p" type="password" maxlength="100" autocomplete="current-password" enterkeyhint="go"></label><button class="b2">Anmelden</button></form>
+<p class="m" id="m2" role="status"></p>
+<p class="end"><b>Passwort vergessen?</b><br>Sag der Person Bescheid, die dich eingeladen hat.</p>
+<p><b>Noch kein Account?</b><br>Den bekommst du nur mit einer Einladung.</p>
+</section>
 </main>
 <script>
-/* Diese Seite sieht, wer noch nicht freigeschaltet ist (server/Caddyfile). /f/CODE schaltet frei; ein Raum-Code hinter # bleibt dabei erhalten. */
-const m=document.getElementById('m'),c=document.getElementById('c');
-if(location.pathname.startsWith('/f/'))m.textContent='Dieser Code stimmt nicht (mehr). Frag nach dem aktuellen Link.';
-document.getElementById('f').addEventListener('submit',e=>{
+/* Diese Seite sieht, wer noch nicht freigeschaltet ist (server/Caddyfile). /f/CODE schaltet frei; ein Raum-Code hinter # bleibt dabei erhalten.
+   Anmelden läuft über den Account-Dienst (server/konten.js); danach lässt der Server dieses Gerät auch ohne Familien-Link ins Spiel. */
+const $=i=>document.getElementById(i),m=$('m'),c=$('c'),alt=location.pathname.startsWith('/f/');
+if(alt)m.textContent='Dieser Code stimmt nicht (mehr). Frag nach dem aktuellen Link.';
+$('f').addEventListener('submit',e=>{
   e.preventDefault();
   const v=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(v.length===5)m.textContent='Das ist ein Raum-Code. Scanne zuerst den QR-Code beim Gastgeber, der schaltet dich frei.';
@@ -42,6 +80,28 @@ document.getElementById('f').addEventListener('submit',e=>{
   else if(location.pathname==='/f/'+v)m.textContent='Dieser Code stimmt nicht. Frag nach dem aktuellen Link.';
   else location.href='/f/'+v+location.hash;
 });
+const show=on=>{$('s1').hidden=on;$('s2').hidden=!on;document.body.className=on?'':'s';scrollTo(0,0)};
+$('an').onclick=()=>show(true);$('zu').onclick=()=>show(false);
+/* Anmelden erst zeigen, wenn der Account-Dienst wirklich läuft (setup.sh) */
+fetch('/konto/status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(j=>{if(j.ok)$('an').hidden=$('od').hidden=false}).catch(()=>{});
+const ERR={falsch:'Name oder Passwort stimmt nicht.',zuviel:'Zu viele Versuche. Warte eine Viertelstunde.',gesperrt:'Dieser Account ist gesperrt.',unbekannt:'Zu diesem Passkey gibt es keinen Account mehr.'};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+const post=async(w,o)=>{
+  let r,j;try{r=await fetch('/konto/'+w,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});j=await r.json()}catch(e){throw Error('Keine Verbindung. Versuch es gleich nochmal.')}
+  if(!j.ok)throw Error(ERR[j.err]||'Das hat nicht geklappt. Versuch es nochmal.');return j;
+};
+const ua=navigator.userAgent,dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Gerät';
+const run=async f=>{   // Knöpfe sperren, Fehler anzeigen, danach ins Spiel
+  const b=document.querySelectorAll('#s2 button');b.forEach(x=>x.disabled=true);$('m2').textContent='';
+  try{await f();history.replaceState(null,'','/'+location.hash);location.reload()}
+  catch(e){$('m2').textContent=e.name==='NotAllowedError'?'Abgebrochen. Hast du hier keinen Passkey, nimm dein Passwort.':e instanceof DOMException?'Der Passkey klappt hier nicht. Nimm dein Passwort.':e.message;b.forEach(x=>x.disabled=false)}
+};
+if(!window.PublicKeyCredential)$('pk').hidden=true;
+$('pb').onclick=()=>run(async()=>{
+  const s=await post('start',{art:'rein'}),k=await navigator.credentials.get({publicKey:{challenge:un(s.c),userVerification:'required',timeout:120000}}),r=k.response;
+  await post('rein',{c:s.c,id:b64(k.rawId),cd:b64(r.clientDataJSON),ad:b64(r.authenticatorData),sig:b64(r.signature),d:dev});
+});
+$('g').addEventListener('submit',e=>{e.preventDefault();if(!$('n').value.trim()||!$('p').value){$('m2').textContent='Bitte Name und Passwort eintragen.';return}run(()=>post('rein',{n:$('n').value,pw:$('p').value,d:dev}))});
 </script>
 </body>
 </html>

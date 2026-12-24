@@ -33,7 +33,7 @@ const raw=(hello,origin)=>new Promise(res=>{const w=new WebSocket('ws://127.0.0.
 
  console.log('== Spiel über den Dienst ==');
  const b=await chromium.launch({args:['--no-sandbox']});
- const mk=async(l,h)=>{const c=await b.newContext({...devices['iPhone 13']});const p=await c.newPage();p.on('pageerror',e=>errs.push(l+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/WebSocket|favicon/.test(m.text()))errs.push(l+': '+m.text())});await p.goto(URL+(h||''));await p.waitForSelector('#app .screen');return p};
+ const mk=async(l,h)=>{const c=await b.newContext({...devices['iPhone 13']});const p=await c.newPage();p.on('pageerror',e=>errs.push(l+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!m.location().url.includes('/konto/')&&!/WebSocket|favicon/.test(m.text()))errs.push(l+': '+m.text())});await p.goto(URL+(h||''));await p.waitForSelector('#app .screen');return p};
  const H=await mk('Host');ok(await H.evaluate(()=>RELAY),'Eigener Dienst wird benutzt');
  await H.evaluate(()=>onlineMenu());await H.fill('#myn','Anna');await H.evaluate(()=>netHostStart());
  await H.waitForFunction(()=>NET.on&&NET.host&&NET.code,null,{timeout:8000}).catch(async e=>{console.log(await H.evaluate(()=>document.body.innerText.slice(0,300)));throw e});const code=await H.evaluate(()=>NET.code);

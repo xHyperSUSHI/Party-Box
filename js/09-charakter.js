@@ -276,7 +276,7 @@ function profEdit(){
     <button class="sec" onclick="chRand()">${ic('dice')} Zufällig</button></div>
    <div class="mode2 chtabs">${tabs.map(([t,l])=>`<button class="${t===tab?'':'sec'} sg" onclick="chTab('${t}')">${l}</button>`).join('')}</div>
    <div class="card">${[...CH_ORDER].map(k=>CH_PARTS.find(p=>p[0]===k)).filter(p=>p[3]===tab).map(part).join('')}</div>
-   <p class="sm">${me?'Dein Profil bleibt auf diesem Gerät. Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
+   <p class="sm">${me?(K&&!K.out?'Dein Profil ist in deinem Account und auf allen deinen Geräten gleich.':'Dein Profil bleibt auf diesem Gerät.')+' Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
    <button class="chsave" onclick="profSave()">Speichern</button></div></div>`);
 }
 function profCancel(){const b=PED&&PED.back;PED=null;profBack(b)}
