@@ -76,7 +76,7 @@ runHuelle('finish');
   if(!NET.host){RUNHP=pi;if(runGeht()&&go&&go.rn)runMerk('hand',[pi,msg,{rn:go.rn},pr,tag])}
   return f.apply(this,arguments);
 }}
-{const f=window.setLive;window.setLive=function(v){f(v);if(!v&&!RUNEND)runClear()}}   // zurück im Menü: Die Runde ist vorbei
+{const f=window.setLive;window.setLive=function(v){f(v);if(v)RUNHP=null;else if(!RUNEND)runClear()}}   // zurück im Menü: Die Runde ist vorbei
 ['click','pointerup','input'].forEach(t=>document.addEventListener(t,runBald));
 setInterval(()=>{if(RUN)runSave()},2000);
 addEventListener('pagehide',()=>{if(RUN)runSave()});
@@ -101,8 +101,9 @@ function runLos(r){
   RUNW=null;
   try{
     const jetzt=Date.now(),weg=jetzt-r.t,frist=ms=>Math.max(3000,ms);
-    G=runAus(r.g,r.id,r.opt);RUNHP=r.hp;PUBN=r.pf;
+    G=runAus(r.g,r.id,r.opt);
     if(!runEnde(r))setLive(true);
+    RUNHP=r.hp;PUBN=r.pf;
     if(NET.host){NET.inGame=true;NET.setup=false;NET.scr=null}
     ACT=r.act;WAITF=null;WAIT=r.w||'';PERM=ACT==null&&PERMS[r.pf]?PERMS[r.pf]():null;
     const a=(r.a||[]).slice();if(r.f==='hand')a[2]=window[a[2].rn];
