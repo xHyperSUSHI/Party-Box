@@ -16,6 +16,14 @@
 .spr{display:flex;gap:10px;margin-top:14px}.spr>div{flex:1;min-width:0}
 .spr .spi{display:grid;place-items:center;height:54px;font-size:40px;line-height:1}.spr .big{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
 .slfg input.txt{margin-top:0}
+/* Rundenende: Der Haupt-Knopf klebt unten im Bild, bis man an seiner Stelle ist. Dafür dürfen .two und .late hochkant keine eigenen Kästen sein;
+   das verzögerte Einblenden (--d) übernehmen die Kinder. Mitspieler ohne Bedienrecht sehen ihn nur an seiner normalen Stelle. */
+.two .late:not(.sb,.card){display:contents}.two .late:not(.sb,.card)>*{animation:in .5s var(--d) both}
+.two:not(.setup)>div>button:not(.sec),.two .late>button:not(.sec),.fin{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 0 0 6px var(--bg),0 -14px 22px 6px var(--bg)}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;border-radius:14px;background:var(--bg)}.fin button{margin:0;padding-left:6px;padding-right:6px}.fin button.sec{background:var(--pan)}
+body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{position:static;box-shadow:none}
+@media (max-width:699px),(orientation:portrait){.two:not(.setup),.two:not(.setup)>div{display:contents}}
+@media not all and (any-pointer:fine){.tast{display:none}}
 /* Memory, Drei gewinnt, Käsekästchen, Schiffe: so groß, wie Breite und Höhe es zulassen */
 .mmb{max-width:min(640px,max(280px,calc(100dvh - 300px)))}
 .ttb{max-width:min(520px,max(260px,calc(100dvh - 260px)))}
@@ -32,6 +40,10 @@
  .slfg input.txt{padding:10px 12px;font-size:19px}
  .slfg label{margin:7px 0 3px!important}
  .tast{display:none}
+ .bomb{width:clamp(96px,calc(100dvh - 545px),210px)}.bomb .gi{width:100%;height:auto}
+ .ringw{width:clamp(104px,calc(100dvh - 545px),150px);height:auto;aspect-ratio:1}
+ .pcard{width:min(200px,56vw,calc((100dvh - 400px)*5/7))}button.npk{height:clamp(38px,6.4dvh,58px)}
+ .grule{padding:12px 16px!important}
  .screen:has(>.ttb,>.bsg,>.c4b,>#hg)>.card.ans{padding:12px 16px}.screen:has(>.ttb,>.bsg,>.c4b,>#hg)>.card.ans .big{font-size:25px}.screen:has(>.ttb,>.bsg,>.c4b)>.card.ans>div>.gi{width:52px;height:52px;margin-bottom:0}
  .win+div .sb,.two .sb{margin:7px 0}
 }
@@ -140,7 +152,8 @@
  .lbgrid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 18px}
  .lbgrid .lbcode{flex-direction:row;text-align:left;grid-column:1;padding:10px}.lbgrid .lbcode .qrbox{width:112px;padding:7px}.lbgrid .lbc{text-align:left}.lbc .big{font-size:26px;letter-spacing:3px}
  .lbgrid .lbbtn{grid-column:1;grid-row:2}.lbgrid .lroom{grid-column:2;grid-row:1/3;height:calc(100dvh - 80px);margin-top:8px}
- .two{align-items:start}input.jc+p{display:none}
+ .card:has(>.np) .q{font-size:19px}.screen:has(>.bomb) .big{font-size:22px}.two{align-items:start}.screen:has(>.bomb)>.card{padding:7px 12px!important;margin:4px 0}.screen:has(>.bomb) button{padding:11px!important;margin-top:7px}.screen:has(>.bomb) .q{font-size:21px!important}
+ input.jc+p{display:none}
  .screen>.card.ans>div>.gi,.screen>.card.ans>div:has(>.gi){display:none}.screen>.card.ans .big{font-size:21px!important}
  .screen:has(>#hg+.card){display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}.screen:has(>#hg+.card)>.dsp{grid-column:1/-1}
  input.jc{font-size:22px;padding:5px}.card p{margin-top:6px;margin-bottom:6px}
