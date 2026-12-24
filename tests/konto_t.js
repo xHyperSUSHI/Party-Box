@@ -49,7 +49,30 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
  const adm=(p,m)=>req(p,{port:AP,m:m||'POST'});r=await adm('/passwort?name='+encodeURIComponent('zoé'));const np=(/: (\w{10})\s*$/.exec(r.b)||[])[1];
  ok(np&&(await k('daten',{},c1)).s===401&&(await k('rein',{n:'Zoé',pw:'geheim1234'})).j.err==='falsch'&&(await k('rein',{n:'Zoé',pw:np})).j.ok,'Passwort zurücksetzen: altes weg, alle Geräte abgemeldet, neues gilt');
  ok((await adm('/passwort?name=Wer')).s===404&&(await k('passwort?name=Zoe',{})).s===401,'Verwaltung ist von außen nicht erreichbar');
- let n429=0;for(let i=0;i<14;i++)if((await k('rein',{n:'Doppel',pw:'raten12345'})).s===429)n429++;ok(n429===4&&(await k('rein',{n:'Doppel',pw:'geheim1234'})).s===429,'Passwort raten wird nach 10 Versuchen gebremst');
+ let n429=0;for(let i=0;i<14;i++)if((await k('rein',{n:'Doppel',pw:'raten12345'})).s===429)n429++;ok(n429===4,'Passwort raten wird nach 10 Versuchen gebremst');
+ // Caddy setzt X-Forwarded-For selbst; hier direkt am Dienst, um andere Anschlüsse zu spielen
+ const von=(ip,n,pw)=>req('/konto/rein',{port:KP,b:{n,pw},h:{'X-Forwarded-For':ip}});
+ ok((await von('9.9.9.9','Doppel','geheim1234')).j.ok,'Wer rät, sperrt die Person selbst nicht aus');
+ let g=0;for(let i=0;i<70;i++)if((await von('8.8.8.'+(i>>3),'Doppel','raten12345')).s===429)g++;ok(g>=9,'Raten von vielen Anschlüssen wird insgesamt gebremst');
+ console.log('== Accounts verwalten ==');
+ const sock=dir+'/v.sock',px=require('net').createServer(c=>{const z=require('net').connect(AP,'127.0.0.1');c.on('error',()=>{});z.on('error',()=>{});c.pipe(z).pipe(c)}).listen(sock);
+ const konto=(a,ein)=>new Promise(r=>{const p=spawn('bash',[ROOT+'/server/konto.sh',...a],{env:{...process.env,KONTEN_ADMIN:sock}});let o='';p.stdout.on('data',d=>o+=d);p.stderr.on('data',d=>o+=d);p.on('close',c=>r({c,o}));p.stdin.end(ein||'')});
+ const wurzel=process.getuid()===0;if(!wurzel)console.log('  (konto.sh braucht root, übersprungen)');else{
+ r=await k('neu',{n:'Frau Üb',pw:'geheim1234'},F);let cu=r.ck;let t=await konto(['liste']);ok(t.c===0&&/Zoé {2}angelegt \d\d\.\d\d\.\d{4}/.test(t.o)&&/Frau Üb/.test(t.o)&&/3 Accounts/.test(t.o),'Liste zeigt alle Accounts');
+ t=await konto(['sperren','frau üb']);ok(/gesperrt/.test(t.o)&&(await k('daten',{},cu)).s===401&&(await k('rein',{n:'Frau Üb',pw:'geheim1234'})).j.err==='gesperrt'&&(await req('/',{c:cu})).s===403&&/GESPERRT/.test((await konto(['liste'])).o),'Sperren: überall abgemeldet, kein Anmelden, kein Spiel über den Account');
+ await kDown();await kUp();ok((await k('rein',{n:'Frau Üb',pw:'geheim1234'})).j.err==='gesperrt','Sperre übersteht einen Neustart');
+ await konto(['entsperren','Frau Üb']);r=await k('rein',{n:'Frau Üb',pw:'geheim1234'});cu=r.ck;ok(r.j.ok,'Entsperren');
+ r=await k('rein',{n:'Frau Üb',pw:'geheim1234'});const c3=r.ck;await k('passwort',{pw:'ganzneu1234'},cu);ok((await k('daten',{},cu)).j.ok&&(await k('daten',{},c3)).s===401,'Passwort geändert: andere Geräte sind abgemeldet, dieses nicht');
+ t=await konto(['loeschen','Frau Üb'],'nein\n');ok(t.c===1&&(await k('daten',{},cu)).j.ok,'Löschen ohne Bestätigung passiert nicht');
+ t=await konto(['loeschen','Frau Üb'],'Frau Üb\n');ok(/gelöscht/.test(t.o)&&(await k('daten',{},cu)).s===401&&!f().includes('Frau'),'Löschen entfernt den Account');
+ ok(/gibt es nicht/.test((await konto(['sperren','Wer'])).o)&&(await konto([])).c===1&&(await konto(['sperren','Zoé','x'])).c===1,'Falsche Eingaben werden erklärt')}
+ px.close();
+ console.log('== Volle Platte ==');
+ const voll=dir+'/voll';fs.mkdirSync(voll);if(spawnSync('mount',['-t','tmpfs','-o','size=64k','tmpfs',voll]).status!==0)console.log('  (kleine Platte lässt sich hier nicht anlegen, übersprungen)');
+ else{const VP=18197,v=()=>new Promise(r=>{const p=spawn('node',[ROOT+'/server/konten.js'],{env:{...process.env,KONTEN_LISTEN:''+VP,KONTEN_ADMIN:'',STATE_DIRECTORY:voll},stdio:['ignore','pipe','ignore']});p.stdout.once('data',()=>setTimeout(()=>r(p),150))}),vk=(w,b,c)=>req('/konto/'+w,{port:VP,b,c,h:{'X-Frei':'1'}});
+  let p=await v();try{const c=(await vk('neu',{n:'Eng',pw:'geheim1234'})).ck;await vk('speichern',{rev:0,op:'A'.repeat(22),data:{x:'a'.repeat(34000)}},c);const s=await vk('speichern',{rev:1,op:'B'.repeat(22),data:{x:'b'.repeat(34000)}},c);
+   ok(s.s===500&&(await vk('daten',{},c)).j.data.x[0]==='a','Platte voll: Speichern meldet den Fehler, der alte Stand gilt weiter');p.kill();await sleep(200);p=await v();const d=await vk('daten',{},c);ok(d.j&&d.j.rev===1&&d.j.data.x.length===34000&&!fs.readdirSync(voll+'/k').some(x=>/neu$/.test(x)),'Nach Neustart ist der Account vollständig da');
+  }finally{p.kill();await sleep(100);spawnSync('umount',[voll])}}
 
  console.log('== Sicherung ==');
  const S=dir+'/sicherung',sich=()=>spawnSync('bash',[ROOT+'/server/sicherung.sh'],{env:{...process.env,KONTEN_DIR:DATA,STATE_DIRECTORY:S},encoding:'utf8'});fs.mkdirSync(S);
@@ -101,17 +124,23 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
  await M.evaluate(()=>{clearHist();return kSync()});await A.evaluate(()=>kSync());ok(!(await st(A)).kn&&!(await st(M)).kn,'Verlauf zurücksetzen gilt überall');
  await A.evaluate(()=>{mark('q','spaeter')});await spiel(A,1);await A.reload();await fertig(A);ok((await st(A)).a.arsch.n===13,'Neu laden: nichts doppelt');
 
+ // Sicherung zurückgespielt: Server steht wieder auf einem älteren Stand
+ {const kf=fs.readdirSync(DATA+'/k').find(x=>fs.readFileSync(DATA+'/k/'+x,'utf8').includes('"n":"Ben"')),alt=fs.readFileSync(DATA+'/k/'+kf);
+ await spiel(A,400);await A.evaluate(()=>kSync());await M.evaluate(()=>kSync());await spiel(M,400);await M.evaluate(()=>{ownSet([{q:'Nach der Sicherung?',a:'klar',w:''}].concat(ownGet()));return kSync()});
+ await kDown();fs.writeFileSync(DATA+'/k/'+kf,alt);await kUp();for(const p of [A,M,X,A,M])await p.evaluate(()=>kSync());const z=await Promise.all([A,M,X].map(st));
+ ok(z.every(s=>s.a.arsch.n===15&&s.own.some(q=>q.a==='klar')),'Ältere Sicherung zurückgespielt: nichts fehlt, nichts doppelt ('+z.map(s=>s.a.arsch.n)+')');
+ await spiel(X,400);for(const p of [X,A,M])await p.evaluate(()=>kSync());ok((await Promise.all([A,M,X].map(st))).every(s=>s.a.arsch.n===16),'Danach zählt alles normal weiter');}
  console.log('== Name, Profil, Geräte ==');
  await A.evaluate(()=>{profOpen('konto')});await A.fill('#pfn','Doppel');await A.evaluate(()=>profSave());await A.waitForSelector('.khero');await wait(A,()=>!KBUSY&&profGet().n==='Ben');ok((await st(A)).n==='Ben','Umbenennen in einen vergebenen Namen: bleibt beim alten');
  await A.evaluate(()=>{profOpen('konto')});await A.fill('#pfn','Benni');await A.evaluate(()=>profSave());await wait(A,()=>K.n==='Benni'&&!KBUSY);await M.evaluate(()=>kSync());
- ok(await M.evaluate(()=>profGet().n==='Benni'&&stGet()['n:benni'].g.arsch.n===13&&!stGet()['n:ben']&&S.names[0]==='Benni'),'Neuer Name samt Statistik auf dem anderen Gerät');
- await A.evaluate(()=>kontoScreen());await fertig(A);await sleep(300);ok(/Dieses Gerät/.test(await text(A))&&/Mac/.test(await text(A))&&/23 Spiele, 12 Siege/.test(await text(A)),'Profil zeigt Statistik und Geräte');await shot(A,'profil');
+ ok(await M.evaluate(()=>profGet().n==='Benni'&&stGet()['n:benni'].g.arsch.n===16&&!stGet()['n:ben']&&S.names[0]==='Benni'),'Neuer Name samt Statistik auf dem anderen Gerät');
+ await A.evaluate(()=>kontoScreen());await fertig(A);await sleep(300);ok(/Dieses Gerät/.test(await text(A))&&/Mac/.test(await text(A))&&/29 Spiele, 15 Siege/.test(await text(A)),'Profil zeigt Statistik und Geräte');await shot(A,'profil');
  for(const [w,h] of [[320,568],[375,667],[390,664]]){await A.setViewportSize({width:w,height:h});for(const s of ['kontoScreen(true)','kZugang()',"kInfo('kontoScreen()')","kLogin('home()')","kNeu('home()')",'kFertig(false)','startScreen()','home()']){await A.evaluate(s);await sleep(60);const o=await A.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,document.querySelector('.start')?document.documentElement.scrollHeight-innerHeight:0]);if(o[0]>0||o[1]>1)ok(false,`${s} passt nicht auf ${w}×${h}: `+o)}}
  ok(true,'Alle Account-Seiten in drei iPhone-Größen geprüft');await A.setViewportSize({width:390,height:664});
  for(const [s,n] of [['kZugang()','zugang'],["kInfo('kontoScreen()')",'daten'],['home()','uebersicht']]){await A.evaluate(s);await shot(A,n)}
  for(const [w,h] of [[320,568],[375,667],[390,664]]){const L=await mk('Sperre','/',{viewport:{width:w,height:h}});await L.waitForLoadState('networkidle');ok(await L.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.hero').naturalWidth>0),`Sperrseite passt ohne Scrollen auf ${w}×${h}`);await L.context().close()}
- await A.evaluate(()=>kontoScreen());await fertig(A);await sleep(300);await A.evaluate(()=>kWeg(KD.ses.find(s=>s.d==='Mac').i));await wait(A,()=>!KBUSY&&KD.ses.every(s=>s.d!=='Mac'));await M.evaluate(()=>kSync());ok(await M.evaluate(()=>K.out===true&&stGet()['n:benni'].g.arsch.n===13),'Mac aus der Ferne abgemeldet, sein Stand bleibt liegen');
- await M.evaluate(()=>{statRecord('Benni','arsch',{w:1,p:1});kLogin('startScreen()')});await M.fill('#kp','bens-passwort');await M.click('.card button');await M.waitForSelector('.start');await fertig(M);await A.evaluate(()=>kSync());ok(await M.evaluate(()=>stGet()['n:benni'].g.arsch.n)===14&&await A.evaluate(()=>stGet()['n:benni'].g.arsch.n)===14,'Wieder angemeldet: nur das neue Spiel kommt dazu');
+ await A.evaluate(()=>kontoScreen());await fertig(A);await sleep(300);await A.evaluate(()=>kWeg(KD.ses.find(s=>s.d==='Mac').i));await wait(A,()=>!KBUSY&&KD.ses.every(s=>s.d!=='Mac'));await M.evaluate(()=>kSync());ok(await M.evaluate(()=>K.out===true&&stGet()['n:benni'].g.arsch.n===16),'Mac aus der Ferne abgemeldet, sein Stand bleibt liegen');
+ await M.evaluate(()=>{statRecord('Benni','arsch',{w:1,p:1});kLogin('startScreen()')});await M.fill('#kp','bens-passwort');await M.click('.card button');await M.waitForSelector('.start');await fertig(M);await A.evaluate(()=>kSync());ok(await M.evaluate(()=>stGet()['n:benni'].g.arsch.n)===17&&await A.evaluate(()=>stGet()['n:benni'].g.arsch.n)===17,'Wieder angemeldet: nur das neue Spiel kommt dazu');
 
  console.log('== Handy einer anderen Person ==');
  const O=await mk('Oma','/f/'+CODE);await O.evaluate(()=>{profSet({n:'Oma',av:{...charRand(),h:1}});setMyName('Oma');statRecord('Oma','arsch',{w:1,p:5});ownSet([{q:'Omas Geheimnis?',a:'Kuchen',w:''}]);S.names[0]='Oma';saveCfg();kLogin('startScreen()')});
@@ -124,9 +153,14 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
  await webDown();await webUp(NEU);await M.goto(U+'/');ok(await M.waitForSelector('.start',{timeout:8000}).then(()=>true,()=>false)&&await M.evaluate(()=>famCode())===NEU,'Code gewechselt: Angemeldete kommen weiter rein und haben den neuen Code');
  await M.evaluate(()=>startRoom());await M.waitForFunction(()=>NET.host&&NET.code);const link=await M.evaluate(()=>roomLink());const G=await mk('Gast',link.slice(U.length));await G.fill('#myn','Gast');await G.click('button:has-text("Mitspielen")');
  ok(await M.waitForFunction(()=>NET.m.length===2&&isOpen(NET.m[1]),null,{timeout:15000}).then(()=>true,()=>false),'Gast kommt über den QR-Code in den Raum, ganz ohne Account');
+ console.log('== Passwort-Ersatz mit Passkey ==');
+ r=await adm('/passwort?name=Benni');ok(/Ein Passkey gilt weiter/.test(r.b),'Weist auf den Passkey hin, der weiter gilt');
+ r=await adm('/passwort?name=Benni&passkeys=weg');const bp=(/: (\w{10})\s*$/.exec(r.b)||[])[1];ok(/entfernt/.test(r.b),'Auf Wunsch wird auch der Passkey entfernt');
+ await X.goto(U+'/');await X.evaluate(()=>{});if(await X.$('#an')){await X.click('#an');await X.click('#pb');ok(await wait(X,()=>/keinen Account mehr/.test(document.getElementById('m2').textContent)),'Alter Passkey kommt nicht mehr rein')}else ok(await X.evaluate(async()=>{try{await kPost('rein',await kUse(await kPost('start',{art:'rein'})));return false}catch(e){return e.err==='unbekannt'}}),'Alter Passkey kommt nicht mehr rein');
+ await A.goto(U+'/');if(await A.$('#an')){await A.click('#an');await A.fill('#n','Benni');await A.fill('#p',bp);await A.click('#g button')}else await A.evaluate(async pw=>{const r=await kPost('rein',{n:'Benni',pw});kAdopt(r,false);await kSync()},bp);await A.waitForSelector('.start');await fertig(A);
  console.log('== Löschen ==');
  await A.goto(U+'/');await A.waitForSelector('.start');await fertig(A);await A.evaluate(()=>{kontoScreen()});await fertig(A);await sleep(300);await A.evaluate(()=>kDel());await A.click('#kask button:last-child');await A.waitForSelector('.start');
- ok(await A.evaluate(()=>!K&&stGet()['n:benni'].g.arsch.n===14)&&!f().includes('Benni')&&(await k('rein',{n:'Benni',pw:'bens-passwort'})).j.err==='falsch','Account ist vom Server verschwunden, Spielstand bleibt auf dem Handy');
+ ok(await A.evaluate(()=>!K&&stGet()['n:benni'].g.arsch.n===17)&&!f().includes('Benni')&&(await k('rein',{n:'Benni',pw:'bens-passwort'})).j.err==='falsch','Account ist vom Server verschwunden, Spielstand bleibt auf dem Handy');
  await kDown();await A.evaluate(()=>{KST={on:false,neu:false}});await A.reload();await A.waitForSelector('.start');await sleep(500);ok(await A.evaluate(()=>!document.querySelector('.kacc')),'Ohne Account-Dienst: Spiel läuft, nichts von Accounts zu sehen');
  const V=await mk('Vorher','/');await sleep(400);ok(!await V.isVisible('#an')&&await V.isVisible('#c'),'Sperrseite ohne Account-Dienst: kein Anmelden, der Einladungscode geht');
  console.log('Fehler im Browser:',errs.length?errs:'keine');if(errs.length)fails++;
