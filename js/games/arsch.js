@@ -112,18 +112,19 @@ function arResult(){
   const sc=arScene(G.q,gs,best,worst),E=sc.end;
   const names=f=>S.P.filter((_,i)=>f[i]).map(esc).join(', '),one=f=>f.indexOf(true);
   const sum=(cls,f,t,x)=>f.some(Boolean)?`<div class="ard ${cls}"><div><b>${names(f)}</b><small>${t}</small></div>${x}</div>`:'';
+  const knapp=n===2&&best.some(Boolean)&&worst.some(Boolean)&&gs.every(g=>g!=null);   // zu zweit sagen die beiden Karten schon alles, die Liste entfällt
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
   <div class="two top"><div class="gl"><div class="q arq">${esc(G.q[0])}</div>
   <div class="arsc${E?'':' still'}" id="arsc">${sc.html}</div></div><div>
-  <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?arDiffTxt(gs[one(best)],G.q):'','<em>+2</em>')}${sum('w',worst,'Arschkarte',gico('arsch',48))}</div>
+  <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?arDiffTxt(gs[one(best)],G.q):'','<em>+2</em>')}${sum('w',worst,'Arschkarte'+(knapp?'<br>'+arDiffTxt(gs[one(worst)],G.q):''),gico('arsch',48))}</div>
   <button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>
   ${E?'<button class="sec arre" onclick="arReplay()">Nochmal abspielen</button>':''}
   ${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke`:'')).filter(Boolean)):''}</div>
-  <div>${order.map((i,k)=>`<div class="res ${best[i]?'best':''} ${worst[i]?'worst':''}" style="--d:${(E+.5+k*.08).toFixed(2)}s">
+  <div>${knapp?'':order.map((i,k)=>`<div class="res ${best[i]?'best':''} ${worst[i]?'worst':''}" style="--d:${(E+.5+k*.08).toFixed(2)}s">
       <div class="rh">${av(i)}<div class="nm">${esc(S.P[i])}${best[i]?'<span class="tag b">am nächsten</span>':''}${worst[i]?'<span class="tag w">Arschkarte</span>':''}</div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div>
-      <div class="sm">${i===G.au?ic('pen')+' <b style="color:var(--tx)">Hat die Frage geschrieben</b> und setzt aus':gs[i]==null?ic('clock')+' <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip&&i!==G.au?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`).join('')}</div>
+      <div class="sm">${i===G.au?ic('pen')+' <b style="color:var(--tx)">Hat die Frage geschrieben</b> und setzt aus':gs[i]==null?ic('clock')+' <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${G.q[2]==='Jahr'?gs[i]:fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip&&i!==G.au?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`).join('')}</div>
   <div class="late" style="--d:${E+.5}s">${boardHTML(G.pts)}${G.q.own?'':rpBtn('arsch',G.q[0],G.q[2]==='Jahr'?String(a):fmt(a)+(G.q[2]?' '+G.q[2]:''))}</div></div></div>`);
-  G.rv={from:sc.from,to:a,d,at:sc.at,end:E};arCount();
+  G.rv={from:sc.from,to:a,d,at:sc.at,end:E,up:sc.up||AR_UP};arCount();
   const el=$('arsc');
   setTimeout(()=>{if($('arsc')!==el)return;if(best.some(Boolean)){confetti(110,GOLD);sfx.ok();vib(40)}},E*1000+200);
   if(worst.some(Boolean))setTimeout(()=>{if($('arsc')!==el)return;flash();sfx.bad()},E*1000+900);
@@ -140,6 +141,21 @@ const ARBILD={'Wie viele Stufen hat der Südturm des Kölner Doms?':{img:'dom',w
   'Wie hoch ist der Salto Ángel, der höchste Wasserfall der Welt?':{img:'h-fall',r:.573,f:.99},'Wie groß ist ein Kaiserpinguin?':{img:'h-pinguin',r:.562,f:1},'Wie hoch hängt ein Basketballkorb?':{img:'h-korb',r:.373,f:.82},
   'Wie hoch hängt das Volleyballnetz bei den Männern?':{img:'h-netz',r:.605,f:.985},'Wie hoch ist ein Stapel aus 1000 Ein-Euro-Münzen (je 2,33 mm dick)?':{img:'h-muenzen',r:.231,f:1},
   'Ein 0,1 mm dickes Blatt Papier wird 20-mal gefaltet. Wie dick wäre der Stapel theoretisch?':{img:'h-papier',r:.334,f:1}};
+/* Szene mit waagerechter Leiste (js/03-szenen.js): oben Karte, Zeitstrahl, Abzählen …, unten stehen die Schätzungen auf einer Leiste, die sich bis zur Antwort füllt */
+function arLeiste(q,sp,gs,best){
+  const a=q[1],{from,to}=arScale(q,gs),pz=v=>Math.max(0,Math.min(100,(v-from)/(to-from)*100)),still=!C.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const L=gs.map((g,i)=>({i,g})).filter(o=>o.g!=null).map(o=>Object.assign(o,{x:pz(o.g),out:o.g>to?'▶':o.g<from?'◀':''})).sort((p,r)=>p.x-r.x),n=L.length,two=n>5,step=two?2:1,gap=20;
+  for(let r=0;r<step;r++){const R=L.filter((_,k)=>k%step===r);R.forEach((o,k)=>{o.r=r;o.p=Math.max(4,o.x,k?R[k-1].p+gap:0)});for(let k=R.length-1,mx=96;k>=0;k--){R[k].p=Math.min(R[k].p,mx);mx=R[k].p-gap}}
+  const stepT=Math.min(.45,2/Math.max(1,n)),at=still?0:.3+n*stepT+.4,up=szDauer(sp),end=still?0:at+up,pa=pz(a),seq=shuffle(L.map((_,k)=>k)),T=`animation-duration:${up}s;animation-delay:${at.toFixed(2)}s`;
+  const unten=two?164:n>0?148:52,y0=52,ch=two?46:0,u=q[2]&&q[2]!=='Jahr'?q[2]:'',f=v=>q[2]==='Jahr'?String(v):fmt(v);
+  const d={s:sp,a,f:from,to,at:+at.toFixed(2),up:still?0:up,u,g:['weg','flaeche'].includes(sp.t)&&n<=5?L.map(o=>[S.P[o.i],o.g]):[]};
+  const big=fmt(a,dec(a)).length+u.length>11;
+  return {from,at,end,up,html:`<canvas class="szc" data-sz="${esc(JSON.stringify(d))}" style="height:${AR_H-unten}px" aria-hidden="true"></canvas>
+  <div class="trk" style="height:${unten}px"><svg viewBox="0 0 100 ${unten}" preserveAspectRatio="none">${L.map((o,k)=>`<path d="M${o.p.toFixed(1)} ${unten-68-o.r*ch}L${o.x.toFixed(1)} ${unten-y0}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+  <div class="trb"></div><div class="trb on" style="width:${pa.toFixed(2)}%;${T}"></div>${L.map(o=>`<i style="left:${o.x.toFixed(1)}%"></i>`).join('')}
+  ${L.map((o,k)=>`<div class="trc${two?' k':''}${best[o.i]?' b':''}" style="left:${o.p.toFixed(1)}%;bottom:${68+o.r*ch}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${two?'':`<small>${esc(S.P[o.i])}</small>`}${av(o.i,'',two?26:34)}<b>${o.out==='◀'?'<em>◀</em>':''}${f(o.g)}${o.out==='▶'?'<em>▶</em>':''}</b></div>`).join('')}
+  <div class="tru" style="width:${pa.toFixed(2)}%;animation-duration:.2s,${up}s;animation-delay:${Math.max(0,at-.2).toFixed(2)}s,${at.toFixed(2)}s"><div class="arnum${big?' s':''}" style="transform:translateX(${(100-pa).toFixed(1)}%)"><span id="cu">${q[2]==='Jahr'?Math.round(from):fmt(from)}</span>${u?` <small>${esc(u)}</small>`:''}</div></div></div>`};
+}
 const arBild=q=>q.own?null:ARBILD[q[0].replace(' ungefähr?','?')];
 const arForm=q=>q[2]==='°C'?'thermo':q[2]==='%'&&q[1]>=0&&q[1]<=100?'glas':'';   // Säule als Thermometer oder als Glas, das sich füllt
 const AR_H=390,AR_G=22,AR_U=318,AR_UP=2.8;   // Höhe der Szene, Boden, nutzbare Höhe, Dauer des Anstiegs (s)
@@ -153,6 +169,7 @@ function arScale(q,gs){   // Maßstab: from/to = Werte am Boden und oben; Ausrei
   return {from:Math.floor(lo-pad),to:hi===a?hi:Math.ceil(hi)};
 }
 function arScene(q,gs,best,worst){
+  const sp=arBild(q)?null:szOf(q);if(sp)return arLeiste(q,sp,gs,best);
   const a=q[1],bi=arBild(q),bild=bi&&bi.v?bi:null,form=bi?'':arForm(q),{from,to}=arScale(q,gs),y=v=>(v-from)/(to-from)*AR_U,clamp=v=>Math.max(0,Math.min(AR_U,v));
   const still=!C.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
   const L=gs.map((g,i)=>({i,g})).filter(o=>o.g!=null).map(o=>Object.assign(o,{y:clamp(y(o.g)),out:y(o.g)>AR_U+1?'▲':y(o.g)<-1?'▼':''})).sort((p,r)=>p.y-r.y);
@@ -182,11 +199,11 @@ function arCount(){   // Zahl am Balken: gleiche Kurve wie die Animation, höchs
   const t0=performance.now()+r.at*1000;
   const iv=setInterval(()=>{
     if(!document.body.contains(el)){clearInterval(iv);return}
-    const k=Math.max(0,Math.min(1,(performance.now()-t0)/(AR_UP*1000))),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    const k=Math.max(0,Math.min(1,(performance.now()-t0)/(r.up*1000))),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     show(k>=1?r.to:r.from+(r.to-r.from)*e);if(k>=1)clearInterval(iv);
   },50);
 }
-function arReplay(){const s=$('arsc');if(!s)return;const h=s.innerHTML;s.innerHTML='';s.innerHTML=h;$('cu').textContent=fmt(G.rv.from);s.scrollIntoView({block:'center',behavior:'smooth'});arCount()}
+function arReplay(){const s=$('arsc');if(!s)return;const h=s.innerHTML;s.innerHTML='';s.innerHTML=h;$('cu').textContent=G.q[2]==='Jahr'?String(Math.round(G.rv.from)):fmt(G.rv.from);s.scrollIntoView({block:'center',behavior:'smooth'});arCount()}
 function arFinish(){
   const mxc=Math.max(...G.cards),loser=S.P.filter((_,i)=>G.cards[i]===mxc&&mxc>0);
   finish({extra:loser.length?`<div class="card late" style="--d:1.2s;text-align:center;border-color:var(--red)"><div class="sm">Arschkarte des Abends</div>${gico('arsch',110)}<div class="big" style="color:var(--red2)">${esc(loser.join(', '))}</div><div class="sm">${mxc}× am weitesten danebengelegen</div></div>`:''});
