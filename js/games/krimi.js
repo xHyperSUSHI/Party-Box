@@ -45,7 +45,7 @@ function kaSub(p,d){
   }
   kaSend();return true;
 }
-function kaSend(){NET.m.forEach((m,i)=>{if(i>0)sendTo(m,{t:'ka',s:G.prog})});kaRace(G.prog)}
+function kaSend(){NET.m.forEach((m,i)=>{if(i>0)sendTo(m,{t:'ka',s:G.prog})});kaRace(G.prog);tvSync()}
 const kaNext=()=>{const z=kaZeiten(),i=KAIDS.indexOf(G.ort);return KAIDS.slice(i+1).concat(KAIDS.slice(0,i)).find(x=>!z[x])||KAIDS[(i+1)%KAIDS.length]};
 const kaBrett=(K,sc,h)=>`<div class="kab" style="--n:${K.N};--in:${900/(K.N*100+18)}%">${KAH.draw(K,sc)}<div class="kag">${h}</div></div>`;
 /* Auflösung (für alle sichtbar) */

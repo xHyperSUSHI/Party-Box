@@ -119,7 +119,7 @@ function runKaputt(e){   // passt nicht mehr zusammen (z. B. neue Version): lieb
   toast('Die Runde ließ sich leider nicht fortsetzen');
 }
 function runPar(p,frist){   // alle tippen gleichzeitig: wer war schon fertig, was war getippt, wie viel Zeit blieb
-  PAR.st=p.st;PAR.dr=p.dr;NET.m.forEach(m=>{m.tmId=null});
+  PAR.st=p.st;PAR.dr=p.dr;NET.m.concat(NET.tvs).forEach(m=>{m.tmId=null});
   if(p.dur&&!PAR.dur){PAR.dur=p.dur;PAR.id=++PARID;PAR.iv=setInterval(parTick,250)}   // Zeitlimit begann erst während der Eingabe (Kein Alibi)
   if(PAR.dur){PAR.k=p.k;PAR.end=Date.now()+frist(p.rest);tmrShow(PAR.end-Date.now(),()=>autoSub('#hw'))}
   scr(parScreen());syncViews();

@@ -73,6 +73,7 @@ function netOnConn(c){
     if(!d||typeof d!=='object'||!NET.host)return;
     if(d.t==='hi'){
       if(mem)return;
+      if(d.tv===1){mem=tvJoin(c,d);return}
       const nm0=cleanName(d.n,'Gast'),cid=(typeof d.id==='string'&&d.id)?d.id.slice(0,40):'';
       // 1) dasselbe Gerät (gleiche ID) übernimmt seinen Platz, auch wenn die alte Verbindung noch offen wirkt
       // 2) sonst darf ein getrennter Spieler mit gleichem Namen zurück (alte Clients ohne ID)
@@ -94,7 +95,7 @@ function netOnConn(c){
     else if(d.t==='seen'&&!mem.hx){mem.hx=true;hTake(d.h)}
     else if(d.t==='own')mem.own=ownOk(d.l);
   });
-  c.on('close',()=>{if(mem&&mem.conn===c){mem.view='none';netMembersChanged()}});
+  c.on('close',()=>{if(mem&&mem.conn===c){mem.view='none';if(mem.tv)tvGone(mem);else netMembersChanged()}});
   c.on('error',()=>{});
 }
 /* Nach jedem Spiel: Gespieltes auch auf den Handys der Mitspieler merken (erst danach, sonst verriete es z. B. dem Spion den Ort) */
@@ -122,7 +123,7 @@ function lobbyScreen(){
   scr(`${topb('home()','Euer Raum')}
   <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">${famCode()?`Mit der Kamera scannen. Wer schon freigeschaltet ist, kann auch <b>${esc(addr)}</b> öffnen und den Code eingeben.`:`Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.`}</p><button class="sec" onclick="netShare()">${ic('link')} Link teilen</button></div></div>
   ${roomScene()}
-  <div class="lbbtn">${cupOn()?'<button onclick="cupTable()">Turnier fortsetzen</button>':'<button onclick="home()">Spiel auswählen</button>'}<button class="sec" onclick="lobClose()">${ic('door')} Raum schließen</button></div></div>`);
+  <div class="lbbtn">${cupOn()?'<button onclick="cupTable()">Turnier fortsetzen</button>':'<button onclick="home()">Spiel auswählen</button>'}<div class="lbr"><button class="sec" onclick="tvHilfe()" aria-label="Auf dem Fernseher zeigen">${ic(NET.tvs.length?'ok':'tv')} Fernseher</button><button class="sec" onclick="lobClose()">${ic('door')} Raum schließen</button></div></div></div>`);
   if(NET.host)syncViews();
 }
 function lobClose(){
@@ -141,6 +142,7 @@ function netShare(){
 function netStop(){
   hostClear();
   if(NET.host){
+    tvStop();
     NET.m.forEach((m,i)=>{if(i>0&&isOpen(m)){sendTo(m,{t:'bye',why:'Der Raum wurde geschlossen.'});setTimeout(()=>{try{m.conn.close()}catch(e){}},300)}});
     stopMirror();hbStop();
     try{NET.peer&&NET.peer.destroy()}catch(e){}
@@ -152,6 +154,7 @@ function netStop(){
 
 /* ---------- Host: Eingaben der Clients ---------- */
 function netEvent(m,d){
+  if(m.tv){if(d.ty==='resync'){m.view=m.th=m.tmId=null;tvSync()}return}   // Fernseher: nur zusehen
   const idx=NET.m.indexOf(m);
   if(idx<0)return;
   if(d.ty==='resync'){m.view=null;m.oh=m.rh=m.wh=m.tmId=null;syncViews();return}
@@ -189,9 +192,9 @@ let hbT=0,hbPrev=0;
 /* Host im Hintergrund (andere App, Display aus): Die Zeitgeber stehen still, danach sähe jeder Mitspieler „lange stumm“ aus.
    Darum: Merkt der Host eine Lücke, bekommen alle Verbindungen eine Gnadenfrist und laufende Zeitfenster werden verlängert. */
 function netGrace(gap){
-  NET.m.forEach(m=>{if(isOpen(m))m.last=Date.now()});
+  NET.m.concat(NET.tvs).forEach(m=>{if(isOpen(m))m.last=Date.now()});
   if(gap>0){
-    if(PAR&&PAR.end){PAR.end+=gap;NET.m.forEach(m=>{m.tmId=null});try{syncViews()}catch(e){}}
+    if(PAR&&PAR.end){PAR.end+=gap;NET.tvs.forEach(m=>{m.tmId=null});NET.m.forEach(m=>{m.tmId=null});try{syncViews()}catch(e){}}
     if(typeof TM!=='undefined'&&TM&&TM.end){TM.end+=gap;if(NET.tmA)tmAll(TM.end-Date.now())}
   }
 }
@@ -202,6 +205,7 @@ function hbTick(){
     hostSave();
     if(gap>9000)netGrace(gap);
     if(NET.peer){if(NET.peer.destroyed)netPeerRevive();else if(NET.peer.disconnected){try{NET.peer.reconnect()}catch(e){}}}
+    tvTick();
     NET.m.forEach((m,i)=>{
       if(i===0||!m.conn)return;
       sendTo(m,{t:'hb'});

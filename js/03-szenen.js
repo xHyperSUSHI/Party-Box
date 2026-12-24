@@ -283,7 +283,7 @@ function szPaint(cv){
   let d;try{d=JSON.parse(cv.dataset.sz)}catch(e){return}
   if(!d||!d.s||!SZ[d.s.t])return;
   const W=cv.clientWidth,H=cv.clientHeight,x=cv.getContext('2d');if(!W||!H||!x)return;
-  const r=Math.min(2,window.devicePixelRatio||1),k=document.createElement('canvas');k.width=Math.round(W*r);k.height=Math.round(H*r);
+  const r=Math.min(TVM?3:2,(window.devicePixelRatio||1)*(TVM?TVB*TVS:1)),k=document.createElement('canvas');k.width=Math.round(W*r);k.height=Math.round(H*r);
   const y=k.getContext('2d'),f=SZ[d.s.t](d,W,H),alt=SZT.get(cv),t0=alt?alt.t0:performance.now(),lauf={t0,W};SZT.set(cv,lauf);
   const still=!d.up||matchMedia('(prefers-reduced-motion:reduce)').matches;
   cv.width=k.width;cv.height=k.height;
