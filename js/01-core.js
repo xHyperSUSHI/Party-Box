@@ -112,7 +112,7 @@ const IC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17
   boom:'<path d="M12 3l2 5 5-2-2 5 4 2-5 1.5 1 5-4.5-3L8 20l.5-5L3 13l5-2-2-5 5 2z"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>'};
 const ic=n=>`<svg class="ic ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const oe=s=>s.replace(/\s*\p{Extended_Pictographic}[\s\S]*$/u,'');   // Kategorienamen ohne das Emoji am Ende (es bleibt Teil des gespeicherten Schlüssels)
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function stopAll(){tmrHide();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
 /* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Raum verlassen") ---------- */

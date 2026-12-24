@@ -128,7 +128,7 @@ body.calm .bsg::before,body.calm .bsg::after,body.calm button.bc,body.calm .gpan
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s}
 .sw.on{background:var(--ac)}
 .sw.on::after{transform:translateX(22px)}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);padding:12px 18px;border-radius:14px;z-index:60;animation:in .3s both;font-weight:650;max-width:90vw;text-align:center}
+.toast{position:fixed;left:0;right:0;bottom:28px;width:fit-content;margin:0 auto;background:var(--glass);border:1px solid var(--line);padding:12px 18px;border-radius:14px;z-index:60;animation:in .3s both;font-weight:650;max-width:90vw;text-align:center}
 .sg{padding:12px 4px;flex:1}
 input.txt{font-size:22px;font-weight:700;text-align:center}
 /* Seite vor dem Spiel */
