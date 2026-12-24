@@ -504,7 +504,10 @@ button.npm{width:52px;flex:none}
 .ards{display:flex;gap:10px;margin-top:12px}
 .ard{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:74px;padding:10px 14px;border-radius:18px;background:var(--pan);border:1.5px solid var(--ok)}.ard.w{border-color:var(--red);padding-right:8px}
 .ard div{flex:1;min-width:0}.ard b{display:block;font-family:var(--hf);font-size:19px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}.ard small{display:block;margin-top:3px;font-size:14px;line-height:1.2;color:var(--mu)}
-.ard em{font-style:normal;font-family:var(--hf);font-weight:900;font-size:22px;color:var(--ok)}
+.ard .ardf{flex:none;align-self:flex-end;width:45px;height:100px;margin:2px 8px -4px 0}.ard b{hyphens:auto;-webkit-hyphens:auto}
+@media (max-width:420px){.ard{gap:6px;padding:10px 12px}.ard b{font-size:17px}.ard .ardf{margin-right:5px}}
+@media (max-width:350px){.ard{padding:10px 8px}.ard b{font-size:14px}.ard small{font-size:13px}}
+.ard em{display:block;margin-bottom:2px;font-style:normal;font-family:var(--hf);font-weight:900;font-size:22px;color:var(--ok)}
 button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10px;margin-top:4px}
 @media (min-width:700px){.arsc{margin:0;border-radius:24px}.arn small{max-width:130px}.arg svg{left:180px;width:calc(100% - 184px)}}
 /* Szene mit Leiste: oben gemaltes Bild (canvas.szc), unten die Schätzungen */
