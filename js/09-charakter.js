@@ -3,9 +3,9 @@
    Eigenes Profil: localStorage pb_prof = {v:1,n:Name,av:{…}} · weitere Namen: pb_chars = {"name klein":{…}}.
    Fremde Daten (Online-Paket, localStorage) laufen IMMER durch charOk(): nur bekannte Schlüssel, ganze Zahlen im
    erlaubten Bereich, JSON < 200 Bytes – sonst verworfen. Gezeichnet wird nur mit Farben/Bildern aus den festen Listen. */
-const CH_SKIN=['#e3b397','#dca17a','#cc8d5c','#b07340','#845033','#5a3926'];
-const CH_HAIR=['#1c1618','#41281a','#6f4527','#b98a4e','#e6c878','#a8441f','#b3b6bb','#ff5fa2','#7a6bff','#2ec4b6'];
-const CH_EYE=['#5a3a22','#3f7bff','#2f9a5b','#6b7280'];
+const CH_SKIN=['#e3b397','#daa27d','#c69069','#a97650','#825037','#5a3a28'];
+const CH_HAIR=['#1c1618','#41281a','#6f4527','#a77d4b','#dfba7a','#a8441f','#b3b6bb','#ff5fa2','#7a6bff','#2ec4b6'];
+const CH_EYE=['#6e4426','#4c86b4','#4c8c58','#7d8893'];
 const CH_TOP=['#2f8a57','#f4f2ee','#24242a','#74492d','#2a68ad','#b02638','#e0a838','#7458bd','#dd7b34','#8d959e','#df93ad','#1f958b'];
 const CH_PANT=['#456690','#2b3a55','#26262b','#c4b08a','#6b7280','#e6e4e0','#4d6148','#7f3a42'];
 const CH_BG=[['#ff7a45','#ff2e4d'],['#8f6cff','#3f7bff'],['#2ec4b6','#167a8a'],['#ffc145','#ff7a45'],['#ff5fa2','#b13cff'],['#34d399','#0e8f68'],['#6b7590','#2a2f45'],['#5ad1ff','#2f6bff']];
@@ -119,7 +119,7 @@ const charBg=c=>`linear-gradient(135deg,${CH_BG[c.b][0]},${CH_BG[c.b][1]})`;
    Maße: Einheiten wie in FIGT, Nullpunkt Halsansatz; ganze Figur 8,8 × 19,65 (Seitenverhältnis 120:268), Sohlen immer unten. */
 const FIG_P=['stand','wave','cheer','sit','oh'];   // oh = „Oh nein“: Hände am Kopf, ernst, traurige Brauen
 /* Ausschnitte: [links, unten, Breite, Höhe]; full wird je nach Pose/Statur auf die Sohlen gestellt */
-const FIG_C={full:[-5.95,-14.56,11.9,20.45],bust:[-3.75,-1.75,7.5,7.5],face:[-2.7,.35,5.4,5.4],hat:[-3.5,-.1,7,7],top:[-3.4,-6.5,6.8,6.8],legs:[-4.6,-14.2,9.2,9.2],feet:[-3.2,-15.4,6.4,6.4]};
+const FIG_C={full:[-5.95,-14.56,11.9,20.45],bust:[-3.75,-1.75,7.5,7.5],face:[-2.7,.35,5.4,5.4],hat:[-3.5,-.1,7,7],top:[-3.4,-6.5,6.8,6.8],legs:[-4.6,-14.2,9.2,9.2],feet:[-3.2,-15.4,6.4,6.4],halb:[-4.1,-6,8.2,12.3],nah:[-1.8,.85,3.6,3.6],frisur:[-2.9,-.05,5.8,5.8]};
 const FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12],FIG_CUTV=3.85,FIG_OHV=[1.9,1.9];
 const FIGI={},FIGC=new Map();let figWait=new Set(),figA=null,figB=null;
 function figImg(n){
@@ -130,12 +130,12 @@ function figImg(n){
 }
 /* Liste der Teile von hinten nach vorn: [Name, Farbe, Optionen] */
 function figList(c,pose){
-  const oh=pose==='oh',li=pose==='wave'?1:pose==='cheer'?2:oh?3:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,z=g>2?1:0,m=oh?2:pose==='cheer'?1:c.m,L=[];
+  const oh=pose==='oh',li=pose==='wave'?1:pose==='cheer'?2:oh?3:pose==='sit'?4:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,z=g>2?1:0,m=oh?2:pose==='cheer'?1:c.m,L=[];
   const sk=CH_SKIN[c.f],hc=CH_HAIR[c.c],tc=CH_TOP[c.o],pc=CH_PANT[c.q],uc=CH_TOP[c.u];
   const add=(n,f,o)=>{if(FIGT[n])L.push([n,f,o||{}])},cut=FIG_CUT.includes(c.a)?{cut:FIG_CUTV}:{};
   const offen=[1,4,6].includes(c.s),kurz=[1,2,4].includes(c.p);   // offene Schuhe bzw. barfuß, kurze Hose oder Rock
   const low=()=>{
-    if(kurz||offen)add('c'+w+sit,sk);
+    if(kurz||offen)add('c'+w+sit,sk,kurz?{}:{hi:sit?-7:-9});   // unter langen Hosen nur die Knöchel
     if(offen)c.k&&c.s!==6?add('o'+w+sit+'0'):add('f'+w+sit,sk);
     if(c.k)add('o'+w+sit+c.k);
     if(c.s!==6)add((kurz&&FIGT['z'+w+sit+c.s]?'z':'s')+w+sit+c.s);   // z = ohne Schatten der langen Hose
@@ -144,19 +144,41 @@ function figList(c,pose){
   const frei=[2,3,4].includes(c.t);   // weiter Ausschnitt oder bauchfrei: Körper mit Armen am Stück, ohne Hemdschatten
   if(frei)add('n'+w+c.t,tc);
   add((frei?'q':'k')+w+li,sk);
-  if(!sit)low();
+  low();
   if(!frei)add('n'+w+c.t,c.t===7?'#ffffff':tc);
   if(!frei)add('m'+w+li,sk);
+  if((g===2||g===4)&&[3,5,11,13].includes(c.h))add('h'+z+c.h,hc,Object.assign({sx:.92},cut));   // schmale Gesichter: keine Lücke zwischen Wange und langem Haar
   add('g'+g+m,sk,frei?{hals:1}:{});
   add('t'+w+li+c.t,c.t===7?'#ffffff':tc);if(c.t===7)add('u'+w+li,tc);
-  if(sit)low();
-  add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,c.h===7&&c.c>6?CH_HAIR[0]:hc,oh?{br:.24}:{});
+  add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,figBrow(c.h===7&&c.c>6?CH_HAIR[0]:hc),oh?{br:.24}:{});
   if(c.g)add('b'+c.g+g+(c.g===3?m:0),hc);
   if(c.h!==7){add('h'+z+c.h,hc,Object.assign({sh:1},cut));add('xh'+z+c.h,null,Object.assign({glanz:1},cut))}
   if(c.i)add('i'+z+c.i);
   if(c.a>2)add('a'+c.a,FIG_TINT.includes(c.a)?uc:null);
   if(oh)add('m'+w+li,sk,{lo:FIG_OHV[w]});   // Hände vor den Haaren
   return L;
+}
+/* Haare, Bart und Brauen: Schatten warm und nie ganz schwarz, Licht heller (reines Multiplizieren macht helles Haar grünlich und kantig) */
+const FIGH=new Map(),figRgb=f=>[1,3,5].map(i=>parseInt(f.substr(i,2),16));
+/* Brauen heller Haare sind etwas dunkler als die Haare */
+function figBrow(f){const c=figRgb(f),l=(c[0]*3+c[1]*6+c[2])/2550,k=1-.42*Math.max(0,Math.min(1,(l-.25)/.4));return '#'+c.map((v,i)=>Math.round(v*k*(k<1?[1.06,.95,.84][i]:1)).toString(16).padStart(2,'0')).join('')}
+function figHaar(n,f){
+  const key=n+f;let e=FIGH.get(key);if(e)return e;
+  const im=FIGI[n].im,w=im.naturalWidth,h=im.naturalHeight;e=document.createElement('canvas');e.width=w;e.height=h;
+  const x=e.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  let d;try{d=x.getImageData(0,0,w,h)}catch(err){return null}
+  const c=figRgb(f),lum=(c[0]*3+c[1]*6+c[2])/2550,dk=[.22+.40*lum,.17+.34*lum,.15+.22*lum],T=[0,1,2].map(i=>Uint8ClampedArray.from({length:256},(_,v)=>{const t=v/255*1.18,k=Math.pow(Math.min(1,t),1.05-.25*lum);return c[i]*(dk[i]*(1-k)+k)+Math.max(0,t-1)*110*(.3+lum)})),a=d.data;
+  for(let i=0;i<a.length;i+=4)if(a[i+3]){a[i]=T[0][a[i]];a[i+1]=T[1][a[i+1]];a[i+2]=T[2][a[i+2]]}
+  x.putImageData(d,0,0);FIGH.set(key,e);while(FIGH.size>40)FIGH.delete(FIGH.keys().next().value);return e;
+}
+// Stark verkleinern in Halbschritten: Safari tastet sonst nur einzelne Pixel ab (ausgefranste, dunkle Ränder)
+function figKlein(im,w){
+  const M=im._mip=im._mip||[im];let i=0,b=im.naturalWidth||im.width;
+  while(b/2>=w&&b>8){
+    if(!M[i+1]){const q=M[i],c=document.createElement('canvas');c.width=Math.ceil(b/2);c.height=Math.max(1,Math.ceil((q.naturalHeight||q.height)/2));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,c.width,c.height);M[i+1]=c}
+    i++;b=M[i].width;
+  }
+  return M[i];
 }
 function figDraw(cv,L,box){
   const W=cv.width,H=cv.height,x=cv.getContext('2d'),k=H/box[3];
@@ -167,10 +189,12 @@ function figDraw(cv,L,box){
     const sx=o.sx||1,X=(t[0]*sx-box[0])*k,Y=(box[1]+box[3]-t[1])*k,w=t[2]*sx*k,h=t[3]*k;
     const x0=Math.max(0,Math.floor(X)),y0=Math.max(0,Math.floor(Y)),x1=Math.min(W,Math.ceil(X+w)),y1=Math.min(H,Math.ceil(Y+h));
     if(x1<=x0||y1<=y0)return;
-    if(!f&&!o.cut&&!o.glanz&&o.lo==null&&o.hi==null&&!o.hals){x.drawImage(e.im,X,Y,w,h);return}
+    let im=e.im;if(f&&/^[hrb]/.test(n)){const q=figHaar(n,f);if(q){im=q;f=null}}
+    im=figKlein(im,w);const mk=f?figKlein(e.im,w):null;
+    if(!f&&!o.cut&&!o.glanz&&o.lo==null&&o.hi==null&&!o.hals&&!o.sh&&!o.br){x.drawImage(im,X,Y,w,h);return}
     const R=[x0,y0,x1-x0,y1-y0];
-    y.globalCompositeOperation='source-over';y.imageSmoothingQuality='high';y.clearRect(...R);y.drawImage(e.im,X,Y,w,h);
-    if(f){y.globalCompositeOperation='multiply';y.fillStyle=figCol(n,f);y.fillRect(...R);y.globalCompositeOperation='destination-in';y.save();y.beginPath();y.rect(...R);y.clip();y.drawImage(e.im,X,Y,w,h);y.restore()}
+    y.globalCompositeOperation='source-over';y.imageSmoothingQuality='high';y.clearRect(...R);y.drawImage(im,X,Y,w,h);
+    if(f){y.globalCompositeOperation='multiply';y.fillStyle=figCol(n,f);y.fillRect(...R);y.globalCompositeOperation='destination-in';y.save();y.beginPath();y.rect(...R);y.clip();y.drawImage(mk,X,Y,w,h);y.restore()}
     const at=v=>(box[1]+box[3]-v)*k;
     if(o.cut){ // unter Mützen und Hüten keine Haare oberhalb des Randes, außen rund abfallend
       y.globalCompositeOperation='destination-out';y.beginPath();y.moveTo(x0,y0);
@@ -268,22 +292,22 @@ function chKeep(){const q={};document.querySelectorAll('.chr').forEach(e=>q[e.da
 function chTab(t){if(!PED)return;PED.tab=t;keepScroll(profEdit)}
 function chRand(){if(!PED)return;sfx.pop();PED.c=Object.assign(charRand(),{b:PED.c.b});chKeep()}
 function chName(e){if(PED&&PED.who==='me')PED.n=e.value}
-const CH_CROP={n:'face',m:'face',e:'face',g:'face',h:'hat',a:'hat',i:'face',t:'top',p:'legs',s:'feet',k:'feet',w:'full'};
+const CH_CROP={n:'nah',m:'nah',e:'nah',g:'face',h:'frisur',a:'hat',i:'face',t:'top',p:'legs',s:'feet',k:'feet',w:'full'};
 function profEdit(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];
-  const c=PED.c,me=PED.who==='me',tab=PED.tab||'kopf';
+  const c=PED.c,me=PED.who==='me',tab=PED.tab||'kopf',breit=matchMedia('(min-width:820px)').matches;
   const sw=col=>`<i class="chsw" style="background:${col}"></i>`;
   const thumb=(k,v)=>{
     const x=Object.assign({},c,{[k]:v});
     if(k==='f')return sw(CH_SKIN[v]);if(k==='c')return sw(CH_HAIR[v]);if(k==='y')return sw(CH_EYE[v]);
     if(k==='o'||k==='u')return sw(CH_TOP[v]);if(k==='q')return sw(CH_PANT[v]);if(k==='b')return sw(`linear-gradient(135deg,${CH_BG[v][0]},${CH_BG[v][1]})`);
     if('nmegh'.includes(k))x.a=x.i=0;if(k==='s'||k==='k'){if(x.p!==4)x.p=1;if(k==='k'&&x.s===3)x.s=0}
-    return `<div class="chm${k==='w'?' ganz':''}">${figSVG(x,{crop:CH_CROP[k],px:k==='w'?300:204})}</div>`;
+    return `<div class="chm${k==='w'?' ganz':''}">${figSVG(x,{crop:CH_CROP[k],px:k==='w'?320:264})}</div>`;
   };
   const part=([k,lab,names])=>k==='u'&&!FIG_TINT.includes(c.a)?'':`<div class="chp"><div class="chl"><b>${lab}</b><small>${names[c[k]]}</small></div><div class="chr" data-k="${k}">${charVals(k).map(v=>`<div class="cho${c[k]===v?' on':''}" onclick="chSet('${k}',${v})" aria-label="${lab}: ${names[v]}" title="${names[v]}">${thumb(k,v)}</div>`).join('')}</div></div>`;
   const tabs=[['kopf','Kopf'],['outfit','Kleidung'],['extra','Extras']];
   scr(`${topb('profCancel()',me?'Dein Profil':'Charakter')}
-  <div class="chwrap"><div class="chstage" style="background:${charBg(c)}"><div class="chfig${tab==='outfit'?'':' nah'}">${figSVG(c,tab==='outfit'?{pose:'wave',px:900}:{bust:1,px:760})}</div></div>
+  <div class="chwrap"><div class="chstage" style="background:${charBg(c)}"><div class="chfig${tab==='outfit'?'':' nah'}">${figSVG(c,tab==='outfit'?{pose:'wave',px:breit?1300:900}:breit?{crop:'halb',px:1300}:{bust:1,px:840})}</div></div>
   <div class="chside">
    <div class="card chname">${me?`<div class="sm">Dein Name</div><input id="pfn" maxlength="16" value="${esc(PED.n)}" placeholder="Name" autocomplete="off" oninput="chName(this)">`:`<div class="sm">Charakter für</div><b style="font-size:22px">${esc(PED.n)}</b>`}
     <button class="sec" onclick="chRand()">${ic('dice')} Zufällig</button></div>

@@ -1,8 +1,8 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v43';
+const CACHE='pbox-v44';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
-const FIGUR='pbox-figur-v2';
+const FIGUR='pbox-figur-v3';
 /* Karten von „Kein Alibi“ (css/bild/krimi/): ebenso, werden beim ersten Ansehen gespeichert. Ändert sich ein vorhandenes Bild, hier erhöhen. */
 const KARTEN='pbox-karten-v1';
 const ASSETS=[

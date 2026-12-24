@@ -16,3 +16,5 @@ function fsSync(){
 fsSync();
 // Eigener Server: Manifest, das über den Familien-Link startet (die App auf dem Home-Bildschirm kann eigene Cookies haben)
 (function(){const fc=famCode();if(fc)document.querySelector('link[rel=manifest]').href='/f/'+fc+'/app.webmanifest'})();
+// Mac: versehentliches Zoomen mit zwei Fingern auf dem Trackpad schneidet sonst Knöpfe am Rand ab (Cmd und + geht weiter)
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(matchMedia('(pointer:fine)').matches)e.preventDefault()},{passive:false}));

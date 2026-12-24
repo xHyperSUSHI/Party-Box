@@ -85,6 +85,21 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(r==='cheer,oh,oh','Auflösung: richtig jubelt, falsch und keine Wahl ärgern sich');
  if(SHOT)await L.screenshot({path:SHOT+'/podest.png'});
 
+ console.log('== Sitzen: Oberteil bleibt über dem Schoß ==');
+ r=await L.evaluate(async()=>{
+  const F=[],z=document.createElement('div');z.style.cssText='position:fixed;left:0;top:0;width:200px;height:400px';document.body.append(z);
+  const warte=async cv=>{for(let i=0;i<200;i++){const c=cv.dataset.fg.split(';');if(FIGC.has(cv.dataset.fg+'|'+cv.width+'x'+cv.height))return true;await new Promise(r=>setTimeout(r,25))}return false};
+  for(const w of [0,1])for(const t of [0,1,2,3,4,5,6,7])for(const p of [0,1,2,3,4,5]){
+   const c={};CH_PARTS.forEach(([k])=>c[k]=0);Object.assign(c,{w,n:w*3,t,p,o:5,q:0});   // rotes Oberteil, blaue Hose
+   z.innerHTML=figSVG(c,{pose:'sit',px:536});const cv=z.firstChild;if(!await warte(cv)){F.push([w,t,p,'nicht gemalt']);continue}
+   const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data,k=H/FIG_C.full[3];let rot=0,n=0;
+   for(let v=-6.7;v>-7.6;v-=.1)for(let x=-1.4;x<=1.4;x+=.1){const X=Math.round((x-FIG_C.full[0])*k),Y=Math.round((-11.78+FIG_C.full[3]-v)*k),i=(Y*W+X)*4;n++;if(d[i+3]>200&&d[i]>110&&d[i+1]<70&&d[i+2]<90)rot++}
+   if(rot)F.push([w,t,p,rot]);
+  }
+  z.remove();return F;
+ });
+ ok(r.length===0,'Kein Stoff des Oberteils auf den Oberschenkeln (96 Kombinationen): '+JSON.stringify(r.slice(0,6)));
+
  console.log('== Online ==');
  const H=await mk('Host');
  await H.evaluate(()=>{profSet({n:'Hosti',av:{f:2,h:0,c:1,g:0,e:0,y:0,m:1,t:0,o:4,p:0,q:0,s:0,k:0,a:0,b:1}})});
