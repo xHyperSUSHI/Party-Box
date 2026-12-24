@@ -50,10 +50,10 @@ function waRevealAll(){
   const last=G.t+1>=G.plan.length,ord=S.P.map((_,i)=>i).filter(i=>i!==G.a).sort((a,b)=>gain[b]-gain[a]),txt=g=>g===4?'Volltreffer':g===3?'richtig nah':g===2?'in der Gegend':'daneben';
   const pins=ok.slice().sort((a,b)=>G.gs[a]-G.gs[b]);let px=-99,lv=0;
   const pin=pins.map(i=>{lv=G.gs[i]-px<9?(lv+1)%3:0;px=G.gs[i];return `<div class="wpin" style="left:${G.gs[i]}%;--lv:${lv}">${av(i,'',24)}</div>`}).join('');
-  scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card wall">${specBar({target:G.target})}<div class="wpins">${pin}</div>
-  <div class="legend"><span><i style="background:#ffc83d"></i>4</span><span><i style="background:rgba(255,255,255,.7)"></i>3</span><span><i style="background:rgba(255,255,255,.35)"></i>2</span></div></div>
+  scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="two"><div><div class="card wall">${specBar({target:G.target})}<div class="wpins">${pin}</div>
+  <div class="legend"><span><i style="background:#ffc83d"></i>4</span><span><i style="background:rgba(255,255,255,.7)"></i>3</span><span><i style="background:rgba(255,255,255,.35)"></i>2</span></div></div>${boardHTML(G.pts)}</div><div>
   ${ord.concat(G.a).map((i,k)=>`<div class="res ${gain[i]===4&&i!==G.a?'best':''}" style="--d:${(.3+k*.12).toFixed(2)}s"><div class="rh">${av(i,'',34)}<div class="nm">${esc(S.P[i])} <span class="sm">${i===G.a?'Hinweis, Durchschnitt aller':G.gs[i]==null?'nicht geraten':txt(gain[i])}</span></div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div></div>`).join('')}
-  ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button>`);
+  <button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button></div></div>`);
   if(gain.some(g=>g===4)){confetti(110,GOLD);sfx.win()}else if(gain.some(Boolean))sfx.ok();else sfx.bad();
 }
 function waGuess(){
@@ -118,10 +118,10 @@ function waReveal(dir){
   if(dir){const right=dir==='L'?G.target<G.guess:G.target>G.guess;if(right&&diff>0){G.pts[G.ot]++;bonus=`<p style="margin:8px 0 0">Team ${TN[G.ot][0]} ${TN[G.ot][1]} lag richtig: <b style="color:var(--ok)">+1 Bonus</b></p>`}else bonus=`<p style="margin:8px 0 0" class="sm">Bonus-Tipp daneben.</p>`}
   const last=G.t+1>=G.plan.length;
   const msg=pts===4?'Volltreffer!':pts===3?'Richtig nah!':pts===2?'In der Gegend':'Daneben';
-  scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="card">${specBar({target:G.target,guess:G.guess})}
+  scr(`${prg(G.t+1,G.plan.length,`Hinweis ${G.t+1} von ${G.plan.length}`)}<div class="two"><div><div class="card">${specBar({target:G.target,guess:G.guess})}
   <div class="legend"><span><i style="background:#ffc83d"></i>4</span><span><i style="background:rgba(255,255,255,.7)"></i>3</span><span><i style="background:rgba(255,255,255,.35)"></i>2</span><span><i class="gl"></i>Tipp</span></div></div>
   <div class="card ans"><div class="big">${msg}</div><div class="num" style="font-size:54px;font-weight:900;color:${pts?'var(--ok)':'var(--mu)'}">+${pts}</div><p style="margin:0">für ${G.team?'Team '+TN[G.e][1]:esc(S.P[G.a])}</p>${bonus}</div>
-  ${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button>`);
+  </div><div>${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.t++;waHand()'}">${last?'Endergebnis':'Nächster Hinweis'}</button></div></div>`);
   if(pts>=3){confetti(pts===4?150:70,GOLD);sfx.win()}else if(pts===0){flash('radial-gradient(circle,rgba(120,120,160,.4),transparent 70%)');sfx.bad()}else sfx.ok();
 }
 

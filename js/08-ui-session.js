@@ -4,9 +4,9 @@ function wheel(after,label){
   S.after=after;S.alabel=label||"Los geht's";
   W={rem:S.names.map((_,i)=>i),tm:Array.from({length:S.nt},()=>[]),k:0,busy:false,who:S.names.join('\n')};
   scr(`${logo('Glücksrad')}<p style="margin-top:0">Wer spielt zusammen? Das Rad entscheidet.</p>
-  <div class="wheelw"><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div>
+  <div class="two"><div><div class="wheelw"><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div></div><div>
   <div class="row" id="wb"><button onclick="spin(4200)">Drehen</button><button class="sec" onclick="spinAll()">Alle auslosen</button></div>
-  <div id="tms"></div><div id="wd"></div>`);
+  <div id="tms"></div><div id="wd"></div></div></div>`);
   drawWheel();renderTms();
 }
 function drawWheel(){
@@ -114,10 +114,10 @@ function finish(o){
   const m=Math.max(1,...vals),unit=o.unit??' P';
   const pod=!G.team&&G.ents.length>=2; // Siegerehrung mit Charakteren auf dem Podest
   scr(`${logo(G.def.name,1)}
-  <div class="card win">${pod?podiumHTML(idx,vals,unit):`<div class="crown">${G.team?G.ents[top].emoji:gico('pokal',84)}</div>${G.ents[top].av(0,'l')}`}${pod?`<div class="sm">${tie?'Gleichstand an der Spitze':'Gewinner: '+esc(G.ents[top].name)}</div>`:`<div class="sm">${tie?'Gleichstand an der Spitze':(G.team?'Siegerteam':'Gewinner')}</div><div class="big">${esc(G.ents[top].name)}</div><div class="sm">${esc(G.ents[top].sub)}${G.ents[top].sub?' · ':''}${vals[top]}${unit}</div>`}</div>
-  <div class="card">${idx.map((i,k)=>`<div class="sb late" style="--d:${.6+k*.15}s"><span style="width:20px;color:var(--mu)">${k+1}.</span>${G.ents[i].av(30)}<span class="nm">${esc(G.ents[i].name.replace(/^Team /,''))}</span><div class="bar"><i style="width:0" data-w="${vals[i]/m*100}"></i></div><span class="pt">${vals[i]}${unit}</span></div>`).join('')}</div>
+  <div class="two"><div><div class="card win">${pod?podiumHTML(idx,vals,unit):`<div class="crown">${G.team?G.ents[top].emoji:gico('pokal',84)}</div>${G.ents[top].av(0,'l')}`}${pod?`<div class="sm">${tie?'Gleichstand an der Spitze':'Gewinner: '+esc(G.ents[top].name)}</div>`:`<div class="sm">${tie?'Gleichstand an der Spitze':(G.team?'Siegerteam':'Gewinner')}</div><div class="big">${esc(G.ents[top].name)}</div><div class="sm">${esc(G.ents[top].sub)}${G.ents[top].sub?' · ':''}${vals[top]}${unit}</div>`}</div>
+  </div><div><div class="card">${idx.map((i,k)=>`<div class="sb late" style="--d:${.6+k*.15}s"><span style="width:20px;color:var(--mu)">${k+1}.</span>${G.ents[i].av(30)}<span class="nm">${esc(G.ents[i].name.replace(/^Team /,''))}</span><div class="bar"><i style="width:0" data-w="${vals[i]/m*100}"></i></div><span class="pt">${vals[i]}${unit}</span></div>`).join('')}</div>
   ${o.extra||''}
-  <button onclick="startSession('${G.id}')">Nochmal</button><button class="sec" onclick="gameSetup('${G.id}')">Einstellungen ändern</button><button class="sec" onclick="home()">Alle Spiele</button>`);
+  <div class="fin"><button onclick="startSession('${G.id}')">Nochmal</button><button class="sec" onclick="home()">Alle Spiele</button></div><button class="sec" onclick="gameSetup('${G.id}')">Einstellungen ändern</button></div></div>`);
   setTimeout(()=>document.querySelectorAll('.bar i[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),700);
   confetti(160,GOLD);setTimeout(()=>confetti(120,GOLD),700);sfx.win();vib([50,50,50,50,200]);
 }

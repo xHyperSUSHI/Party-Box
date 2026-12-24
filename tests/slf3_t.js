@@ -35,10 +35,10 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(!(await txt(L)).includes('Spicy'),'Mit ausgeschalteter Trinkspiel-Kategorie verschwindet „Spicy“');
  await L.evaluate(()=>{C.drink=true;OPT.slf.custom=[];OPT.slf.sel={Stadt:1,Land:1,Fluss:1,Tier:1,Beruf:1};gameSetup('slf')});await sleep(200);
  // Mehr Kategorien
- ok(await L.evaluate(()=>{const d=document.querySelector('details');return !!d&&d.querySelectorAll('.chip').length===SLFA.length-5}),'„Mehr Kategorien“ zeigt alle nicht gewählten');
- await L.evaluate(()=>{const d=document.querySelector('details');d.open=true;d.dispatchEvent(new Event('toggle'))});
+ ok(await L.evaluate(()=>{const d=document.querySelector('details:not(.grule details)');return !!d&&d.querySelectorAll('.chip').length===SLFA.length-5}),'„Mehr Kategorien“ zeigt alle nicht gewählten');
+ await L.evaluate(()=>{const d=document.querySelector('details:not(.grule details)');d.open=true;d.dispatchEvent(new Event('toggle'))});
  await L.evaluate(()=>[...document.querySelectorAll('.chip')].find(c=>c.textContent==='＋ Vogel').click());await sleep(250);
- ok(await L.evaluate(()=>OPT.slf.sel.Vogel===1&&document.querySelector('details').open),'Hinzufügen: Bereich bleibt offen');
+ ok(await L.evaluate(()=>OPT.slf.sel.Vogel===1&&document.querySelector('details:not(.grule details)').open),'Hinzufügen: Bereich bleibt offen');
 
  console.log('== Wortlisten ==');
  ok(await L.evaluate(()=>Object.keys(SLFW).every(k=>SLFW[k].split(';').every(w=>w&&SLFL.includes(w[0].toUpperCase())))&&Object.keys(SLFW).length===10),'Listen: 10 Kategorien, alle Wörter beginnen mit einem Spielbuchstaben');

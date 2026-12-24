@@ -77,9 +77,9 @@ function hiPar(){
 function hiResult(){
   const d=G.d,ok=hiOk(d),last=G.r+1>=G.rounds;
   const gain=S.P.map((_,i)=>G.pk[i]===ok?1:0);gain.forEach((g,i)=>{G.pts[i]+=g;G.hit[i]+=g});
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="q" style="font-size:19px">${esc(d.q)}</div></div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card ans"><div class="q" style="font-size:19px">${esc(d.q)}</div></div>
   ${[d.a,d.b].map((o,k)=>`<div class="res ${k===ok?'best':''}" style="--d:${(.3+k*.4).toFixed(2)}s"><div class="rh"><div class="nm" style="font-size:18px">${esc(o[0])}${k===ok?'<span class="tag b">✓ richtig</span>':''}</div><div style="font-weight:850">${esc(hiVal(d,o[1]))}</div></div></div>`).join('')}
-  <div class="late" style="--d:1.1s">${S.P.map((p,i)=>`<div class="sb">${av(i,'',26)}<span class="nm" style="width:auto;flex:1">${esc(p)}</span><span class="pt" style="width:auto">${G.pk[i]==null?ic('clock')+' keine Wahl':G.pk[i]===ok?ic('ok')+' +1':ic('no')}</span></div>`).join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;hiRound()'}">${last?'Endergebnis':'Nächste Runde'}</button>${rpBtn('hilo',d.q+' '+d.a[0]+' / '+d.b[0],[d.a,d.b].map(o=>o[0]+': '+hiVal(d,o[1])).join(' · '))}</div>`);
+  </div><div><div class="late" style="--d:1.1s">${S.P.map((p,i)=>`<div class="sb">${av(i,'',26)}<span class="nm" style="width:auto;flex:1">${esc(p)}</span><span class="pt" style="width:auto">${G.pk[i]==null?ic('clock')+' keine Wahl':G.pk[i]===ok?ic('ok')+' +1':ic('no')}</span></div>`).join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;hiRound()'}">${last?'Endergebnis':'Nächste Runde'}</button>${rpBtn('hilo',d.q+' '+d.a[0]+' / '+d.b[0],[d.a,d.b].map(o=>o[0]+': '+hiVal(d,o[1])).join(' · '))}</div></div></div>`);
   if(gain.some(g=>g)){setTimeout(()=>{confetti(40,GOLD);sfx.ok()},400)}else sfx.bad();
 }
 

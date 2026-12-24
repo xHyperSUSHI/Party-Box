@@ -80,11 +80,11 @@ function bResult(){
   gain.forEach((g,i)=>G.pts[i]+=g);
   const last=G.r+1>=G.rounds;
   const order=G.opts.map((o,k)=>k).sort((a,b)=>(G.opts[b].real?1:0)-(G.opts[a].real?1:0));
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card"><div class="q" style="font-size:19px">${esc(G.q[0])}</div></div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card"><div class="q" style="font-size:19px">${esc(G.q[0])}</div></div>
   ${order.map((k,j)=>{const o=G.opts[k],vs=G.votes.map((v,i)=>v===k?i:-1).filter(i=>i>=0);
     return `<div class="res ${o.real?'best':''}" style="--d:${(.3+j*.5).toFixed(2)}s"><div class="rh"><div class="nm" style="font-size:18px">${esc(o.text)}${o.real?'<span class="tag b">✓ ECHT</span>':''}</div></div>
-    <div class="sm" style="margin-top:6px">${o.real?'':`Erfunden von <b style="color:var(--tx)">${o.authors.map(a=>esc(S.P[a])).join(', ')}</b><br>`}Gewählt von: ${vs.length?vs.map(i=>esc(S.P[i])).join(', '):'niemandem'}</div></div>`}).join('')}
-  <div class="late" style="--d:${.3+order.length*.5+.3}s">${G.o.drink?drinkBox(bDrink()):''}${nw.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Antwort geschrieben: ${nw.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${S.P.map((p,i)=>gain[i]?`<span class="tag t" style="margin:2px 4px 2px 0">${esc(p)} +${gain[i]}</span>`:'').join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;bRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>${G.q.own?(G.au==null?'':`<p class="sm" style="text-align:center">${ic('pen')} Frage von ${esc(S.P[G.au])}, hat nicht mit abgestimmt</p>`):rpBtn('bluff',G.q[0],G.q[1])}</div>`);
+    <div class="sm" style="margin-top:6px">${o.real?'':`Erfunden von <b style="color:var(--tx)">${o.authors.map(a=>esc(S.P[a])).join(', ')}</b><br>`}Gewählt von: ${vs.length?vs.map(i=>esc(S.P[i])).join(', '):'niemandem'}</div></div>`}).join('')}</div><div>
+  <div class="late" style="--d:${.3+order.length*.5+.3}s">${G.o.drink?drinkBox(bDrink()):''}${nw.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Antwort geschrieben: ${nw.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${S.P.map((p,i)=>gain[i]?`<span class="tag t" style="margin:2px 4px 2px 0">${esc(p)} +${gain[i]}</span>`:'').join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;bRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>${G.q.own?(G.au==null?'':`<p class="sm" style="text-align:center">${ic('pen')} Frage von ${esc(S.P[G.au])}, hat nicht mit abgestimmt</p>`):rpBtn('bluff',G.q[0],G.q[1])}</div></div></div>`);
   setTimeout(()=>{confetti(60,GOLD);sfx.ok()},400);
 }
 

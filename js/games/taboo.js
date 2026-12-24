@@ -73,12 +73,12 @@ function tEnd(){
   clearInterval(G.iv);tmrHide();if(NET.tmA)tmAll();flash();sfx.bad();
   const net=Math.max(0,G.cor.length-G.tabu);G.pts[G.e]+=net;G.tc[G.a]+=G.cor.length;G.t++;
   const last=G.t>=G.plan.length;
-  scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('taboo',96)}</div><div class="big">Zeit ist um!</div>
+  scr(`<div class="two"><div><div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('taboo',96)}</div><div class="big">Zeit ist um!</div>
   <p style="margin:4px 0 10px">${G.team?'Team '+TN[G.e][1]+' ('+esc(S.P[G.a])+')':esc(S.P[G.a])}: <b style="color:var(--ok)">${G.cor.length}</b> erraten, <b style="color:var(--red2)">${G.tabu}</b> Tabu${G.tabu==1?'':'s'}</p>
   <div class="num" style="font-size:54px;font-weight:900;color:var(--ok)">+${net}</div>
   ${G.cor.length?`<div class="chips" style="justify-content:center;margin-top:12px">${G.cor.map(w=>`<span class="chip on">${esc(w)}</span>`).join('')}</div>`:'<p>Diesmal nichts – beim nächsten Mal!</p>'}</div>
-  ${boardHTML(G.pts)}
-  <button onclick="${last?'finish()':'tHand()'}">${last?'Endergebnis':'Nächster Auftritt'}</button>`);
+</div><div>  ${boardHTML(G.pts)}
+  <button onclick="${last?'finish()':'tHand()'}">${last?'Endergebnis':'Nächster Auftritt'}</button></div></div>`);
   if(net>=3){confetti(100,['#f43f5e','#f97316','#fff','#35e0a1']);sfx.win()}
 }
 
