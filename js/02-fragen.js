@@ -53,28 +53,28 @@ const Q=[
 Q.push(
 ["Wie tief ist das Challengertief im Marianengraben?",10935,"m"],
 ["Wie lange braucht die Erde für einen Umlauf um die Sonne?",365.25,"Tage"],
-["Wie hoch ist der Olympus Mons auf dem Mars?",21.9,"km"],
+["Wie hoch ist der Olympus Mons auf dem Mars ungefähr?",22,"km"],
 ["Wie schnell bewegt sich ein Punkt am Äquator durch die Erdrotation?",1670,"km/h"],
 ["Wie viele Billionen Kilometer ist ein Lichtjahr lang?",9.46,"Billionen km"],
 ["Bei wie viel °C schmilzt Eisen?",1538,"°C"],
 ["Wie viel °C hat der absolute Nullpunkt?",-273.15,"°C"],
 ["Wie groß ist die Fläche Deutschlands?",357600,"km²"],
-["Wie groß ist die Fläche Bayerns?",70550,"km²"],
+["Wie groß ist die Fläche Bayerns?",70542,"km²"],
 ["Wie groß ist die Fläche des Bodensees?",536,"km²"],
 ["Wie viele Länder grenzen direkt an Deutschland?",9,""],
 ["Wie viele Zeitzonen hat Russland?",11,""],
 ["Wie viele Kantone hat die Schweiz?",26,""],
 ["Wie viele Mitgliedsstaaten hat die EU?",27,""],
-["Wie lang ist die Isar?",295,"km"],
+["Wie lang ist die Isar?",292,"km"],
 ["Wie viel wiegt eine 2-Euro-Münze?",8.5,"g"],
 ["Wie groß ist der Durchmesser einer 2-Euro-Münze?",25.75,"mm"],
 ["Wie viele Pixel hat ein Full-HD-Bild (1920 × 1080)?",2073600,"Pixel"],
 ["Wie viel wiegt ein menschliches Gehirn ungefähr?",1400,"g"],
 ["Wie oft schlägt ein Herz am Tag ungefähr?",100000,"Schläge"],
 ["Wie viel Zucker steckt ungefähr in 0,33 l Cola?",35,"g"],
-["Wie viele Stunden schläft ein Koala am Tag?",20,"Stunden"],
-["Wie lange ist ein Elefant trächtig?",22,"Monate"],
-["Wie groß ist ein Kaiserpinguin?",1.1,"m"],
+["Wie viele Stunden schläft ein Koala ungefähr am Tag?",20,"Stunden"],
+["Wie lange ist ein Elefant ungefähr trächtig?",22,"Monate"],
+["Wie groß ist ein Kaiserpinguin ungefähr?",1.1,"m"],
 ["Wie viele Herzen hat ein Oktopus?",3,""],
 ["Wie hoch hängt ein Basketballkorb?",3.05,"m"],
 ["Wie breit ist ein Fußballtor?",7.32,"m"],
@@ -93,14 +93,14 @@ Q.push(
 ["In welchem Jahr erschien das Ford Model T?",1908,"Jahr"],
 ["In welchem Jahr fand die erste Tour de France statt?",1903,"Jahr"],
 ["In welchem Jahr wurden die Kinder- und Hausmärchen der Brüder Grimm erstmals veröffentlicht?",1812,"Jahr"],
-["In welchem Jahr wurde das Brandenburger Tor fertiggestellt?",1791,"Jahr"],
+["In welchem Jahr wurde das Brandenburger Tor eröffnet?",1791,"Jahr"],
 ["In welchem Jahr endete die Weltumsegelung von Magellans Expedition?",1522,"Jahr"],
-["In welchem Jahr wurde München gegründet?",1158,"Jahr"],
+["In welchem Jahr wurde München zum ersten Mal urkundlich erwähnt?",1158,"Jahr"],
 ["In welchem Jahr wurde das Römische Weltreich im Westen formal beendet?",476,"Jahr"],
 ["In welchem Jahr fand die Schlacht bei Hastings statt?",1066,"Jahr"],
-["In welchem Jahr wurde die Magna Carta unterzeichnet?",1215,"Jahr"],
+["In welchem Jahr wurde die Magna Carta besiegelt?",1215,"Jahr"],
 ["In welchem Jahr veröffentlichte Einstein die Spezielle Relativitätstheorie?",1905,"Jahr"],
-["In welchem Jahr begannen die Terroranschläge vom 11. September?",2001,"Jahr"]
+["In welchem Jahr waren die Terroranschläge vom 11. September?",2001,"Jahr"]
 );
 const EV=[
 ["fiel die Berliner Mauer","die Berliner Mauer fiel",1989],["sank die Titanic","die Titanic sank",1912],
@@ -140,7 +140,7 @@ EV.push(
 );
 const PEOPLE=[["Ludwig van Beethoven",56],["Albert Einstein",76],["Johann Wolfgang von Goethe",82],["Friedrich Schiller",45],["Vincent van Gogh",37],["Johann Sebastian Bach",65],["Isaac Newton",84],["Marie Curie",66],["Pablo Picasso",91],["Charles Darwin",73],["Winston Churchill",90],["Nikola Tesla",86],["Sigmund Freud",83],["Abraham Lincoln",56],["Leonardo da Vinci",67],["Napoleon Bonaparte",51],["Immanuel Kant",79]];
 PEOPLE.push(["Elvis Presley",42],["Marilyn Monroe",36],["Walt Disney",65],["Martin Luther",62],["Astrid Lindgren",94],["Königin Elisabeth II.",96],["Nelson Mandela",95],["Konrad Adenauer",91],["Loriot",87],["Charlie Chaplin",88],["Michael Jackson",50],["Kaiserin Elisabeth („Sisi“)",60],["Franz Schubert",31],["Frédéric Chopin",39],["Karl Marx",64],["Neil Armstrong",82],["Stephen Hawking",76],["Steve Jobs",56],["Franz Beckenbauer",78],["Karl May",70],["Wilhelm Busch",75],["Erich Kästner",75],["Galileo Galilei",77],["Michelangelo",88],["Johannes Brahms",63],["König Ludwig II. von Bayern",40],["Georg Friedrich Händel",74],["Joseph Haydn",77],["Hans Christian Andersen",70],["Agatha Christie",85],["Alfred Hitchcock",80],["Frida Kahlo",47],["Mahatma Gandhi",78],["Coco Chanel",87],["Audrey Hepburn",63]);
-const MOUNT=[["die Zugspitze",2962],["der Watzmann",2713],["der Großglockner",3798],["der Mont Blanc",4806],["das Matterhorn",4478],["der Eiger",3967],["der Kilimandscharo",5895],["der Aconcagua",6961],["der Mount Everest",8849],["der K2",8611],["der Fuji",3776],["der Elbrus",5642],["der Ben Nevis",1345]];
+const MOUNT=[["die Zugspitze",2962],["der Watzmann",2713],["der Großglockner",3798],["der Mont Blanc",4807],["das Matterhorn",4478],["der Eiger",3967],["der Kilimandscharo",5895],["der Aconcagua",6961],["der Mount Everest",8849],["der K2",8611],["der Fuji",3776],["der Elbrus",5642],["der Ben Nevis",1345]];
 const BUILD=[["der Eiffelturm (mit Antenne)",330],["der Kölner Dom",157],["der Berliner Fernsehturm",368],["der Burj Khalifa",828],["der Shanghai Tower",632],["das Empire State Building (mit Antenne)",443],["das Taipei 101",508],["der CN Tower",553],["das Ulmer Münster",161],["der Schiefe Turm von Pisa",56]];
 MOUNT.push(["der Denali",6190],["der Vesuv",1281],["der Brocken",1141],["der Olymp",2918],["der Triglav",2864],["der Ortler",3905],["der Säntis",2502],["der Wendelstein",1838],["der Galdhøpiggen",2469]);
 BUILD.push(["die Freiheitsstatue (mit Sockel)",93],["der Big-Ben-Turm",96],["das One World Trade Center",541],["die Petronas Towers",452],["der Münchner Olympiaturm",291],["der Stuttgarter Fernsehturm",217],["der Tokyo Skytree",634],["die Space Needle",184],["das Atomium",102]);
