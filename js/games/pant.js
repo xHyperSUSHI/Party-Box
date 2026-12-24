@@ -83,12 +83,12 @@ function pEnd(){
   clearInterval(G.iv);flash();sfx.bad();
   const g=G.cor.length*G.tw[3];G.pts[G.e]+=g;G.t++;
   const last=G.t>=G.plan.length;
-  scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('pant',96)}</div><div class="big">Zeit ist um!</div>
+  scr(`<div class="two"><div><div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('pant',96)}</div><div class="big">Zeit ist um!</div>
   <p style="margin:4px 0 10px">${G.team?'Team '+TN[G.e][1]+' ('+esc(S.P[G.a])+')':esc(S.P[G.a])} hat <b style="color:var(--ok)">${G.cor.length}</b> Begriff${G.cor.length==1?'':'e'} erspielt${G.tw[3]>1&&G.cor.length?` · ×${G.tw[3]} Twist`:''}</p>
   <div class="num" style="font-size:54px;font-weight:900;color:var(--ok)">+${g}</div>
   ${G.cor.length?`<div class="chips" style="justify-content:center;margin-top:12px">${G.cor.map(w=>`<span class="chip on">${esc(w)}</span>`).join('')}</div>`:'<p>Diesmal nichts – beim nächsten Mal!</p>'}</div>
-  ${boardHTML(G.pts)}
-  <button onclick="${last?'finish()':'pHand()'}">${last?'Endergebnis':'Nächster Auftritt'}</button>`);
+</div><div>  ${boardHTML(G.pts)}
+  <button onclick="${last?'finish()':'pHand()'}">${last?'Endergebnis':'Nächster Auftritt'}</button></div></div>`);
   if(g>=3){confetti(100,['#8f6cff','#3f7bff','#fff','#35e0a1']);sfx.win()}
 }
 

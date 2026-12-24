@@ -20,7 +20,7 @@ const GF={arsch:['#5a2230','#8d3a45'],bluff:['#3a2d66','#6250a0'],bomb:['#7a4d17
   most:['#4b2b5e','#7d4f98'],hilo:['#23505f','#40849a'],slf:['#4a4a20','#848238'],c4:['#5c3a22','#96653f'],hang:['#2d4a3c','#4f7d67'],memo:['#54294f','#8a4a80'],code:['#2f3560','#565f9e'],bs:['#1f4a5c','#3a7c94'],dots:['#593326','#935a45'],ttt:['#3c3a58','#6a6794'],never:['#5e3a1c','#a06a34'],kings:['#5a2440','#944266']};
 const gico=(id,s,cls)=>`<img class="gi ${cls||''}" src="css/bild/${id}.webp" width="${s}" height="${s}" alt="" draggable="false">`;
 const gbg=id=>`--t1:${GF[id][0]};--t2:${GF[id][1]}`;
-const prg=(d,t,lab)=>`<div class="sm">${lab}</div><div class="prog"><i style="width:${Math.min(100,d/t*100)}%"></i></div>`;
+const prg=(d,t,lab)=>`<div class="prgw"><div class="sm">${lab}</div><div class="prog"><i style="width:${Math.min(100,d/t*100)}%"></i></div></div>`;
 const seg=(g,k,vals,lab)=>`<div class="row">${vals.map(v=>`<button class="${OPT[g][k]===v?'':'sec'} sg" onclick="setOpt('${g}','${k}',${typeof v==='string'?`'${v}'`:v})">${lab?lab(v):v}</button>`).join('')}</div>`;
 /* Einstellungen ändern lädt den Bildschirm neu – die Scrollposition bleibt dabei erhalten */
 function keepScroll(f){const sc=app.scrollTop;f();app.scrollTop=sc}
@@ -63,12 +63,12 @@ function statsScreen(sel){
     if(id==='hilo'&&g.s.fragen)a.push(`Trefferquote: <b style="color:var(--tx)">${Math.round((g.s.richtig||0)/g.s.fragen*100)} %</b>`);
     return a.join(' · ')};
   scr(`${head}
-  <div class="chips" style="margin:8px 0">${STK.map((k,i)=>`<span class="chip ${k===cur?'on':''}" onclick="statSel(${i})">${esc(st[k].n)}</span>`).join('')}</div>
+  <div class="two top"><div><div class="chips" style="margin:8px 0">${STK.map((k,i)=>`<span class="chip ${k===cur?'on':''}" onclick="statSel(${i})">${esc(st[k].n)}</span>`).join('')}</div>
   <div class="card" style="text-align:center"><div class="sm">${esc(P.n)}</div>
-    <div class="row" style="margin-top:10px"><div style="flex:1"><div class="stn">${tot}</div><div class="sm">Spiele</div></div><div style="flex:1"><div class="stn" style="color:var(--gold)">${win}</div><div class="sm">Siege</div></div><div style="flex:1"><div class="stn">${tot?Math.round(win/tot*100):0}%</div><div class="sm">Siegquote</div></div></div></div>
+    <div class="row" style="margin-top:10px"><div style="flex:1"><div class="stn">${tot}</div><div class="sm">Spiele</div></div><div style="flex:1"><div class="stn" style="color:var(--gold)">${win}</div><div class="sm">Siege</div></div><div style="flex:1"><div class="stn">${tot?Math.round(win/tot*100):0}%</div><div class="sm">Siegquote</div></div></div></div></div><div>
   <div class="card"><h2>Nach Spiel</h2>${ids.map(id=>{const d=GAMES[id],g=P.g[id],u=STU[id]||'P',e=ex(id,g);
     return `<div class="srow">${gico(id,46)}<div style="flex:1"><b>${d.name}</b><div class="sm">${g.n} Spiel${g.n==1?'':'e'} · ${g.w} Sieg${g.w==1?'':'e'} · ${Math.round(g.p)} ${u}${e?'<br>'+e:''}</div></div></div>`}).join('')}</div>
-  ${STK.length>1?`<div class="card"><h2>Rangliste (Siege)</h2>${STK.slice().sort((a,b)=>stWins(st[b])-stWins(st[a])).slice(0,8).map((k,i)=>`<div class="srow"><span style="width:22px;color:var(--mu)">${i+1}.</span><b style="flex:1">${esc(st[k].n)}</b><span class="sm">${stWins(st[k])} / ${stGames(st[k])}</span></div>`).join('')}</div>`:''}
+  ${STK.length>1?`<div class="card"><h2>Rangliste (Siege)</h2>${STK.slice().sort((a,b)=>stWins(st[b])-stWins(st[a])).slice(0,8).map((k,i)=>`<div class="srow"><span style="width:22px;color:var(--mu)">${i+1}.</span><b style="flex:1">${esc(st[k].n)}</b><span class="sm">${stWins(st[k])} / ${stGames(st[k])}</span></div>`).join('')}</div>`:''}</div></div>
   ${note}<button class="sec" onclick="if(confirm(kIn()?'Statistik wirklich löschen? Deine eigene verschwindet auf allen deinen Geräten.':'Statistik auf diesem Gerät wirklich löschen?')){try{localStorage.removeItem('pb_stats')}catch(e){}statsScreen()}">Statistik zurücksetzen</button>`);
 }
 

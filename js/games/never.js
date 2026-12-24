@@ -46,10 +46,10 @@ function nePar(){
 function neResult(){
   const who=S.P.map((_,i)=>i).filter(i=>G.an[i]===1),last=G.r+1>=G.rounds;
   who.forEach(i=>G.pts[i]++);
-  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans"><div class="sm">Ich hab noch nie …</div><div class="q" style="margin-top:6px">${esc(G.st)}</div></div>
+  scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card ans"><div class="sm">Ich hab noch nie …</div><div class="q" style="margin-top:6px">${esc(G.st)}</div></div>
   ${who.length?`<div class="card" style="border-color:rgba(255,200,61,.55)"><div class="sm">${ic('drink')} Hab ich schon gemacht – ein Schluck (alkoholfrei geht auch)</div><div class="chips" style="margin-top:10px">${who.map(i=>`<span class="chip on">${esc(S.P[i])}</span>`).join('')}</div></div>`:'<div class="card ans"><div style="font-size:48px">'+gico('never',96)+'</div><p style="margin:6px 0 0">Alle unschuldig – keiner trinkt!</p></div>'}
-  ${boardHTML(G.pts,{label:'Schlucke (weniger ist unschuldiger)',unit:' '+ic('drink')})}
-  <button onclick="${last?'neFinish()':'G.r++;neRound()'}">${last?'Endergebnis':'Nächste Aussage'}</button>`);
+  </div><div>${boardHTML(G.pts,{label:'Schlucke (weniger ist unschuldiger)',unit:' '+ic('drink')})}
+  <button onclick="${last?'neFinish()':'G.r++;neRound()'}">${last?'Endergebnis':'Nächste Aussage'}</button></div></div>`);
   if(who.length)sfx.ok();else{sfx.win();confetti(40,GOLD)}
 }
 function neFinish(){
