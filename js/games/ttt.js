@@ -6,10 +6,10 @@ GAMES.ttt={name:'Drei gewinnt',e:'❌',tag:'Der Schulhof-Klassiker',c:['#f43f5e'
   desc:'Tic-Tac-Toe: Drei in einer Reihe gewinnt. Gegen einen Freund oder den Computer.',
   rules:'Abwechselnd setzt ihr ✕ und ◯ auf ein 3×3-Feld. Wer zuerst <b>drei</b> eigene Zeichen in einer Reihe hat (waagerecht, senkrecht oder diagonal), gewinnt die Runde. Gespielt wird auf mehrere Gewinnrunden („Best of“); bei Unentschieden wird die Runde wiederholt. Der Startspieler wechselt jede Runde. Allein spielst du gegen den Computer.',
   opts:()=>{
-    const o=OPT.ttt,solo=S.names.length<2;if(solo)o.vs='cpu';
+    const o=OPT.ttt,solo=S.names.length<2,cpu=solo||o.vs==='cpu';   // allein immer gegen den Computer, die gemerkte Wahl bleibt
     let h=`<p class="sm" style="margin:0 0 8px">Gewinnrunden (Best of)</p>${seg('ttt','best',[1,3,5])}`;
     h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('ttt','vs',['mensch','cpu'],v=>v==='cpu'?'Computer':'Mensch')}`;
-    if(o.vs==='cpu')h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('ttt','lvl',['leicht','schwer'],v=>v==='leicht'?'Leicht':'Schwer (unschlagbar)')}${S.names.length>1?`<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${ttNm('a')}`:''}`;
+    if(cpu)h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('ttt','lvl',['leicht','schwer'],v=>v==='leicht'?'Leicht':'Schwer (unschlagbar)')}${S.names.length>1?`<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${ttNm('a')}`:''}`;
     else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px">Spieler ✕</p>${ttNm('a')}<p class="sm" style="margin:14px 0 8px">Spieler ◯</p>${ttNm('b')}`;
     return h;
   },

@@ -116,6 +116,8 @@ const IC={tv:'<rect x="3.5" y="5" width="17" height="11.5" rx="2.5"/><path d="M9
 const ic=n=>`<svg class="ic ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const oe=s=>s.replace(/\s*\p{Extended_Pictographic}[\s\S]*$/u,'');   // Kategorienamen ohne das Emoji am Ende (es bleibt Teil des gespeicherten Schlüssels)
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+/* Lange Wörter kleiner schreiben, statt sie mitten im Wort umzubrechen (Rettungshubschrauber auf schmalen Handys); halb = nur die halbe Breite ist frei */
+const wf=(t,halb)=>{const n=Math.max(...String(t).split(/[\s-]+/).map(w=>w.length));return n<10?'':` style="--wf:calc((${halb?'50vw - 42px':'100vw - 64px'})/${(n*.62).toFixed(1)})"`};
 function stopAll(){tmrHide();if(NET.tmA)tmAll();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
 /* ---------- Menü während eines Spiels: weiterspielen, Regeln, Ton, beenden (auf Mitspieler-Geräten „Raum verlassen“) ---------- */

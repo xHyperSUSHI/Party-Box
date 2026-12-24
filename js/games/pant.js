@@ -56,7 +56,7 @@ function pZuschauer(ms){
 }
 function drawWord(){
   const w=$('w');if(!w)return;
-  w.innerHTML=`<small>${esc(oe(G.w[1]))}</small><span>${esc(G.w[0])}</span>`;
+  w.innerHTML=`<small>${esc(oe(G.w[1]))}</small><span${wf(G.w[0])}>${esc(G.w[0])}</span>`;
   w.classList.remove('flipin');void w.offsetWidth;w.classList.add('flipin');
   $('cnt').textContent=G.cor.length;if(G.cor.length)pZuschauer();
   const sk=$('sk');sk.textContent=`↷ Weiter (${3-G.skips})`;sk.style.opacity=G.skips>=3?.4:1;
