@@ -5,6 +5,27 @@
 	}
 }
 
+# Das Spiel selbst, für alle mit Freischaltung oder Account
+(spiel) {
+	handle /ws {
+		reverse_proxy unix//run/partybox/relay.sock
+	}
+	# Alter Familien-Link auf einem Gerät, das ohnehin darf
+	handle /f/* {
+		redir * / 302
+	}
+	# Nur das Spiel selbst ausliefern, nicht Tests, Notizen oder Git-Daten
+	handle @app {
+		@seite path / /index.html
+		header @seite Set-Cookie "pb_fam=__CODE__; Path=/; Max-Age=34560000; Secure; SameSite=Lax"
+		root * /srv/partybox/app
+		file_server
+	}
+	handle {
+		respond "Nicht gefunden" 404
+	}
+}
+
 __DOMAIN__ {
 	# Nur die öffentliche Adresse: Port 443 auf der Tailscale-Adresse gehört dem Dashboard
 	bind __IP__
@@ -22,9 +43,10 @@ __DOMAIN__ {
 
 	# Familien-Link: /f/CODE schaltet ein Gerät frei (Cookie, wird bei jedem Besuch verlängert). Ohne Cookie gibt es nur gesperrt.html.
 	@frei header_regexp Cookie "(^|; ?)pb_fam=__CODE__(;|$)"
+	@angemeldet header_regexp Cookie "(^|; ?)pb_kto=[A-Za-z0-9_-]+(;|$)"
 	@app path / /index.html /sw.js /css/* /js/* /lib/*
-	# Nur Name und Symbol, ohne Freischaltung abrufbar (Handys holen sie ohne Cookie)
-	@offen path /manifest.webmanifest /apple-touch-icon.png /favicon-32.png /icon-192.png /icon-512.png /icon-maskable-512.png
+	# Nur Name, Symbol und was die Sperrseite zeigt, ohne Freischaltung abrufbar (Handys holen das Symbol ohne Cookie)
+	@offen path /css/fonts/*.woff2 /css/bild/hero.webp /manifest.webmanifest /apple-touch-icon.png /favicon-32.png /icon-192.png /icon-512.png /icon-maskable-512.png
 
 	route {
 		handle /f/__CODE__ {
@@ -41,20 +63,23 @@ __DOMAIN__ {
 			root * /srv/partybox/app
 			file_server
 		}
+		# Anmelden und Accounts (server/konten.js): auch ohne Freischaltung erreichbar. X-Frei sagt dem Dienst, ob dieses Gerät eine Einladung hat.
+		handle /konto/* {
+			route {
+				request_header -X-Frei
+				request_header @frei X-Frei 1
+				reverse_proxy unix//run/partybox-konten/konten.sock
+			}
+		}
 		handle @frei {
-			handle /ws {
-				reverse_proxy unix//run/partybox/relay.sock
+			import spiel
+		}
+		# Angemeldet, aber ohne gültigen Familien-Link: Der Dienst prüft die Sitzung und antwortet sonst selbst mit der Sperrseite
+		handle @angemeldet {
+			forward_auth unix//run/partybox-konten/konten.sock {
+				uri /konto/pruefen
 			}
-			# Nur das Spiel selbst ausliefern, nicht Tests, Notizen oder Git-Daten
-			handle @app {
-				@seite path / /index.html
-				header @seite Set-Cookie "pb_fam=__CODE__; Path=/; Max-Age=34560000; Secure; SameSite=Lax"
-				root * /srv/partybox/app
-				file_server
-			}
-			handle {
-				respond "Nicht gefunden" 404
-			}
+			import spiel
 		}
 		handle {
 			root * /srv/partybox/app/server

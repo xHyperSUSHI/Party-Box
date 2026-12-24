@@ -1,4 +1,4 @@
-// Große Bildschirme (Charakter-SVGs) kommen bei Mitspielern an, auch wenn eine einzelne WebRTC-Nachricht begrenzt ist (Safari ~64 KB)
+// Große Bildschirme kommen bei Mitspielern an, auch wenn eine einzelne WebRTC-Nachricht begrenzt ist (Safari ~64 KB)
 const {chromium}=require('playwright');const fs=require('fs');
 const URL='http://127.0.0.1:8765/index.html',MOCK=fs.readFileSync(__dirname+'/mock.js','utf8');
 let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -17,6 +17,8 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(await C[0].evaluate(()=>!!document.querySelector('.lroom')),'Warteraum mit Wohnzimmer kommt an');
  await H.evaluate(()=>{window.__mx=0;NET.m.slice(1).forEach(m=>{const c=m.conn,o=c.send.bind(c);c.send=d=>{window.__mx=Math.max(window.__mx,JSON.stringify(d).length);if(d.t==='part')window.__parts=(window.__parts||0)+1;return o(d)}});
    OPT.arsch.rounds=3;OPT.arsch.timer=0;home();pickGame('arsch');startSession('arsch')});await sleep(800);
+ // Bildschirm künstlich vergrößern (die Figuren selbst sind seit den Canvas-Bildern sehr klein)
+ await H.evaluate(()=>{const o=kbPrep;window.kbPrep=()=>{const p=document.createElement('p');p.hidden=true;p.textContent='Füllung '.repeat(3000);app.firstChild.appendChild(p);o()}});
  // alle schätzen und tippen
  const answer=async(p,host)=>{const sel=host?'#hw ':'';for(let k=0;k<4;k++){const f=await p.$(sel+'[data-f="g"]');if(f){await f.fill(String(100+k));}
    const d=await p.evaluate(s=>{const b=document.querySelector(s+'[data-sub]');if(b){b.click();return true}return false},sel);if(!d)break;await sleep(250)}};

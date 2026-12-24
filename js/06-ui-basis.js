@@ -5,7 +5,7 @@ const hue=i=>(i*47+350)%360;
 const nameOf=i=>(S.P&&S.P[i]!=null?S.P[i]:S.names[i]);
 const scr=h=>{app.innerHTML=`<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}">${h}</div>`;window.scrollTo(0,0);app.scrollTop=0;kbPrep()};
 /* Avatar von Spieler i: Charakter (09-charakter.js), sonst Initialen-Kreis wie bisher */
-const av=(i,cls,sz)=>{const c=charOf(i);return c?charAv(c,cls,sz):avIni(i,cls,sz)};
+const av=(i,cls,sz)=>{const c=charOf(i)||(chDefault(nameOf(i))?null:charAuto(nameOf(i)));return c?charAv(c,cls,sz):avIni(i,cls,sz)};
 const avIni=(i,cls,sz)=>`<div class="av ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.45)}px;`:''}background:linear-gradient(135deg,hsl(${hue(i)} 85% 58%),hsl(${hue(i)+40} 80% 42%))">${esc((nameOf(i)||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
 const TN=[['🔥','Feuer',12],['🧊','Eis',200],['⚡','Blitz',48],['🌿','Natur',140]];
 const tcol=t=>`hsl(${TN[t][2]} 85% 55%)`;
@@ -46,8 +46,8 @@ function statSel(i){statsScreen(STK[i])}
 function statsScreen(sel){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];S.P=null;
   const st=stGet();STK=Object.keys(st).filter(k=>st[k]&&st[k].g&&!/^Spieler \d+$/i.test(st[k].n||'')).sort((a,b)=>stGames(st[b])-stGames(st[a]));
-  const head=`${topb('home()','Statistik')}`;
-  const note='<p class="sm">Die Statistik gehört zu diesem Gerät (genauer: zu diesem Browser bzw. dieser App) und wird nicht ins Internet geschickt. Wer auf einem anderen Gerät oder in der Home-Bildschirm-App spielt, hat dort eine eigene.</p>';
+  const head=`${topb(kIn()?'kontoScreen()':'home()','Statistik')}`;
+  const note=kIn()?`<p class="sm">Deine eigene Statistik (${esc(K.n)}) liegt in deinem Account und ist auf allen deinen Geräten gleich. Die der anderen Namen bleibt auf diesem Gerät.</p>`:'<p class="sm">Die Statistik gehört zu diesem Gerät (genauer: zu diesem Browser bzw. dieser App) und wird nicht ins Internet geschickt. Wer auf einem anderen Gerät oder in der Home-Bildschirm-App spielt, hat dort eine eigene.</p>';
   if(!STK.length){scr(`${head}<div class="card"><p style="margin:0">Noch nichts gespeichert. Sobald ein Spiel zu Ende gespielt ist, erscheinen hier Siege, Punkte und Rekorde – getrennt nach Spielername.</p></div>${note}`);return}
   const cur=(sel&&st[sel])?sel:(S.names.map(n=>'n:'+n.trim().toLowerCase()).find(k=>st[k])||STK[0]);
   const P=st[cur],tot=stGames(P),win=stWins(P);
@@ -67,6 +67,6 @@ function statsScreen(sel){
   <div class="card"><h2>Nach Spiel</h2>${ids.map(id=>{const d=GAMES[id],g=P.g[id],u=STU[id]||'P',e=ex(id,g);
     return `<div class="srow">${gico(id,46)}<div style="flex:1"><b>${d.name}</b><div class="sm">${g.n} Spiel${g.n==1?'':'e'} · ${g.w} Sieg${g.w==1?'':'e'} · ${Math.round(g.p)} ${u}${e?'<br>'+e:''}</div></div></div>`}).join('')}</div>
   ${STK.length>1?`<div class="card"><h2>Rangliste (Siege)</h2>${STK.slice().sort((a,b)=>stWins(st[b])-stWins(st[a])).slice(0,8).map((k,i)=>`<div class="srow"><span style="width:22px;color:var(--mu)">${i+1}.</span><b style="flex:1">${esc(st[k].n)}</b><span class="sm">${stWins(st[k])} / ${stGames(st[k])}</span></div>`).join('')}</div>`:''}
-  ${note}<button class="sec" onclick="if(confirm('Statistik auf diesem Gerät wirklich löschen?')){try{localStorage.removeItem('pb_stats')}catch(e){}statsScreen()}">Statistik zurücksetzen</button>`);
+  ${note}<button class="sec" onclick="if(confirm(kIn()?'Statistik wirklich löschen? Deine eigene verschwindet auf allen deinen Geräten.':'Statistik auf diesem Gerät wirklich löschen?')){try{localStorage.removeItem('pb_stats')}catch(e){}statsScreen()}">Statistik zurücksetzen</button>`);
 }
 

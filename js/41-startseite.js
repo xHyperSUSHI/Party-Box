@@ -6,7 +6,7 @@ function startScreen(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];CUR=null;S.P=null;
   const nm=profGet().n||myName();
   const way=(cls,f,img,t,d)=>`<button class="stb ${cls}" onclick="${f}">${gico(img,64)}<div><b>${t}</b><small>${d}</small></div><em>›</em></button>`;
-  scr(`<div class="start"><button class="sec ib stgear" onclick="settings()" aria-label="Einstellungen">${ICO.gear}</button>
+  scr(`<div class="start"><span id="kbtn">${kBtn()}</span><button class="sec ib stgear" onclick="settings()" aria-label="Einstellungen">${ICO.gear}</button>
   <img class="sthero" src="css/bild/hero.webp" alt="" draggable="false">
   <div class="sthead">${logo('Party Box')}<p>${nm&&!chDefault(nm)?`Hallo ${esc(nm)}! Wie`:'Wie'} wollt ihr spielen?</p></div>
   <div class="stways">${way('','startRoom()','boxs','Raum öffnen','Jeder am eigenen Handy')}${way('st2','joinScreen(\'\')','ticket','Mitspielen','Mit dem Code von Freunden')}
@@ -40,7 +40,7 @@ function home(){
   <div class="hcats">${[{id:'all',s:'Alle'}].concat(cats).map(c=>`<span class="chip${HCAT===c.id?' on':''}" onclick="setHCat('${c.id}')">${c.s}</span>`).join('')}</div>
   <div class="rnd" onclick="randomGame()">${gico('dice',38)}<b>Zufallsspiel</b><em>›</em></div>
   <div class="grid">${show.map(tile).join('')}</div>
-  <div class="hend"><div class="hme" onclick="profOpen('home')">${p.av?charAv(p.av,'',44):`<div class="av" style="width:44px;height:44px;font-size:26px;background:var(--glass)">${ic('user')}</div>`}<div class="hmt"><b>${p.n?esc(p.n):'Profil anlegen'}</b><small>Name und Charakter</small></div><em>›</em></div>
+  <div class="hend">${kRow()}<div class="hme" onclick="${kIn()?'kontoScreen()':"profOpen('home')"}">${p.av?charAv(p.av,'',44):`<div class="av" style="width:44px;height:44px;font-size:26px;background:var(--glass)">${ic('user')}</div>`}<div class="hmt"><b>${p.n?esc(p.n):'Profil anlegen'}</b><small>${kIn()?'Figur, Geräte und Account':'Name und Charakter'}</small></div><em>›</em></div>
   ${NET.on?'':`<div class="hme" onclick="statsScreen()"><div class="hmt"><b>Statistik</b><small>Siege, Punkte und Rekorde</small></div><em>›</em></div>`}</div>
   </div></div>`);
 }

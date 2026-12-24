@@ -1,5 +1,8 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v25';
+const CACHE='pbox-v28';
+/* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
+   Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
+const FIGUR='pbox-figur-v1';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -9,6 +12,7 @@ const ASSETS=[
   'apple-touch-icon.png',
   'favicon-32.png',
   'css/style.css',
+  'css/figur.css',
   'css/raum.css',
   'css/fonts/red-hat-display.woff2',
   'css/fonts/red-hat-text.woff2',
@@ -65,6 +69,7 @@ const ASSETS=[
   'js/06-ui-basis.js',
   'js/07-ui-einstellungen.js',
   'js/08-ui-session.js',
+  'js/09-figur-daten.js',
   'js/09-charakter.js',
   'js/09-raum.js',
   'js/10-eigene-fragen.js',
@@ -102,17 +107,24 @@ const ASSETS=[
   'js/62-diagnose.js',
   'js/63-eingaben.js',
   'js/64-melden.js',
+  'js/65-konto.js',
   'js/99-boot.js'
 ];
 const INDEX=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'no-cache'})).then(r=>{if(!r.ok)throw new Error(a);return c.put(new URL(a,self.registration.scope).href,r)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==FIGUR).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;   // PeerJS/WebSocket und alles Fremde läuft am Cache vorbei
   if(u.searchParams.has('c'))return;      // Update-Prüfung der App: immer echt ans Netz (offline soll sie scheitern)
+  if(u.pathname.includes('/css/figur/')){
+    e.respondWith(caches.open(FIGUR).then(async c=>{
+      const hit=await c.match(r.url);if(hit)return hit;
+      const res=await fetch(r);if(res.ok&&res.type==='basic')c.put(r.url,res.clone());return res;
+    }));return;
+  }
   const isIndex=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);

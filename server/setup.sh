@@ -52,7 +52,11 @@ runuser -u partybox -- git -C $APP fetch --quiet --depth 1 origin main
 runuser -u partybox -- git -C $APP reset --quiet --hard origin/main
 
 say "5/6 Dienste einrichten"
-install -m 644 $APP/server/partybox-{relay,update}.service $APP/server/partybox-update.timer /etc/systemd/system/
+install -m 644 $APP/server/partybox-{relay,konten,update,sicherung}.service $APP/server/partybox-{update,sicherung}.timer /etc/systemd/system/
+# Was root ausführt, liegt außerhalb des Spielordners: Den darf der Benutzer partybox ändern
+install -d -m 755 /usr/local/lib/partybox
+install -m 755 $APP/server/sicherung.sh /usr/local/lib/partybox/sicherung.sh
+install -m 755 $APP/server/konto.sh /usr/local/sbin/partybox-konto
 mkdir -p /etc/systemd/system/caddy.service.d
 printf '[Service]\nRestart=on-failure\nRestartSec=5\n' > /etc/systemd/system/caddy.service.d/partybox.conf
 # Geheimer Code des Familien-Links: liegt nur hier auf dem Server
@@ -67,14 +71,16 @@ sed -e "s/__DOMAIN__/$DOMAIN/" -e "s/__IP__/$IP/" -e "s/__CODE__/$CODE/g" $APP/s
 caddy validate --adapter caddyfile --config $CF.neu >/dev/null 2>&1 || stop "Caddy-Einstellungen sind fehlerhaft."
 mv $CF.neu $CF
 systemctl daemon-reload
-systemctl enable --quiet partybox-relay partybox-update.timer caddy
-systemctl restart partybox-relay partybox-update.timer caddy
+systemctl enable --quiet partybox-relay partybox-konten partybox-update.timer partybox-sicherung.timer caddy
+systemctl restart partybox-relay partybox-konten partybox-update.timer partybox-sicherung.timer caddy
 
 say "6/6 Ergebnis"
 sleep 4
 systemctl is-active --quiet partybox-relay || stop "Verbindungsdienst läuft nicht: journalctl -u partybox-relay -n 20"
 systemctl is-active --quiet caddy || stop "Webserver läuft nicht: journalctl -u caddy -n 20"
 curl -fsS --unix-socket /run/partybox/relay.sock http://x/ws/health >/dev/null || stop "Verbindungsdienst antwortet nicht."
+curl -fsS --unix-socket /run/partybox-konten/verwaltung.sock http://x/gesund >/dev/null || stop "Account-Dienst antwortet nicht: journalctl -u partybox-konten -n 20"
+systemctl start partybox-sicherung || stop "Sicherung der Accounts klappt nicht: journalctl -u partybox-sicherung -n 20"
 [ "$(dash)" = "$DASH" ] && [ "$(ss -Hltn 'sport = :8080' | awk '{print $4}' | sort)" = "$LISTEN" ] || stop "Beim Dashboard hat sich etwas geändert, bitte melden."
 echo "Spiel eingerichtet. Dashboard unverändert: $DASH"
 echo "Familien-Link (nur an Bekannte schicken): https://$DOMAIN/f/$CODE"

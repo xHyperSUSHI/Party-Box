@@ -2,8 +2,8 @@
    Charakter = kleines Objekt aus ganzzahligen Indizes in feste Listen (CH_PARTS), z. B. {f:1,h:2,c:0,…}.
    Eigenes Profil: localStorage pb_prof = {v:1,n:Name,av:{…}} · weitere Namen: pb_chars = {"name klein":{…}}.
    Fremde Daten (Online-Paket, localStorage) laufen IMMER durch charOk(): nur bekannte Schlüssel, ganze Zahlen im
-   erlaubten Bereich, JSON < 200 Bytes – sonst verworfen. Im SVG landen nur Farben/Pfade aus den festen Listen. */
-const CH_SKIN=['#fbe0cc','#f3c79b','#e2aa72','#c68642','#93592c','#5e3b22'];
+   erlaubten Bereich, JSON < 200 Bytes – sonst verworfen. Gezeichnet wird nur mit Farben/Bildern aus den festen Listen. */
+const CH_SKIN=['#e3b397','#dca17a','#cc8d5c','#b07340','#845033','#5a3926'];
 const CH_HAIR=['#2a2228','#4a2c17','#7a4a26','#c99a55','#f0d27a','#b0482a','#a7aeb8','#ff5fa2','#7a6bff','#2ec4b6'];
 const CH_EYE=['#5a3a22','#3f7bff','#2f9a5b','#6b7280'];
 const CH_TOP=['#2fbf5b','#ffffff','#1f1f26','#7a4a2a','#3f7bff','#ff2e4d','#ffc145','#8f6cff','#ff7a45','#9aa3ad','#ff9ec8','#14b8a6'];
@@ -13,21 +13,29 @@ const CH_BG=[['#ff7a45','#ff2e4d'],['#8f6cff','#3f7bff'],['#2ec4b6','#167a8a'],[
    Erweitern: nur hinten anhängen (alte Profile behalten ihre Indizes). */
 const CH_PARTS=[
   ['f','Hautton',['Hell','Hell-warm','Mittel','Oliv','Braun','Dunkel'],'kopf'],
-  ['h','Frisur',['Wuschelig','Zurückgegelt','Dutt','Lang','Locken','Bob','Pferdeschwanz','Glatze','Afro','Seitenscheitel','Kurz','Zöpfe'],'kopf'],
+  ['h','Frisur',['Wuschelig','Zurückgegelt','Dutt','Lang','Locken','Bob','Pferdeschwanz','Glatze','Afro','Seitenscheitel','Kurz','Zöpfe','Haarkranz','Mittelscheitel'],'kopf'],
   ['c','Haarfarbe',['Schwarz','Dunkelbraun','Braun','Dunkelblond','Blond','Rot','Grau','Pink','Lila','Türkis'],'kopf'],
   ['g','Bart',['Kein Bart','Stoppeln','Kinnbart','Vollbart','Schnurrbart'],'kopf'],
-  ['e','Augen',['Offen','Fröhlich','Zwinkern','Müde','Wimpern'],'kopf'],
+  ['e','Wimpern',['Ohne Wimpern','–','–','–','Wimpern'],'kopf'],
   ['y','Augenfarbe',['Braun','Blau','Grün','Grau'],'kopf'],
-  ['m','Mund',['Lächeln','Lachen','Neutral','Oh','Zunge','Schief'],'kopf'],
-  ['t','Oberteil',['T-Shirt','Polo','Tanktop','Hoodie','Kurzes Top','Karohemd','Pulli'],'outfit'],
+  ['m','Mund',['Lächeln','Strahlen','Ernst','–','–','–'],'kopf'],
+  ['t','Oberteil',['T-Shirt','Polo','Tanktop','Hoodie','Kurzes Top','Karohemd','Pulli','Ringelshirt'],'outfit'],
   ['o','Farbe Oberteil',['Grün','Weiß','Schwarz','Braun','Blau','Rot','Gelb','Lila','Orange','Grau','Rosa','Türkis'],'outfit'],
   ['p','Hose',['Jeans','Shorts','Bermuda','Karohose','Rock','Jogginghose'],'outfit'],
   ['q','Farbe Hose',['Jeansblau','Dunkelblau','Schwarz','Beige','Grau','Weiß','Oliv','Weinrot'],'outfit'],
-  ['s','Schuhe',['Sneaker','Sandalen','Flip-Flops','Stiefel','Badelatschen','Hausschuhe','Barfuß'],'outfit'],
+  ['s','Schuhe',['Sneaker weiß','Sandalen','Sneaker rot','Stiefel','Badelatschen','Sneaker schwarz','Barfuß'],'outfit'],
   ['k','Socken',['Keine','Kurz','Mittel','Lang'],'outfit'],
-  ['a','Extra',['Nichts','Brille','Sonnenbrille','Partyhut','Kopfhörer','Krone','Schleife','Mütze','Cap'],'extra'],
-  ['b','Hintergrund',['Feuer','Violett','Ozean','Sonne','Pink','Grün','Nacht','Himmel'],'extra']
+  ['a','Auf dem Kopf',['Nichts','–','–','Partyhut','Kopfhörer','Krone','Schleife','Mütze','Cap','Strohhut','Cowboyhut','Weihnachtsmütze','Stirnband'],'extra'],
+  ['b','Hintergrund',['Feuer','Violett','Ozean','Sonne','Pink','Grün','Nacht','Himmel'],'extra'],
+  ['n','Gesicht',['Kantig','Markant','Freundlich','Zart','Schmal','Weich'],'kopf'],
+  ['w','Statur',['Breit','Schmal'],'outfit'],
+  ['i','Brille',['Keine','Runde Brille','Sonnenbrille','Braune Brille'],'extra'],
+  ['u','Farbe Kopfschmuck',['Grün','Weiß','Schwarz','Braun','Blau','Rot','Gelb','Lila','Orange','Grau','Rosa','Türkis'],'extra']
 ];
+/* Werte aus der ersten Fassung: weiter gültig, im Editor aber nicht mehr wählbar (charOk übersetzt sie) */
+const CH_HIDE={e:[1,2,3],m:[3,4,5],a:[1,2]};
+/* Reihenfolge im Editor */
+const CH_ORDER='nfhcgmey'+'wtopqsk'+'auib';
 const CH_MAX=200;
 /* Prüft einen (fremden) Wert. Unbekannte Schlüssel werden ignoriert (spätere Versionen), fehlende = 0. */
 function charOk(o){
@@ -40,13 +48,32 @@ function charOk(o){
     if(typeof v!=='number'||!Number.isInteger(v)||v<0||v>=l.length)return null;
     r[k]=v;
   }
+  // Profil aus der ersten Fassung (ohne Gesicht/Statur): passend ergänzen, alte Brillen übernehmen
+  if(!Object.prototype.hasOwnProperty.call(o,'n')){
+    const z=r.e===4||r.p===4||r.t===4||[2,3,5,6,11].includes(r.h);
+    r.n=(z?3:0)+(r.c+r.f)%3;r.w=z?1:0;if(z)r.e=4;if(r.a===6)r.u=10;if(r.a===7)r.u=4;if(r.a===8||r.a===3)r.u=5;
+  }
+  if(r.a===1||r.a===2){r.i=r.i||r.a;r.a=0}
+  if(r.m>2)r.m=[0,1,0][r.m-3];if(r.e<4)r.e=0;
   return r;
 }
-function charRand(){
-  const r={},R=n=>Math.floor(Math.random()*n);
-  CH_PARTS.forEach(([k,,l])=>r[k]=R(l.length));
-  if(Math.random()<.6)r.a=0;if(Math.random()<.55)r.g=0;if(Math.random()<.5)r.c=R(6);if(r.s===6&&Math.random()<.7)r.s=0;
+const charVals=k=>{const p=CH_PARTS.find(x=>x[0]===k);return p[2].map((_,i)=>i).filter(i=>!(CH_HIDE[k]||[]).includes(i))};
+/* Zufällige, aber stimmige Figur. R(n) liefert 0…n-1 (für charAuto fest aus dem Namen) */
+function charRand(R){
+  R=R||(n=>Math.floor(Math.random()*n));
+  const r={},P=l=>l[R(l.length)];
+  CH_PARTS.forEach(([k])=>r[k]=P(charVals(k)));
+  const z=R(2);r.w=z;r.n=z*3+R(3);r.e=z?4:0;r.m=P([0,0,1,2]);
+  r.h=P(z?[2,3,4,5,6,8,9,9,11,13]:[0,0,1,4,8,9,10,10,13,7]);r.c=R(12)?R(7):P([7,8,9]);
+  r.g=z?0:P([0,0,0,1,2,3,4]);r.t=P(z?[0,2,3,4,5,6,7]:[0,1,2,3,5,6,7]);r.p=P(z?[0,1,3,4,5]:[0,0,1,2,3,5]);
+  if(R(5)<3)r.a=0;r.i=P([0,0,0,0,1,2,3]);if(r.s===6||r.s===4&&r.p!==1&&r.p!==2)r.s=0;
+  if(r.o===r.q)r.o=(r.o+1)%12;
   return r;
+}
+/* Feste Figur zu einem Namen ohne eigenen Charakter (auf jedem Gerät gleich) */
+function charAuto(n){
+  let h=2166136261;for(const x of chKey(n)||'?'){h^=x.codePointAt(0);h=Math.imul(h,16777619)>>>0}
+  const r=charRand(m=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=(h+2654435769)>>>0;return Math.floor((h>>>8)/16777216*m)});r.a=0;return r;
 }
 const chKey=n=>String(n==null?'':n).trim().toLowerCase().slice(0,16);
 const chDefault=n=>!String(n||'').trim()||/^spieler \d+$/i.test(String(n).trim());
@@ -81,167 +108,154 @@ function charOf(i){return charByName(nameOf(i))}
 const charBg=c=>`linear-gradient(135deg,${CH_BG[c.b][0]},${CH_BG[c.b][1]})`;
 
 /* ---------- Zeichnen ----------
-   figSVG(c,{bust,pose,vb,ini}) – c = geprüfter Charakter oder null (neutrale Figur mit Anfangsbuchstabe ini).
-   bust = nur Kopf/Schultern (Avatar-Kreis), pose = 'stand'|'wave'|'cheer'|'sit'|'walk' (Animation per CSS, Klassen .fa1/.fa2/.fl1/.fl2). */
-function figSVG(c,o){
-  o=o||{};const pose=o.pose||'stand',bust=!!o.bust,sit=pose==='sit'&&!bust;
-  c=c?charOk(c):null;const neutral=!c;
-  const N={f:0,h:7,c:0,g:0,e:0,y:0,m:0,t:0,o:0,p:0,q:0,s:0,k:0,a:0,b:6};
-  if(neutral)c=N;
-  const sk=neutral?'#8a93ad':CH_SKIN[c.f],hc=CH_HAIR[c.c],tc=neutral?'#4b5370':CH_TOP[c.o],pc=neutral?'#3a4160':CH_PANT[c.q];
-  const ink='#2b2233',shade='rgba(0,0,0,.16)',hl='rgba(255,255,255,.2)';
-  const sy=sit?44:0; // Oberkörper sitzt tiefer
-  let back='',legs='',body='',head='';
-  // ----- Haare hinten
-  back={3:`<path d="M35 46C31 14 89 14 85 46C88 70 92 92 82 98C78 84 80 72 78 64H42C40 72 42 84 38 98C28 92 32 70 35 46Z" fill="${hc}"/>`,
-    5:`<path d="M34 48C30 16 90 16 86 48V72C80 74 76 70 76 62H44C44 70 40 74 34 72Z" fill="${hc}"/>`,
-    6:`<path d="M80 32C102 40 100 76 88 88C90 72 86 56 77 46Z" fill="${hc}"/><path d="M84 40C94 50 94 66 89 78" stroke="${hl}" stroke-width="2" fill="none"/>`,
-    8:`<circle cx="60" cy="40" r="34" fill="${hc}"/>`,
-    11:`<path d="M34 42C22 50 22 74 28 86C30 72 32 60 38 50ZM86 42C98 50 98 74 92 86C90 72 88 60 82 50Z" fill="${hc}"/><circle cx="35" cy="44" r="4" fill="#ff5fa2"/><circle cx="85" cy="44" r="4" fill="#ff5fa2"/>`}[neutral?-1:c.h]||'';
-  // ----- Beine, Socken, Schuhe
-  if(!bust){
-    const shoe=(x,y)=>[
-      `<path d="M${x-3} ${y}H${x+17}Q${x+24} ${y+2} ${x+24} ${y+10}V${y+14}H${x-3}Z" fill="#fff"/><rect x="${x-3}" y="${y+11}" width="27" height="4" rx="2" fill="#c8c8d4"/><path d="M${x+2} ${y+4}H${x+12}M${x+3} ${y+7}H${x+11}" stroke="#b8b8c6" stroke-width="1.4"/>`,
-      `<ellipse cx="${x+9}" cy="${y+8}" rx="12" ry="5" fill="${sk}"/><rect x="${x-3}" y="${y+11}" width="26" height="4" rx="2" fill="#5a3a22"/><rect x="${x-2}" y="${y+2}" width="22" height="4" rx="2" fill="#3a2414"/><rect x="${x}" y="${y+7}" width="20" height="4" rx="2" fill="#3a2414"/>`,
-      `<ellipse cx="${x+9}" cy="${y+8}" rx="12" ry="5" fill="${sk}"/><rect x="${x-3}" y="${y+11}" width="26" height="4" rx="2" fill="#1f1f26"/><path d="M${x+2} ${y+11}L${x+9} ${y+3}L${x+16} ${y+11}" stroke="#1f1f26" stroke-width="2.4" fill="none"/>`,
-      `<path d="M${x-2} ${y-28}H${x+19}V${y+2}Q${x+25} ${y+4} ${x+25} ${y+10}V${y+15}H${x-3}Z" fill="#2f4a2f"/><path d="M${x+14} ${y-28}V${y+2}" stroke="${shade}" stroke-width="4"/><rect x="${x-3}" y="${y+12}" width="28" height="3" fill="#1d2e1d"/>`,
-      `<ellipse cx="${x+9}" cy="${y+8}" rx="12" ry="5" fill="${sk}"/><rect x="${x-3}" y="${y+11}" width="26" height="4" rx="2" fill="#1f1f26"/><rect x="${x-2}" y="${y+2}" width="22" height="8" rx="3" fill="#1f1f26"/><path d="M${x+2} ${y+6}H${x+16}" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>`,
-      `<path d="M${x-4} ${y}Q${x+10} ${y-6} ${x+25} ${y+4}Q${x+27} ${y+15} ${x+10} ${y+15}H${x-4}Z" fill="#f2f2f6"/><path d="M${x} ${y+4}Q${x+10} ${y} ${x+20} ${y+6}" stroke="#d6d6e2" stroke-width="2" fill="none"/>`,
-      `<ellipse cx="${x+9}" cy="${y+9}" rx="12" ry="6" fill="${sk}"/><path d="M${x+14} ${y+5}V${y+8}M${x+17} ${y+6}V${y+9}" stroke="${shade}" stroke-width="1.5"/>`
-    ][neutral?0:c.s];
-    const sock=(x,yb)=>{const l=neutral?0:[0,6,16,32][c.k];if(!l||c.s===3||c.s===6)return '';return `<rect x="${x}" y="${yb-l}" width="17" height="${l+4}" rx="5" fill="#f4f4f8"/><rect x="${x}" y="${yb-l}" width="17" height="3" fill="#dcdce6"/>`};
-    const P=neutral?0:c.p,shorts=P===1||P===2||P===4;
-    if(!sit){
-      // Beine stehend, je Bein eine Gruppe (Drehpunkt Hüfte) für Laufen
-      const leg=(x,cl)=>{
-        let s=`<rect x="${x}" y="150" width="17" height="90" rx="8" fill="${sk}"/>`+sock(x,238);
-        const lo=P===1?186:P===2?198:P===4?178:236;
-        if(P!==4)s+=`<path d="M${x-1} 148H${x+18}V${lo}H${x-1}Z" fill="${pc}"/>`;
-        if(P===3)s+=`<path d="M${x+5} 148V${lo}M${x+12} 148V${lo}M${x-1} 166H${x+18}M${x-1} 184H${x+18}M${x-1} 202H${x+18}M${x-1} 220H${x+18}" stroke="${ink}" stroke-opacity=".22" stroke-width="2"/>`;
-        if(P===5)s+=`<rect x="${x-1}" y="${lo-8}" width="19" height="6" rx="2" fill="${shade}"/>`;
-        if(P===2)s+=`<path d="M${x-1} ${lo-4}H${x+18}" stroke="${hl}" stroke-width="3"/>`;
-        s+=`<path d="M${x+12} 150V${lo}" stroke="${shade}" stroke-width="5"/>`;
-        return `<g class="${cl}">${s}${shoe(x,236)}</g>`;
-      };
-      legs=leg(42,'fl1')+leg(61,'fl2');
-      legs+=P===4?`<path d="M40 144H80L91 196H29Z" fill="${pc}"/><path d="M70 144L80 144L91 196H76Z" fill="${shade}"/>`:`<path d="M38 144H82V160Q71 158 60 172Q49 158 38 160Z" fill="${pc}"/>`;
-    }else{
-      // Sitzend (von vorn): Oberschenkel verkürzt, Unterschenkel senkrecht
-      const leg=x=>{
-        let s=`<rect x="${x}" y="196" width="17" height="44" rx="8" fill="${shorts?sk:pc}"/>`+sock(x,238);
-        if(P===3)s+=`<path d="M${x+5} 196V238M${x+12} 196V238M${x} 214H${x+17}" stroke="${ink}" stroke-opacity=".22" stroke-width="2"/>`;
-        s+=`<rect x="${x-2}" y="184" width="21" height="22" rx="9" fill="${pc}"/>`;
-        return s+shoe(x,236);
-      };
-      legs=leg(41)+leg(62)+`<path d="M38 ${144+sy}H82V${170+sy}H38Z" fill="${pc}"/>`;
-    }
-  }
-  // ----- Arme (Gruppen mit Drehpunkt Schulter für Winken/Jubeln)
-  const T=neutral?0:c.t,sleeve=[1,1,0,2,0,2,2][T];
-  const armTo={stand:[[30,150],[90,150]],wave:[[30,150],[96,58]],cheer:[[16,52],[104,52]],walk:[[30,150],[90,150]],sit:[[34,150],[86,150]]}[pose]||[[30,150],[90,150]];
-  const arm=(x1,[x2,y2],cl)=>{
-    const y1=92,lx=x1+(x2-x1)*.36,ly=y1+(y2-y1)*.36,ex=x2-(x2-x1)*.1,ey=y2-(y2-y1)*.1;
-    let s=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${sk}" stroke-width="12" stroke-linecap="round"/><circle cx="${x2}" cy="${y2+(y2>y1?2:-2)}" r="7" fill="${sk}"/>`;
-    if(sleeve===1)s+=`<path d="M${x1} ${y1}L${lx} ${ly}" stroke="${tc}" stroke-width="15" stroke-linecap="round"/>`;
-    if(sleeve===2)s+=`<path d="M${x1} ${y1}L${ex} ${ey}" stroke="${tc}" stroke-width="14" stroke-linecap="round"/>`+(T===5?`<path d="M${x1} ${y1}L${ex} ${ey}" stroke="${ink}" stroke-opacity=".16" stroke-width="14" stroke-dasharray="3 6"/>`:'');
-    return `<g class="${cl}">${s}</g>`;
+   Die Figuren sind aus fertigen Einzelteilen (css/figur/*.webp, Lage in FIGT) gestapelt und werden auf jedem Gerät selbst
+   auf ein <canvas> gemalt und eingefärbt. figSVG(c,{bust,pose,crop,ini,px}) liefert deshalb nur
+   <canvas class="fig p-POSE" data-fg="…">; figPaint malt (MutationObserver unten). Gemalt wird ohne Attribute zu ändern,
+   sonst würde die Spiegelung an die Mitspieler jedes Bild noch einmal verschicken.
+   Maße: Einheiten wie in FIGT, Nullpunkt Halsansatz; ganze Figur 8,8 × 19,65 (Seitenverhältnis 120:268), Sohlen immer unten. */
+const FIG_P=['stand','wave','cheer','sit'];
+/* Ausschnitte: [links, unten, Breite, Höhe]; full wird je nach Pose/Statur auf die Sohlen gestellt */
+const FIG_C={full:[-5.28,-13.95,10.56,19.65],bust:[-3.4,-2.6,6.8,6.8],face:[-2.15,-.95,4.3,4.3],hat:[-3.3,-.95,6.6,6.6],top:[-3.4,-6.5,6.8,6.8],legs:[-4.3,-13.2,8.6,8.6],feet:[-2.7,-14.05,5.4,5.4]};
+const FIG_BACK=[2,3,5,6,9,11],FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12];
+const FIGI={},FIGC=new Map();let figWait=new Set(),figA=null,figB=null;
+function figImg(n){
+  let e=FIGI[n];if(e)return e;
+  e=FIGI[n]={ok:false,bad:false,im:new Image()};
+  e.im.onload=()=>{e.ok=true;figLater()};e.im.onerror=()=>{e.bad=true;figLater();setTimeout(()=>{if(FIGI[n]===e)delete FIGI[n]},8000)};
+  e.im.decoding='sync';e.im.src='css/figur/'+n+'.webp';return e;
+}
+/* Liste der Teile von hinten nach vorn: [Name, Farbe, Optionen] */
+function figList(c,pose){
+  const li=pose==='wave'?1:pose==='cheer'?2:0,sit=pose==='sit'?1:0,w=c.w,g=c.n,m=c.m>2?[0,2,1][c.m-3]:c.m,L=[];
+  const sk=CH_SKIN[c.f],hc=CH_HAIR[c.c],tc=CH_TOP[c.o],pc=CH_PANT[c.q],uc=CH_TOP[c.u];
+  const add=(n,f,o)=>{if(FIGT[n])L.push([n,f,o||{}])},cut=FIG_CUT.includes(c.a)?{cut:2.42}:{};
+  if(FIG_BACK.includes(c.h))add('hh'+c.h,hc,cut);
+  const low=()=>{
+    if(sit)add('c'+w+'1',sk);
+    if(c.k&&c.s!==6||c.k&&c.s===6)add('o'+w+sit+c.k);
+    if(c.s!==6)add('s'+w+sit+c.s);
+    add('p'+w+sit+c.p,pc,sit&&c.p===4?{sx:1.2}:{});
   };
-  body+=arm(38,armTo[0],'fa1')+arm(82,armTo[1],'fa2');
-  // ----- Hals + Oberteil
-  body+=`<rect x="52" y="66" width="16" height="20" rx="6" fill="${sk}"/><rect x="52" y="72" width="16" height="6" fill="${shade}"/>`;
-  const torso='M36 92Q36 82 50 81H70Q84 82 84 92L83 150H37Z';
-  body+=[
-    `<path d="${torso}" fill="${tc}"/><path d="M52 81Q60 90 68 81" stroke="${shade}" stroke-width="3" fill="none"/>`,
-    `<path d="${torso}" fill="${tc}"/><path d="M50 81L58 92L54 98ZM70 81L62 92L66 98Z" fill="${tc}" stroke="${shade}" stroke-width="1.5"/><path d="M60 92V110" stroke="${shade}" stroke-width="2"/><circle cx="60" cy="100" r="1.5" fill="${shade}"/><circle cx="60" cy="107" r="1.5" fill="${shade}"/>`,
-    `<path d="M42 92Q42 84 50 82Q60 92 70 82Q78 84 78 92L83 150H37Z" fill="${tc}"/>`,
-    `<path d="${torso}" fill="${tc}"/><path d="M46 82Q60 100 74 82" stroke="${shade}" stroke-width="5" fill="none"/><path d="M56 92V104M64 92V104" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/><rect x="46" y="126" width="28" height="14" rx="4" fill="${shade}"/>`,
-    `<path d="M40 92Q40 84 50 82Q60 90 70 82Q80 84 80 92L80 128H40Z" fill="${tc}"/><rect x="40" y="128" width="40" height="20" fill="${sk}"/><ellipse cx="60" cy="140" rx="1.6" ry="2.2" fill="${shade}"/>`,
-    `<path d="${torso}" fill="${tc}"/><path d="M60 82V150" stroke="${shade}" stroke-width="2"/><path d="M36 100H84M36 118H84M36 136H84M48 82V150M72 82V150" stroke="${ink}" stroke-opacity=".18" stroke-width="2.5"/><path d="M52 81L60 90L68 81" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>`,
-    `<path d="${torso}" fill="${tc}"/><path d="M52 81Q60 88 68 81" stroke="${shade}" stroke-width="4" fill="none"/><rect x="37" y="143" width="46" height="7" rx="3" fill="${shade}"/>`
-  ][T]+`<path d="M78 84Q84 86 84 92L83 ${T===4?128:150}H74Z" fill="${shade}"/>`;
-  if(neutral&&o.ini)body+=`<text x="60" y="126" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" fill-opacity=".85" font-family="system-ui,sans-serif">${esc(String(o.ini).charAt(0).toUpperCase())}</text>`;
-  // ----- Kopf
-  head+=`<circle cx="37" cy="51" r="6" fill="${sk}"/><circle cx="83" cy="51" r="6" fill="${sk}"/><path d="M36.5 47.5Q33.5 51 36.5 55M83.5 47.5Q86.5 51 83.5 55" stroke="rgba(0,0,0,.18)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
-  head+=`<path d="M60 22C76 22 84 33 84 47C84 62 74 75 60 75C46 75 36 62 36 47C36 33 44 22 60 22Z" fill="${sk}"/><ellipse cx="54" cy="33" rx="12" ry="6" fill="#fff" opacity=".13"/><path d="M47 71Q60 79 73 71Q66 75 60 75Q54 75 47 71Z" fill="rgba(0,0,0,.08)"/>`;
-  if(neutral){
-    head+=`<circle cx="51" cy="50" r="3" fill="#2a2f45" opacity=".7"/><circle cx="69" cy="50" r="3" fill="#2a2f45" opacity=".7"/><path d="M53 62Q60 66 67 62" stroke="#2a2f45" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  }else{
-    head+=['',`<path d="M42 58Q44 76 60 77Q76 76 78 58Q72 70 60 70Q48 70 42 58Z" fill="${hc}" opacity=".35"/>`,
-      `<path d="M50 66Q60 81 70 66Q66 72 60 72Q54 72 50 66Z" fill="${hc}"/>`,
-      `<path d="M38 50Q40 79 60 80Q80 79 82 50Q78 66 72 66Q66 62 60 64Q54 62 48 66Q42 66 38 50Z" fill="${hc}"/>`,
-      `<path d="M50 60Q55 56 60 59Q65 56 70 60Q65 62 60 61Q55 62 50 60Z" fill="${hc}"/>`][c.g];
-    head+=[
-      `<path d="M36 46C34 22 46 14 60 14C76 14 86 24 84 46C82 34 78 30 72 30C70 24 62 30 56 26C52 32 44 28 42 34C38 36 37 40 36 46Z" fill="${hc}"/><path d="M48 18L52 9L56 18M60 16L66 7L66 18M70 18L78 11L74 22M42 22L44 13L50 20" fill="${hc}"/>`,
-      `<path d="M36 46C34 20 48 14 62 14C78 15 86 26 84 46C82 34 74 26 60 26C48 26 40 34 36 46Z" fill="${hc}"/><path d="M44 22Q60 16 78 24M46 28Q62 20 80 30" stroke="${hl}" stroke-width="2" fill="none"/>`,
-      `<path d="M36 46C34 22 46 16 60 16C74 16 86 22 84 46C82 34 74 26 60 26C46 26 38 34 36 46Z" fill="${hc}"/><circle cx="62" cy="10" r="8.5" fill="${hc}"/><path d="M56 6Q53 -3 60 1M66 4Q73 -4 70 4M60 2Q62 -5 65 1" stroke="${hc}" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="55" y="15" width="13" height="3" rx="1.5" fill="${ink}"/><path d="M44 24Q60 18 76 26" stroke="${hl}" stroke-width="2" fill="none"/>`,
-      `<path d="M36 50C34 22 46 14 60 14C74 14 86 22 84 50C80 36 72 28 64 28C56 34 42 38 36 50Z" fill="${hc}"/><path d="M48 20Q60 15 74 22" stroke="${hl}" stroke-width="2" fill="none"/>`,
-      [[38,38,8],[42,27,8],[50,20,9],[61,17,9],[72,21,9],[80,30,8],[82,41,7],[36,48,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hc}"/>`).join(''),
-      `<path d="M35 48C34 24 47 16 60 16C73 16 86 24 85 48C79 42 72 34 69 30C61 38 46 42 35 48Z" fill="${hc}"/>`,
-      `<path d="M36 46C34 22 46 16 60 16C74 16 86 22 84 46C82 34 74 28 60 28C46 28 38 34 36 46Z" fill="${hc}"/><circle cx="81" cy="34" r="4" fill="#ff5fa2"/>`,
-      `<path d="M44 30C48 24 54 22 60 22" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-      `<path d="M38 44C40 32 49 28 60 28C71 28 80 32 82 44C76 38 68 36 60 36C52 36 44 38 38 44Z" fill="${hc}"/>`,
-      `<path d="M36 47C31 22 50 13 65 16C79 18 88 29 84 47C82 37 76 31 69 28C61 35 47 35 36 47Z" fill="${hc}"/><path d="M52 18Q66 15 80 26" stroke="${hl}" stroke-width="2" fill="none"/>`,
-      `<path d="M37 42C37 26 47 21 60 21C73 21 83 26 83 42C79 33 71 29 60 29C49 29 41 33 37 42Z" fill="${hc}"/><path d="M37 42C37 26 47 21 60 21C73 21 83 26 83 42" stroke="${hc}" stroke-width="2" stroke-dasharray="1 3" fill="none" opacity=".6"/>`,
-      `<path d="M35 48C34 24 47 16 60 16C73 16 86 24 85 48C80 38 70 30 60 30C50 30 40 38 35 48Z" fill="${hc}"/><path d="M60 16V30" stroke="${shade}" stroke-width="2"/>`
-    ][c.h];
-    const ey=50,ec=CH_EYE[c.y],lid=x=>`<path d="M${x-4.8} ${ey-1.2}Q${x} ${ey-6.6} ${x+4.8} ${ey-1.2}" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`;
-    const eye=x=>`<ellipse cx="${x}" cy="${ey}" rx="4.4" ry="4.9" fill="#fff"/><circle cx="${x}" cy="${ey+.6}" r="3.7" fill="${ec}"/><circle cx="${x}" cy="${ey+.6}" r="1.9" fill="${ink}"/><circle cx="${x+1.4}" cy="${ey-1}" r="1.2" fill="#fff"/><circle cx="${x-1.2}" cy="${ey+2}" r=".6" fill="#fff" opacity=".8"/>`+lid(x);
-    const happy=x=>`<path d="M${x-4.4} ${ey+1.2}Q${x} ${ey-4} ${x+4.4} ${ey+1.2}" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    const sleepy=x=>`<path d="M${x-4.4} ${ey}Q${x} ${ey+5.4} ${x+4.4} ${ey}Z" fill="#fff"/><path d="M${x-3.4} ${ey+.4}Q${x} ${ey+5} ${x+3.4} ${ey+.4}Z" fill="${ec}"/><path d="M${x-4.8} ${ey}Q${x} ${ey-1.4} ${x+4.8} ${ey}" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    const lash=(x,d)=>eye(x)+`<path d="M${x+d*4.4} ${ey-2.6}L${x+d*6.8} ${ey-4.6}M${x+d*3} ${ey-4.4}L${x+d*4.6} ${ey-6.8}" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
-    head+=[eye(51)+eye(69),happy(51)+happy(69),eye(51)+happy(69),sleepy(51)+sleepy(69),lash(51,-1)+lash(69,1)][c.e];
-    const bc=c.h===7?'rgba(0,0,0,.35)':hc;
-    head+=`<path d="M45.5 42.8Q50.5 39.2 56 41.6Q50.6 40.9 45.5 42.8ZM74.5 42.8Q69.5 39.2 64 41.6Q69.4 40.9 74.5 42.8Z" fill="${bc}" stroke="${bc}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    head+=`<path d="M58 55.6Q60 57.8 62 55.6" stroke="rgba(0,0,0,.22)" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
-    const my=63,lip='#9b3d4a',mo='#7a2638';
-    head+=[`<path d="M54 ${my}Q60 ${my+5} 66 ${my}" stroke="${lip}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-      `<path d="M52.5 ${my-.5}Q60 ${my+10} 67.5 ${my-.5}Z" fill="${mo}" stroke="${mo}" stroke-width="1.2" stroke-linejoin="round"/><path d="M54.3 ${my}H65.7Q65 ${my+2.2} 60 ${my+2.4}Q55 ${my+2.2} 54.3 ${my}Z" fill="#fff"/><path d="M56 ${my+6}Q60 ${my+3.6} 64 ${my+6}Q60 ${my+8.4} 56 ${my+6}Z" fill="#ff7a8a"/>`,
-      `<path d="M55 ${my+1}Q60 ${my+2.2} 65 ${my+1}" stroke="${lip}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-      `<ellipse cx="60" cy="${my+1.5}" rx="3.2" ry="3.8" fill="${mo}"/>`,
-      `<path d="M54 ${my}Q60 ${my+4.5} 66 ${my}" stroke="${lip}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57.4 ${my+2.2}H63.6V${my+5.6}A3.1 3.1 0 0 1 57.4 ${my+5.6}Z" fill="#ff7a8a"/>`,
-      `<path d="M54 ${my+1.2}Q61 ${my+4.6} 66.5 ${my-2}" stroke="${lip}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`][c.m];
-    head+=`<ellipse cx="45.5" cy="59" rx="4.6" ry="3" fill="#ff6b81" opacity=".2"/><ellipse cx="74.5" cy="59" rx="4.6" ry="3" fill="#ff6b81" opacity=".2"/>`;
-    const ay=50;
-    head+=['',
-      `<g fill="none" stroke="${ink}" stroke-width="2.2"><circle cx="51" cy="${ay}" r="7.5"/><circle cx="69" cy="${ay}" r="7.5"/><path d="M58.5 ${ay}H61.5M43.5 ${ay-1}L37 ${ay-3}M76.5 ${ay-1}L83 ${ay-3}"/></g>`,
-      `<g fill="${ink}"><rect x="42" y="${ay-6}" width="17" height="11" rx="5"/><rect x="61" y="${ay-6}" width="17" height="11" rx="5"/></g><path d="M59 ${ay-2}H61M42 ${ay-3}L37 ${ay-4}M78 ${ay-3}L83 ${ay-4}" stroke="${ink}" stroke-width="2.2"/><path d="M45 ${ay-3}H49M64 ${ay-3}H68" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`,
-      `<path d="M48 20L62 -6L72 22Z" fill="#ffc145"/><path d="M52 13L66 9M56 5L65 3" stroke="#ff2e4d" stroke-width="2.6"/><circle cx="62" cy="-6" r="4" fill="#ff5fa2"/>`,
-      `<path d="M34 50C34 14 86 14 86 50" stroke="#2a2f45" stroke-width="5" fill="none"/><rect x="28" y="42" width="11" height="18" rx="5" fill="#ff2e4d"/><rect x="81" y="42" width="11" height="18" rx="5" fill="#ff2e4d"/>`,
-      `<path d="M41 24L43 7L52 16L60 4L68 16L77 7L79 24Z" fill="#ffc145" stroke="#e09a1a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.4" fill="#ff2e4d"/>`,
-      `<path d="M78 22L68 15V29ZM78 22L88 15V29Z" fill="#ff5fa2"/><circle cx="78" cy="22" r="3" fill="#d43f86"/>`,
-      `<path d="M35 38C33 10 87 10 85 38Z" fill="#3f7bff"/><rect x="33" y="33" width="54" height="9" rx="4.5" fill="#2a56c9"/><circle cx="60" cy="8" r="5" fill="#fff"/>`,
-      `<path d="M36 36C36 14 84 14 84 36Z" fill="#ff2e4d"/><path d="M36 36H96Q94 42 84 41H36Z" fill="#c81e3a"/><circle cx="60" cy="16" r="2.5" fill="#c81e3a"/>`
-    ][c.a];
-  }
-  const up=sy?`<g transform="translate(0 ${sy})">${back}${body}${head}</g>`:back+body+head;
-  const vb=o.vb||(bust?'10 2 100 100':'0 -12 120 268');
-  return `<svg class="fig p-${pose}" viewBox="${vb}" aria-hidden="true">${legs}${up}</svg>`;
+  const lang=[3,5,6,7].includes(c.t); // lange Ärmel: darunter keine Haut, sonst blitzt sie zwischen Arm und Körper durch
+  if(sit)add('k'+w+'0',sk,{lo:lang?-1.4:-5.7});
+  else{add('k'+w+li,sk,{hi:w?-6.2:-6.9});add('k'+w+li,sk,{lo:lang?-1.4:w?-4.95:-5.4})}
+  if(!sit)low();
+  add('m'+w+li,sk);
+  add('g'+g+m,sk);
+  add('t'+w+li+c.t,c.t===7?null:tc);if(c.t===7)add('u'+w+li,tc);
+  if(sit)low();
+  add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,c.h===7&&c.c>6?CH_HAIR[0]:hc);
+  if(c.g)add(c.g===1?'b1'+g:c.g===3?'b3'+g+m:'b'+c.g+g+'0',hc);
+  if(c.h!==7)add('h'+c.h,hc,Object.assign({sh:1},cut));
+  if(c.i)add('i'+c.i);
+  if(c.a>2)add('a'+c.a,FIG_TINT.includes(c.a)?uc:null);
+  return L;
+}
+function figDraw(cv,L,box){
+  const W=cv.width,H=cv.height,x=cv.getContext('2d'),k=H/box[3];
+  figA=figA||document.createElement('canvas');const A=figA;if(A.width<W)A.width=W;if(A.height<H)A.height=H;
+  const y=A.getContext('2d');x.clearRect(0,0,W,H);x.imageSmoothingQuality='high';
+  L.forEach(([n,f,o])=>{
+    const e=FIGI[n],t=FIGT[n];if(!e||!e.ok||!t)return;
+    const sx=o.sx||1,X=(t[0]*sx-box[0])*k,Y=(box[1]+box[3]-t[1])*k,w=t[2]*sx*k,h=t[3]*k;
+    const x0=Math.max(0,Math.floor(X)),y0=Math.max(0,Math.floor(Y)),x1=Math.min(W,Math.ceil(X+w)),y1=Math.min(H,Math.ceil(Y+h));
+    if(x1<=x0||y1<=y0)return;
+    if(!f&&!o.cut&&o.lo==null&&o.hi==null){x.drawImage(e.im,X,Y,w,h);return}
+    const R=[x0,y0,x1-x0,y1-y0];
+    y.globalCompositeOperation='source-over';y.imageSmoothingQuality='high';y.clearRect(...R);y.drawImage(e.im,X,Y,w,h);
+    if(f){y.globalCompositeOperation='multiply';y.fillStyle=figCol(n,f);y.fillRect(...R);y.globalCompositeOperation='destination-in';y.save();y.beginPath();y.rect(...R);y.clip();y.drawImage(e.im,X,Y,w,h);y.restore()}
+    const at=v=>(box[1]+box[3]-v)*k;
+    if(o.cut){ // unter Mützen und Hüten keine Haare oberhalb des Randes, außen rund abfallend
+      y.globalCompositeOperation='destination-out';y.beginPath();y.moveTo(x0,y0);
+      for(let i=0;i<=24;i++){const u=x0+R[2]*i/24,q=Math.max(0,Math.abs(u/k+box[0])-1.15);y.lineTo(u,Math.max(y0,at(o.cut-.95*Math.pow(q,1.4))))}
+      y.lineTo(x1,y0);y.closePath();y.fillStyle='#000';y.fill();
+    }
+    if(o.lo!=null){const q=Math.round(at(o.lo));y.clearRect(x0,q,R[2],Math.max(0,y1-q))}
+    if(o.hi!=null){const q=Math.round(at(o.hi));y.clearRect(x0,y0,R[2],Math.max(0,q-y0))}
+    if(o.sh){ // weicher Schatten der Haare auf der Stirn
+      const B=figB=figB||document.createElement('canvas');if(B.width<W)B.width=W;if(B.height<H)B.height=H;
+      const z=B.getContext('2d');z.globalCompositeOperation='source-over';z.clearRect(...R);z.drawImage(A,...R,...R);
+      z.globalCompositeOperation='source-in';z.fillStyle='#3a1408';z.save();z.beginPath();z.rect(...R);z.clip();z.fillRect(...R);z.restore();
+      x.save();x.globalCompositeOperation='source-atop';x.globalAlpha=.1;for(const d of [.07,.13,.2])x.drawImage(B,...R,x0,y0+d*k,R[2],R[3]);x.restore();
+    }
+    x.drawImage(A,...R,...R);
+  });
+}
+/* Haare, Bärte und Haut sind in den Bildern abgedunkelt (Glanz bleibt erhalten), dafür wird die Farbe aufgehellt */
+function figCol(n,f){
+  const q=/^[hrb]/.test(n)?1.35:/^[gkmc]/.test(n)?1.14:0;if(!q)return f;
+  return 'rgb('+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(f.substr(i,2),16)*q))).join(',')+')';
+}
+function figPaint(cv){
+  const s=cv.dataset.fg;if(!s)return;
+  const key=s+'|'+cv.width+'x'+cv.height,hit=FIGC.get(key);
+  if(hit){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(hit,0,0);FIGC.delete(key);FIGC.set(key,hit);return}
+  const p=s.split(';'),nums=p[0].split(',').map(Number),raw={};CH_PARTS.forEach(([k],i)=>raw[k]=nums[i]);
+  const c=charOk(raw);if(!c)return;
+  const pose=FIG_P.includes(p[1])?p[1]:'stand',crop=FIG_C[p[2]]?p[2]:'full',box=FIG_C[crop].slice();
+  if(crop==='full')box[1]=pose==='sit'?(c.w?-9.83:-10.76):(c.w?-12.64:-13.95);
+  else if(crop==='bust'&&(c.a===3||c.a===5||c.a>8&&c.a<12||c.h===2&&!FIG_CUT.includes(c.a))){const z=c.a===3?8:7.3;box[0]=-z/2;box[1]=-2.6;box[2]=box[3]=z}   // hohe Hüte ganz zeigen
+  else if(c.w&&(crop==='legs'||crop==='feet'))box[1]+=1.3;
+  let L=figList(c,pose);
+  if(crop!=='full')L=L.filter(([n])=>{const t=FIGT[n];return t[1]>box[1]&&t[1]-t[3]<box[1]+box[3]});
+  const im=L.map(([n])=>figImg(n));
+  if(im.some(e=>!e.ok&&!e.bad)){figWait.add(cv);return}
+  figDraw(cv,L,box);
+  if(im.some(e=>e.bad))return;
+  const k=document.createElement('canvas');k.width=cv.width;k.height=cv.height;k.getContext('2d').drawImage(cv,0,0);
+  FIGC.set(key,k);while(FIGC.size>48)FIGC.delete(FIGC.keys().next().value);
+}
+let figT=0;
+function figLater(){if(!figT)figT=setTimeout(()=>{figT=0;const w=figWait;figWait=new Set();w.forEach(cv=>{if(cv.isConnected)figPaint(cv)})},0)}
+new MutationObserver(l=>l.forEach(m=>{
+  if(m.type==='attributes'){if(m.target.matches('canvas.fig'))figPaint(m.target);return}
+  m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches('canvas.fig'))figPaint(n);n.querySelectorAll('canvas.fig').forEach(figPaint)}});
+})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fg']});
+/* Alle Teile nach und nach im Hintergrund holen (landen im Cache des Service Workers, damit auch offline alles da ist) */
+async function figPreload(){
+  if(!('serviceWorker' in navigator)||!window.caches||(navigator.connection||{}).saveData)return;
+  try{
+    await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)return;
+    const k=(await caches.keys()).filter(x=>x.startsWith('pbox-figur-')).pop();
+    if(k&&(await (await caches.open(k)).keys()).length>=Object.keys(FIGT).length)return;
+  }catch(e){return}
+  const l=Object.keys(FIGT);let i=0;
+  const go=async()=>{while(i<l.length){const n=l[i++];try{await fetch('css/figur/'+n+'.webp')}catch(e){return}}};
+  await Promise.all([go(),go(),go()]);
+}
+/* c = geprüfter Charakter oder null (dann eine Figur, die fest zum Namen ini gehört) */
+function figSVG(c,o){
+  o=o||{};const pose=FIG_P.includes(o.pose)||o.pose==='walk'?o.pose:'stand',crop=o.crop||(o.bust?'bust':'full');
+  c=c?charOk(c):null;if(!c)c=charAuto(o.ini);
+  const b=FIG_C[crop],px=o.px||(crop==='full'?640:200);
+  return `<canvas class="fig p-${pose}${crop==='full'?' fw':''}" width="${Math.round(px*b[2]/b[3])}" height="${px}" data-fg="${CH_PARTS.map(([k])=>c[k]).join(',')};${pose};${crop}" aria-hidden="true"></canvas>`;
 }
 /* Kreis-Avatar mit Charakter (Hintergrund = gewählte Farbe) */
-const charAv=(c,cls,sz)=>`<div class="av ch ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;`:''}background:${charBg(c)}">${figSVG(c,{bust:1})}</div>`;
-/* Ganzkörper für Spieler i (ohne Charakter: neutrale Figur mit Anfangsbuchstabe) */
-const figOf=(i,pose)=>{const c=charOf(i);return figSVG(c,{pose,ini:(nameOf(i)||'?').trim()})};
+const charAv=(c,cls,sz)=>`<div class="av ch ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;`:''}background:${charBg(c)}">${figSVG(c,{bust:1,px:cls==='l'?330:Math.max(130,Math.round((sz||42)*3))})}</div>`;
+/* Ganzkörper für Spieler i */
+const figOf=(i,pose)=>figSVG(charOf(i),{pose,ini:(nameOf(i)||'?').trim()});
 
 /* ---------- Profil-/Charakter-Editor ----------
    PED = {who:'me'|'name', n:Name, c:Charakter, back, tab} */
 let PED=null;
 function profOpen(back){
   const p=profGet();let n=p.n||myName()||'';if(chDefault(n))n='';
-  PED={who:'me',n,c:Object.assign({},p.av||charLocal(n)||charRand()),back:back||'home',tab:'kopf'};profEdit();
+  PED={who:'me',n,c:Object.assign({},p.av||charLocal(n)||(n?charAuto(n):charRand())),back:back||'home',tab:'kopf'};profEdit();
 }
 function charOpen(i){
   saveNames();const n=(S.names[i]||'').trim();
   if(chDefault(n)){toast('Erst einen Namen eintragen');const e=document.querySelector(`#pl input[data-i="${i}"]`);if(e)e.focus();return}
   const p=profGet();
   if(p.n&&chKey(p.n)===chKey(n)){profOpen('players');return}
-  PED={who:'name',n,c:Object.assign({},charLocal(n)||charRand()),back:'players',tab:'kopf'};profEdit();
+  PED={who:'name',n,c:Object.assign({},charLocal(n)||charAuto(n)),back:'players',tab:'kopf'};profEdit();
 }
-function chSet(k,v){if(!PED)return;PED.c[k]=v;if(charOk(PED.c))keepScroll(profEdit)}
+function chSet(k,v){if(!PED)return;PED.c[k]=v;if(charOk(PED.c))chKeep()}
+/* Seite neu aufbauen, Auswahlreihen bleiben, wo sie waren */
+function chKeep(){const q={};document.querySelectorAll('.chr').forEach(e=>q[e.dataset.k]=e.scrollLeft);keepScroll(profEdit);document.querySelectorAll('.chr').forEach(e=>{e.scrollLeft=q[e.dataset.k]||0})}
 function chTab(t){if(!PED)return;PED.tab=t;keepScroll(profEdit)}
-function chRand(){if(!PED)return;sfx.pop();PED.c=charRand();keepScroll(profEdit)}
+function chRand(){if(!PED)return;sfx.pop();PED.c=Object.assign(charRand(),{b:PED.c.b});chKeep()}
 function chName(e){if(PED&&PED.who==='me')PED.n=e.value}
-const CH_VB={kopf:'10 2 100 100',outfit:'14 64 92 196',extra:'10 -10 100 100'};
-const CH_VBP={t:'22 66 76 92',o:'22 66 76 92',p:'22 128 76 128',q:'22 128 76 128',s:'26 194 68 66',k:'26 186 68 74'};
+const CH_CROP={n:'face',m:'face',e:'face',g:'face',h:'hat',a:'hat',i:'face',t:'top',p:'legs',s:'feet',k:'feet',w:'full'};
 function profEdit(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];
   const c=PED.c,me=PED.who==='me',tab=PED.tab||'kopf';
@@ -249,21 +263,21 @@ function profEdit(){
   const thumb=(k,v)=>{
     const x=Object.assign({},c,{[k]:v});
     if(k==='f')return sw(CH_SKIN[v]);if(k==='c')return sw(CH_HAIR[v]);if(k==='y')return sw(CH_EYE[v]);
-    if(k==='o')return sw(CH_TOP[v]);if(k==='q')return sw(CH_PANT[v]);if(k==='b')return sw(`linear-gradient(135deg,${CH_BG[v][0]},${CH_BG[v][1]})`);
-    const vb=CH_VBP[k]||'10 2 100 100';
-    return `<div class="chm" style="background:${charBg(x)}">${figSVG(x,{vb,bust:!CH_VBP[k]})}</div>`;
+    if(k==='o'||k==='u')return sw(CH_TOP[v]);if(k==='q')return sw(CH_PANT[v]);if(k==='b')return sw(`linear-gradient(135deg,${CH_BG[v][0]},${CH_BG[v][1]})`);
+    if('nmegh'.includes(k))x.a=x.i=0;if(k==='s'||k==='k'){if(x.p!==4)x.p=1;if(k==='k'&&x.s===3)x.s=0}
+    return `<div class="chm${k==='w'?' ganz':''}">${figSVG(x,{crop:CH_CROP[k],px:k==='w'?300:204})}</div>`;
   };
-  const part=([k,lab,names])=>`<div class="chp"><div class="chl"><b>${lab}</b><small>${names[c[k]]}</small></div><div class="chr">${names.map((nm,v)=>`<div class="cho${c[k]===v?' on':''}" onclick="chSet('${k}',${v})" aria-label="${lab}: ${nm}" title="${nm}">${thumb(k,v)}</div>`).join('')}</div></div>`;
-  const tabs=[['kopf','🙂 Kopf'],['outfit','👕 Outfit'],['extra','✨ Extras']];
+  const part=([k,lab,names])=>k==='u'&&!FIG_TINT.includes(c.a)?'':`<div class="chp"><div class="chl"><b>${lab}</b><small>${names[c[k]]}</small></div><div class="chr" data-k="${k}">${charVals(k).map(v=>`<div class="cho${c[k]===v?' on':''}" onclick="chSet('${k}',${v})" aria-label="${lab}: ${names[v]}" title="${names[v]}">${thumb(k,v)}</div>`).join('')}</div></div>`;
+  const tabs=[['kopf','Kopf'],['outfit','Kleidung'],['extra','Extras']];
   scr(`${topb('profCancel()',me?'Dein Profil':'Charakter')}
-  <div class="chwrap"><div class="chstage" style="background:${charBg(c)}"><div class="chfig">${figSVG(c,{pose:'wave'})}</div></div>
+  <div class="chwrap"><div class="chstage" style="background:${charBg(c)}"><div class="chfig${tab==='outfit'?'':' nah'}">${figSVG(c,tab==='outfit'?{pose:'wave',px:900}:{bust:1,px:760})}</div></div>
   <div class="chside">
    <div class="card chname">${me?`<div class="sm">Dein Name</div><input id="pfn" maxlength="16" value="${esc(PED.n)}" placeholder="Name" autocomplete="off" oninput="chName(this)">`:`<div class="sm">Charakter für</div><b style="font-size:22px">${esc(PED.n)}</b>`}
-    <button class="sec" onclick="chRand()">🎲 Zufällig</button></div>
+    <button class="sec" onclick="chRand()">${ic('dice')} Zufällig</button></div>
    <div class="mode2 chtabs">${tabs.map(([t,l])=>`<button class="${t===tab?'':'sec'} sg" onclick="chTab('${t}')">${l}</button>`).join('')}</div>
-   <div class="card">${CH_PARTS.filter(p=>p[3]===tab).map(part).join('')}</div>
-   <p class="sm">${me?'Dein Profil bleibt auf diesem Gerät. Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
-   <button onclick="profSave()">✓ Speichern</button></div></div>`);
+   <div class="card">${[...CH_ORDER].map(k=>CH_PARTS.find(p=>p[0]===k)).filter(p=>p[3]===tab).map(part).join('')}</div>
+   <p class="sm">${me?(K&&!K.out?'Dein Profil ist in deinem Account und auf allen deinen Geräten gleich.':'Dein Profil bleibt auf diesem Gerät.')+' Online sehen alle im Raum deinen Charakter.':'Der Charakter wird auf diesem Gerät unter dem Namen gemerkt.'}</p>
+   <button class="chsave" onclick="profSave()">Speichern</button></div></div>`);
 }
 function profCancel(){const b=PED&&PED.back;PED=null;profBack(b)}
 function profBack(b){
@@ -293,7 +307,7 @@ function saveMyn(){const e=$('myn');if(e){const n=cleanName(e.value,'');if(n&&!c
 function podiumHTML(idx,vals,unit){
   const pl=idx.slice(0,3),ord=pl.length>2?[pl[1],pl[0],pl[2]]:pl.length>1?[pl[1],pl[0]]:[pl[0]];
   const rank=i=>{let r=1;for(const j of idx){if(vals[j]===vals[i])return r;r++}return r};
-  return `<div class="podi">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}"><div class="pf">${pos===0?'<span class="pcr">👑</span>':''}${figOf(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(nameOf(i)||'')}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
+  return `<div class="podi">${ord.map(i=>{const r=rank(i),pos=pl.indexOf(i);return `<div class="pd pd${pos+1}">${pos===0?`<span class="pcr">${gico('pokal',46)}</span>`:''}<div class="pf">${figOf(i,pos===0?'cheer':pos===1?'wave':'stand')}</div><div class="pb"><b>${r}</b></div><div class="pn">${esc(nameOf(i)||'')}</div><small>${vals[i]}${unit}</small></div>`}).join('')}</div>`;
 }
 /* Das eigene Profil spielt immer mit (nur „Ein Gerät“): Profilname steht als Spieler 1 in S.names.
    Steht dort noch ein Standardname, wird er ersetzt; fehlt das Profil, kommt es nach vorne; steht es weiter hinten, rückt es nach vorne. */

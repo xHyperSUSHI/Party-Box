@@ -1,5 +1,6 @@
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 applyTheme();
+kBoot();
 (function(){
   if(OWI){ownImport();return}   // geöffnet über einen Link mit eigenen Fragen (js/10-eigene-fragen.js)
   if(RPL){rpList();return}   // geöffnet über den geheimen Listen-Link (js/64-melden.js)
@@ -11,4 +12,4 @@ applyTheme();
   if(window.Peer&&hs&&hh.length!==APP_CODE_LEN){netHostRestore(hs);return}
   if(hh.length===APP_CODE_LEN&&window.Peer)joinScreen(hh);else startScreen();
 })();
-
+window.addEventListener('load',()=>setTimeout(figPreload,3000));

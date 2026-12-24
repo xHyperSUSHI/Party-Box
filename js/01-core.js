@@ -25,17 +25,18 @@ const lim=()=>C.days*864e5;
 /* Verlauf der anderen Geräte im Raum (HX, nur im Speicher): Stunde je Kurzschlüssel. So kennt der Gastgeber auch, was die anderen schon hatten. */
 const HX={};let HNEW=[];   // HNEW: gerade Gespieltes, geht nach dem Spiel an die Mitspieler (seenFlush)
 const hKey=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36)};
-const lastSeen=(ns,key)=>Math.max(hGet(ns)[key]||0,((HX[ns]||{})[hKey(key)]||0)*36e5);
+const KH={};   // Verlauf aus dem Account (js/65-konto.js), gleiche Form wie HX: was auf den eigenen anderen Geräten schon dran war
+const lastSeen=(ns,key)=>{const k=hKey(key);return Math.max(hGet(ns)[key]||0,((HX[ns]||{})[k]||0)*36e5,((KH[ns]||{})[k]||0)*36e5)};
 const known=(ns,key)=>lim()>0&&lastSeen(ns,key)>0;
 function recent(ns,key){const t=lastSeen(ns,key);return t>0&&lim()>0&&Date.now()-t<lim()}
 function hPack(){   // eigener Verlauf fürs Mitschicken beim Beitritt: die neuesten 1500 Einträge
-  const a=[];HNS.forEach(ns=>{const h=hGet(ns);for(const k in h)a.push([ns,hKey(k),Math.floor(h[k]/36e5)])});
-  const o={};a.sort((x,y)=>y[2]-x[2]).slice(0,1500).forEach(([ns,k,t])=>{(o[ns]=o[ns]||{})[k]=t});return o;
+  const a=[];HNS.forEach(ns=>{const h=hGet(ns),x={...KH[ns]};for(const k in h){const q=hKey(k);x[q]=Math.max(x[q]||0,Math.floor(h[k]/36e5))}for(const q in x)a.push([ns,q,x[q]])});
+  const o={};a.sort((x,y)=>y[2]-x[2]||(x[0]+x[1]<y[0]+y[1]?-1:1)).slice(0,1500).forEach(([ns,k,t])=>{(o[ns]=o[ns]||{})[k]=t});return o;
 }
-function hTake(o){   // Verlauf eines Mitspielers übernehmen (fremde Daten: nur bekannte Listen, kurze Schlüssel, ganze Stunden)
+function hTake(o,ziel=HX){   // Verlauf eines Mitspielers übernehmen (fremde Daten: nur bekannte Listen, kurze Schlüssel, ganze Stunden)
   if(!o||typeof o!=='object')return;const now=Math.floor(Date.now()/36e5);let n=0;
   HNS.forEach(ns=>{
-    const h=o[ns];if(!h||typeof h!=='object')return;const x=HX[ns]=HX[ns]||Object.create(null);
+    const h=o[ns];if(!h||typeof h!=='object')return;const x=ziel[ns]=ziel[ns]||Object.create(null);
     for(const k in h){if(++n>1500)return;const t=h[k];if(/^[0-9a-z]{1,7}$/.test(k)&&Number.isInteger(t)&&t>0&&t<=now+1)x[k]=Math.max(x[k]||0,Math.min(t,now))}
   });
 }
@@ -52,7 +53,7 @@ function ordered(list,key,ns){
   old.sort((a,b)=>a[0]-b[0]);
   return shuffle(fresh).concat(shuffle(again),old.map(o=>o[1]));
 }
-function clearHist(){HNS.forEach(ns=>{HC[ns]={};delete HX[ns];try{localStorage.removeItem('pb_h_'+ns)}catch(e){}})}
+function clearHist(){kClear();HNS.forEach(ns=>{HC[ns]={};delete HX[ns];delete KH[ns];try{localStorage.removeItem('pb_h_'+ns)}catch(e){}})}
 function blocked(){return HNS.reduce((n,ns)=>n+Object.keys(hGet(ns)).filter(k=>recent(ns,k)).length,0)}
 
 /* ---------- Haptik, Ton ---------- */
@@ -111,7 +112,7 @@ const IC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17
   boom:'<path d="M12 3l2 5 5-2-2 5 4 2-5 1.5 1 5-4.5-3L8 20l.5-5L3 13l5-2-2-5 5 2z"/>',user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>'};
 const ic=n=>`<svg class="ic ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const oe=s=>s.replace(/\s*\p{Extended_Pictographic}[\s\S]*$/u,'');   // Kategorienamen ohne das Emoji am Ende (es bleibt Teil des gespeicherten Schlüssels)
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function stopAll(){tmrHide();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
 /* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Raum verlassen") ---------- */
