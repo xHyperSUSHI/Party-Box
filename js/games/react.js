@@ -41,7 +41,7 @@ function rxTap(ext){   // ext = vom Gerät des Spielers gemessene Zeit (Online);
   }
 }
 function rxNext(){
-  if(performance.now()-G.td<350)return;   // derselbe Tipp darf nicht gleich „Weiter“ treffen
+  if(performance.now()-G.td<250)return;   // derselbe Tipp darf nicht gleich „Weiter“ treffen
   G.i++;
   if(G.i<S.P.length)rxHand();else rxResult();
 }
