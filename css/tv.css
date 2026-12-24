@@ -28,7 +28,8 @@
 .tvg .gpan{justify-content:center;margin:0}.tvg .gpan h1{font-size:44px}.tvg .gpan p{font-size:20px}
 .tvrg{align-self:center}.tvd{font-size:25px;line-height:1.35;color:var(--tx);margin:0 0 20px}.tvre{font-size:18px;line-height:1.5;color:var(--mu)}.tvre b{color:var(--tx)}
 /* Alle tippen */
-.tv #app .tvpar{display:grid;grid-template-rows:minmax(min-content,1fr) auto 200px;padding:78px 36px 20px!important}
+.tvpar>.sm,.tv .grule{display:none}.tvp small{font-size:17px;font-weight:700;color:var(--tx)}
+.tv #app .tvpar{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto 200px;padding:78px 36px 20px!important}
 .tvq{display:flex;align-items:center;gap:30px;padding:16px 40px;border-radius:28px;background:radial-gradient(circle at 12% 50%,var(--t2),var(--t1) 70%)}
 .tvqi{flex:none}.tvqi .gi{display:block}.tvqt{flex:1;min-width:0}
 .tvqt small{display:block;font-size:22px;font-weight:700;color:#f1e8ee;margin-bottom:10px}
@@ -72,3 +73,5 @@
 /* Spielbretter füllen die Höhe selbst aus */
 .tv #app .screen:has(>.c4b,>.ttb,>.mmb,>.dsb,>.bsg){padding-top:46px!important;max-width:1250px}
 .tv:has(.screen>:is(.c4b,.ttb,.mmb,.dsb,.bsg)) #lv{display:none!important}
+/* Turnier: bei vielen Spielern nur die Tabelle, die Punkte je Spiel stehen auf den Handys */
+.tv .screen:has(.cupz:nth-of-type(8)) .cupx,.tv .screen:has(.podi) .cupx{display:none}

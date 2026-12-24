@@ -14,11 +14,11 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  const go=async(id,names,opt)=>{await L.evaluate(([id,n,o])=>{S.names=n;S.mode='solo';try{localStorage.setItem('pb_dnote','1')}catch(e){}Object.assign(OPT[id],o||{});home();startSession(id);if(id==='slf'&&G.reelOn)slfReelGo()},[id,names,opt]);await sleep(300)};
  console.log('== Startseite & Daten ==');
  await L.evaluate(()=>{S.names=['Anna','Ben','Cem'];home()});await sleep(300);
- ok(await L.evaluate(()=>document.querySelectorAll('.hcats .chip').length===7&&document.querySelectorAll('.gt').length===20),'6 Kategorien, 20 Spiele');
+ ok(await L.evaluate(()=>document.querySelectorAll('.hcats .chip').length===7&&document.querySelectorAll('.gt').length===21),'6 Kategorien, 21 Spiele');
  ok(await L.evaluate(()=>Object.keys(GAMES).every(k=>GAMES[k].cat&&CATS.some(c=>c.id===GAMES[k].cat))),'Jedes Spiel hat eine gültige Kategorie');
- ok(await L.evaluate(()=>{setHCat('brain');const a=[...document.querySelectorAll('.gt b')].map(e=>e.textContent).sort().join();setHCat('all');return a==='4 Gewinnt,Codeknacker,Drei gewinnt,Galgenmännchen,Käsekästchen,Memory,Schiffe versenken'}),'Knobeln & Duell: 7 Spiele');
+ ok(await L.evaluate(()=>{setHCat('brain');const a=[...document.querySelectorAll('.gt b')].map(e=>e.textContent).sort().join();setHCat('all');return a==='4 Gewinnt,Codeknacker,Drei gewinnt,Galgenmännchen,Kein Alibi,Käsekästchen,Memory,Schiffe versenken'}),'Knobeln & Duell: 8 Spiele');
  ok(await L.evaluate(()=>{const w=[];Object.values(HGW).forEach(l=>l.forEach(x=>w.push(x)));return w.every(x=>/^[A-Z]{4,15}$/.test(x))&&new Set(w).size===w.length}),'Galgenmännchen-Wörter: nur A–Z, keine Doppelten');
- ok(await L.evaluate(()=>{S.names=['Anna'];home();return document.querySelectorAll('.gt.dim').length===GAMES&&0||[...document.querySelectorAll('.gt:not(.dim) b')].map(e=>e.textContent).sort().join()==='4 Gewinnt,Codeknacker,Drei gewinnt,Galgenmännchen,Memory,Schiffe versenken'}),'Allein spielbar: 6 Spiele');
+ ok(await L.evaluate(()=>{S.names=['Anna'];home();return document.querySelectorAll('.gt.dim').length===GAMES&&0||[...document.querySelectorAll('.gt:not(.dim) b')].map(e=>e.textContent).sort().join()==='4 Gewinnt,Codeknacker,Drei gewinnt,Galgenmännchen,Kein Alibi,Memory,Schiffe versenken'}),'Allein spielbar: 7 Spiele');
 
  console.log('== Memory ==');
  await go('memo',['Anna','Ben'],{pairs:6});

@@ -22,9 +22,9 @@ function startLocal(){
 }
 /* ---------- Startseite mit Kategorien ---------- */
 Object.keys(GCAT).forEach(k=>{if(GAMES[k])GAMES[k].cat=GCAT[k]});
-const ORDER=['arsch','bluff','bomb','spy','pant','wave','taboo','react','most','hilo','slf','c4','hang','memo','code','bs','dots','ttt','never','kings'];   // Reihenfolge in „Alle“
+const ORDER=['arsch','bluff','bomb','spy','pant','wave','taboo','react','most','hilo','slf','krimi','c4','hang','memo','code','bs','dots','ttt','never','kings'];   // Reihenfolge in „Alle“
 /* Kurzzeile auf der Kachel (muss auf 320 px in eine Zeile passen); ohne Eintrag steht dort GAMES[id].tag */
-const KURZ={arsch:'Gut schätzen!',bluff:'Lügen erwünscht',bomb:'Schnell antworten',spy:'Einer weiß nichts',pant:'Ohne Worte',wave:'Gleich denken',taboo:'Verbotene Wörter',react:'Wer ist schneller?',most:'Wer passt dazu?',hilo:'Was ist größer?',slf:'Der Klassiker',c4:'Vier in einer Reihe',hang:'Wörter erraten',memo:'Paare finden',code:'Farben knacken',bs:'Flotte finden',dots:'Kästchen sammeln',ttt:'Drei in einer Reihe',never:'Ehrlich sein',kings:'Karte ziehen'};
+const KURZ={arsch:'Gut schätzen!',bluff:'Lügen erwünscht',bomb:'Schnell antworten',spy:'Einer weiß nichts',pant:'Ohne Worte',wave:'Gleich denken',taboo:'Verbotene Wörter',react:'Wer ist schneller?',most:'Wer passt dazu?',hilo:'Was ist größer?',slf:'Der Klassiker',c4:'Vier in einer Reihe',hang:'Wörter erraten',memo:'Paare finden',code:'Farben knacken',bs:'Flotte finden',krimi:'Wer war der Dieb?',dots:'Kästchen sammeln',ttt:'Drei in einer Reihe',never:'Ehrlich sein',kings:'Karte ziehen'};
 function home(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];CUR=null;S.P=null;profSync();
   const n=S.names.length,dr=drinkOn(),cats=CATS.filter(c=>dr||c.id!=='drink');
@@ -39,7 +39,7 @@ function home(){
   <div class="hstage" onclick="${who}">${S.names.slice(0,6).map((x,i)=>`<div class="hsf">${figOf(i,i===0?'wave':'stand')}<span>${esc(x.trim()||'?')}</span></div>`).join('')}</div>
   </div><div class="hmain">${logo('Was spielen wir?')}
   <div class="hcats">${[{id:'all',s:'Alle'}].concat(cats).map(c=>`<span class="chip${HCAT===c.id?' on':''}" onclick="setHCat('${c.id}')">${c.s}</span>`).join('')}</div>
-  <div class="rnd" onclick="randomGame()">${gico('dice',38)}<b>Zufallsspiel</b><em>›</em></div>
+  ${cupRow()}<div class="rnd" onclick="randomGame()">${gico('dice',38)}<b>Zufallsspiel</b><em>›</em></div>
   <div class="grid">${show.map(tile).join('')}</div>
   <div class="hend">${kRow()}<div class="hme" onclick="${kIn()?'kontoScreen()':"profOpen('home')"}">${p.av?charAv(p.av,'',44):`<div class="av" style="width:44px;height:44px;font-size:26px;background:var(--glass)">${ic('user')}</div>`}<div class="hmt"><b>${p.n?esc(p.n):'Profil anlegen'}</b><small>${kIn()?'Figur, Geräte und Account':'Name und Charakter'}</small></div><em>›</em></div>
   ${NET.on?'':`<div class="hme" onclick="statsScreen()"><div class="hmt"><b>Statistik</b><small>Siege, Punkte und Rekorde</small></div><em>›</em></div>`}</div>

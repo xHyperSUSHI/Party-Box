@@ -68,6 +68,15 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  console.log('== Öffentliche Bildschirme passen ohne Scrollen ==');
  for(const id of ['c4','memo','ttt','dots','hang','bomb','kings']){await start(id);await sleep(150);ok(await fit()&&(await txt()).length>5,id)}
 
+ console.log('== Turnier und Kein Alibi ==');
+ await start('krimi','OPT.krimi.ort=KAIDS[0]');await H.evaluate(()=>{G.prog[1]=3;kaSend()});await sleep(200);g=await got();
+ ok((await txt()).includes('Wer löst den Fall zuerst')&&/Anna\s+3\//.test(await txt())&&!g.includes('data-krimi'),'Kein Alibi: Karte und Zwischenstand, kein fremdes Brett');
+ await H.evaluate(()=>{G.res=[70,80,null,null];parEnd();kaResult()});await sleep(300);ok(await fit(),'… Auflösung passt ohne Scrollen');
+ await H.evaluate(()=>{G={};home();cupOpen()});await sleep(200);ok((await txt()).includes('bereitet ein Turnier vor'),'Turnier wird vorbereitet: Raum mit QR-Code');
+ await H.evaluate(()=>{cupStart()});await sleep(250);ok((await txt()).includes('Punkte')&&(await txt()).includes('Cleo')&&await fit(),'Turniertabelle groß');
+ await H.evaluate(()=>{CUP.pl.forEach((p,i)=>{p.g=CUP.ids.map((_,k)=>1+(i+k)%4)});CUP.k=CUP.ids.length;cupEnd()});await sleep(250);
+ ok((await txt()).includes('Turniersieger')&&!(await txt()).includes('Neues Turnier')&&await fit(),'Siegerehrung des Turniers');await H.evaluate(()=>{cupClear();S.P=null;home()});
+
  console.log('== Verbindung ==');
  await start('hang');const vor=await H.evaluate(()=>JSON.stringify(G.gs));
  await T.evaluate(()=>{const e=app.querySelector('.hgk');sendC({ty:'click',n:+e.dataset.n})});await sleep(200);

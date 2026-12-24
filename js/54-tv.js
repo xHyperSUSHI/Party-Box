@@ -41,6 +41,7 @@ function tvView(){   // fertiges HTML oder null = Spiegelung
   if(!NET.inGame)return NET.setup&&CUR&&NET.scr!=='cup'?tvSetup():tvRoom();
   if(PAR)return tvPar();
   if(ACT!=null)return WAITF?WAITF(99):tvTurn();   // 99 = niemand aus der Runde: bekommt nur, was alle wissen dürfen
+  if(app.querySelector('[data-krimi]'))return tvScr('krimi','tvpar',`<div class="tvq"><div class="tvqi">${gico('krimi',150)}</div><div class="tvqt">${tvH(KAO[G.ort].n,'Kein Alibi')}</div></div><div class="tvc">Gerätselt wird auf dem Handy</div>`);   // das Brett malt jedes Gerät selbst
   return null;
 }
 function tvSync(){
@@ -57,7 +58,7 @@ const tvScr=(key,cls,h)=>`<div class="screen tvs ${cls}" data-sk="tv-${key}" sty
 const tvQR=()=>{const l=roomLink();if(tvQR.l!==l){tvQR.l=l;try{const q=qrcode(0,'M');q.addData(l);q.make();tvQR.s=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){tvQR.s=''}}return tvQR.s};
 function tvRoom(){
   const h=esc(NET.m[0].name),n=NET.m.length;
-  const st=NET.scr==='lobby'?(n<2?'Scannt den Code mit der Handy-Kamera':'Alle da? Dann kann es losgehen.'):NET.scr==='settings'?`${h} ist in den Einstellungen`:`${h} sucht ein Spiel aus`;
+  const st=NET.scr==='lobby'?(n<2?'Scannt den Code mit der Handy-Kamera':'Alle da? Dann kann es losgehen.'):NET.scr==='settings'?`${h} ist in den Einstellungen`:NET.scr==='cup'?`${h} bereitet ein Turnier vor`:`${h} sucht ein Spiel aus`;
   return tvScr('raum','tvr',`${roomScene(-1)}<div class="tvrs">${logo('Party Box')}<div class="qrbox">${tvQR()}</div><div class="sm">Raum-Code</div><div class="tvcode">${esc(NET.code)}</div><p>${st}</p></div>`);
 }
 function tvSetup(){
@@ -68,7 +69,7 @@ function tvSetup(){
 function tvFigs(){
   return `<div class="tvf" style="--n:${S.P.length}">${S.P.map((n,i)=>{
     const au=i===PAR.skip,ok=!au&&PAR.st[i]>=PAR.steps.length;
-    return `<div class="tvp${ok?' fer':''}"><div class="tvb"><div class="tvi">${figSVG(charOf(i),{pose:ok?'cheer':'stand',ini:n})}</div></div><span>${ok?ic('ok'):au?ic('pen'):''}${esc(n)}</span></div>`}).join('')}</div>`;
+    return `<div class="tvp${ok?' fer':''}"><div class="tvb"><div class="tvi">${figSVG(charOf(i),{pose:ok?'cheer':'stand',ini:n})}</div></div><span>${ok?ic('ok'):au?ic('pen'):''}${esc(n)}</span>${G.def&&G.def.tvn?`<small>${ok||au?'&nbsp;':G.def.tvn(i)}</small>`:''}</div>`}).join('')}</div>`;
 }
 function tvPar(){
   const open=PAR.st.filter(x=>x<PAR.steps.length),k=PAR.steps[Math.min(PAR.steps.length-1,open.length?Math.min(...open):0)].k;
@@ -92,8 +93,10 @@ Object.entries({
   never:()=>tvH(G.st,'Ich hab noch nie …'),
   spy:k=>k==='v'?tvH('Wer ist der Spion?','Stimmt geheim ab'):tvH('Schaut heimlich auf eure Karte','Einer von euch ist der Spion'),
   wave:()=>tvH(`Wo liegt der Hinweis von ${S.P[G.a]}?`)+`<div class="tvw"><b>${esc(G.pair[0])}</b><i></i><b>${esc(G.pair[1])}</b></div>`,
+  krimi:()=>tvH(KAO[G.ort].n,'Wer löst den Fall zuerst?'),
   slf:k=>k==='s'?tvH('Zählt eure Punkte zusammen','Stopp!'):`<div class="tvl">${esc(G.lt)}</div>`+tvO(G.cats)
 }).forEach(([id,f])=>{if(GAMES[id]&&!GAMES[id].tvq)GAMES[id].tvq=f});
+if(GAMES.krimi)GAMES.krimi.tvn=i=>`${Math.max(0,G.prog[i])}/${KAO[G.ort].N}`;   // tvn: kleiner Zwischenstand neben dem Namen (hier: gesetzte Personen)
 
 /* ---------- Gastgeber: Anleitung (Knopf im Raum) ---------- */
 const tvStand=()=>NET.tvs.some(isOpen)?`${ic('ok')} Fernseher ist verbunden`:`${ic('clock')} Noch kein Fernseher verbunden`;

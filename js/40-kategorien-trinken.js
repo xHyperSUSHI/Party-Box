@@ -1,6 +1,6 @@
 /* ================= Kategorien & Trinkspiele (ab 18) ================= */
 const CATS=[{id:'quiz',n:'Quiz & Schätzen',s:'Quiz',e:'🧠',c:['#ff7a45','#ff2e4d']},{id:'party',n:'Party & Raten',s:'Party',e:'🎭',c:['#8f6cff','#3f7bff']},{id:'group',n:'Gruppe & Abstimmen',s:'Gruppe',e:'🗳️',c:['#c026d3','#ec4899']},{id:'brain',n:'Knobeln & Duell',s:'Knobeln',e:'🧩',c:['#14b8a6','#0ea5e9']},{id:'action',n:'Action & Reflex',s:'Action',e:'⚡',c:['#22c55e','#06b6d4']},{id:'drink',n:'Trinkspiele (ab 18)',s:'Trinken',e:'🍻',c:['#f59e0b','#ef4444']}];
-const GCAT={arsch:'quiz',bluff:'quiz',hilo:'quiz',pant:'party',taboo:'party',wave:'party',slf:'party',spy:'group',most:'group',memo:'brain',bs:'brain',hang:'brain',code:'brain',c4:'brain',ttt:'brain',dots:'brain',react:'action',bomb:'action',never:'drink',kings:'drink'};
+const GCAT={arsch:'quiz',bluff:'quiz',hilo:'quiz',pant:'party',taboo:'party',wave:'party',slf:'party',spy:'group',most:'group',memo:'brain',bs:'brain',krimi:'brain',hang:'brain',code:'brain',c4:'brain',ttt:'brain',dots:'brain',react:'action',bomb:'action',never:'drink',kings:'drink'};
 const DRKV=['arsch','bluff','most','bomb','react'];   // Spiele mit optionaler Trink-Variante
 OPT.arsch.drink=OPT.bluff.drink=OPT.most.drink=OPT.bomb.drink=OPT.react.drink=false;
 let HCAT='all',DNEXT=null;try{HCAT=localStorage.getItem('pb_cat')||'all'}catch(e){}

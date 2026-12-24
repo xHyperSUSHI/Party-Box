@@ -110,7 +110,7 @@ function werZeigt(t){
 function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollbild anfordern, höchstens alle 3 s
   const n=Date.now();if(NET.rsT&&n-NET.rsT<3000)return;NET.rsT=n;NET.mm=0;sendC({ty:'resync'});
 }
-function netClientData(d){try{netClientData0(d)}catch(e){netResync()}if(TVM)tvFit(d);else{rxWatch();kbPrep()}}
+function netClientData(d){try{netClientData0(d)}catch(e){netResync()}if(TVM)tvFit(d);else{rxWatch();kbPrep();kaSeek()}}
 function netClientData0(d){
   if(!d||typeof d!=='object')return;
   NET.lastHost=Date.now();NET.got=true;if(NET.wait)netWaitStop();
@@ -146,6 +146,7 @@ function netClientData0(d){
     parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;karteMerken(app);
     setTimeout(()=>{const i=app.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},120);
   }
+  else if(d.t==='ka')kaRace(d.s);
   else if(d.t==='err'){toast(String(d.m||'Ungültig'));vib(60)}
   else if(d.t==='tm'){if(d.off)tmrHide();else tmrShow(+d.ms||0,()=>autoSub('#app'))}
   else if(d.t==='stat'&&d.r&&typeof d.r==='object'){statRecord(NET.name,String(d.g||''),{w:d.r.w?1:0,p:d.r.p,x:d.r.x&&typeof d.r.x==='object'?d.r.x:null})}
