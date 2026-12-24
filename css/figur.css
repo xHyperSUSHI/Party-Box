@@ -18,7 +18,7 @@ body.calm .fig{animation:none!important}
 .chfig{position:absolute;left:50%;bottom:14px;height:calc(100% - 26px);aspect-ratio:120/268;transform:translateX(-50%);z-index:1}
 .chfig.nah{height:100%;bottom:0;aspect-ratio:1}
 .chname{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:14px 16px}.chname .sm{grid-column:1/-1}.chname input{margin:0;min-width:0}.chname button{width:auto;margin:0;padding:0 16px;height:52px;font-size:16px}
-.chsave{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 0 0 8px var(--bg),0 -14px 26px 10px var(--bg)}
+.chsave{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 0 0 8px var(--bg)}
 .chtabs{margin:12px 0}
 .chp{margin:4px 0 16px}.chp:last-child{margin-bottom:2px}
 .chl{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}.chl b{font-size:15px}.chl small{color:var(--mu);font-size:13px}

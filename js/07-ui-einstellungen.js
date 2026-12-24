@@ -11,7 +11,7 @@ async function checkUpdate(){
   }catch(x){e.textContent='Keine Verbindung (oder offline) – versuche es später nochmal.'}
 }
 function applyUpdate(){
-  if(NET.on&&!confirm('Das schließt euren Raum. Trotzdem aktualisieren?'))return;
+  // Ein offener Raum kommt nach dem Neuladen unter demselben Code zurück (pb_host/pb_sess)
   location.replace(location.pathname+'?u='+Date.now()+location.hash);
 }
 function settings(){
