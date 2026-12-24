@@ -3,7 +3,7 @@
    So geht es: Jedes Spiel nennt in GAMES.<id>.weiter die Funktionen, die einen Bildschirm aufbauen. Bei jedem Aufruf wird der Spielstand
    von VOR dem Aufruf gemerkt (RUN.g); nach dem Neuladen wird genau dieser Aufruf wiederholt, Punkte zählen also nie doppelt.
    Ändert sich danach noch etwas, ohne dass ein neuer Bildschirm kommt (laufende Uhr, Treffer, Spielstein), steht statt null eine Funktion
-   dabei: Sie bekommt den letzten Stand schon in G und passt nur noch die Anzeige an (Parameter: Restzeit in ms).
+   dabei: Sie bekommt den letzten Stand schon in G und passt nur noch die Anzeige an (Parameter: Restzeit in ms, wie lange die Seite weg war in ms).
    Gespeichert wird alles in einem Eintrag (pb_run), auch Zusätze anderer Teile der App (runTeil). Die Uhren stehen, solange die Seite weg ist. */
 const RUN_KEY='pb_run',RUN_MAX=3*36e5,RUNN=Object.create(null),RUNT={};
 let RUN=null,RUNW=null,RUNEND=false,RUNHP=null,runTi=0,runLetzt='';
@@ -42,7 +42,7 @@ function runSave(){
     r=Object.assign({},RUN,{id:G.id,j:j===RUN.g?null:j,P:S.P,names:S.names,mode:S.mode,nt:S.nt,tm:S.tm,tmKey:S.tmKey,opt:G.o,rest:TM?Math.max(0,TM.end-t):null});
     if(PAR){
       const dr=Object.assign({},PAR.dr);for(let p=0;p<PAR.st.length;p++)if(PAR.st[p]<PAR.steps.length&&devIdx(p)===0){const d=parDomDraft(p);if(d)dr[p]=d;break}
-      r.par={st:PAR.st,k:PAR.k,rest:PAR.dur?Math.max(0,PAR.end-t):null,dr};
+      r.par={st:PAR.st,k:PAR.k,dur:PAR.dur||null,rest:PAR.dur?Math.max(0,PAR.end-t):null,dr};
     }
     if(NET.host){r.m=NET.m.map(m=>({name:m.name,cid:m.cid,av:m.av,l:m.last}));r.neu=HNEW;r.karte=KARTE[0]}
   }
@@ -59,14 +59,14 @@ function runGet(){try{const r=JSON.parse(localStorage.getItem(RUN_KEY)||'null');
 /* Hüllen: jede genannte Funktion merkt sich vor dem Aufruf den Stand */
 function runHuelle(n,nach){
   const f=window[n];if(typeof f!=='function')return;RUNN[n]=nach||null;
-  const ende=n==='finish'||n==='kiEnd';
+  const ende=n==='finish'||n==='kiEnd',einmal=ende||n==='kaResult';   // einmal: zählt beim Aufbauen Statistik oder Punkte und merkt sich das in G
   const w=function(){
     if(!runGeht())return f.apply(this,arguments);
     if(PUBW.includes(n)||PERMS[n])RUNHP=null;
     runMerk(n,Array.from(arguments));
-    if(!ende)return f.apply(this,arguments);
-    RUNEND=true;try{f.apply(this,arguments)}finally{RUNEND=false}
-    if(RUN){RUN.g=runPack(G);runBald()}   // Statistik ist jetzt gezählt (G.rec) und darf es nach dem Neuladen nicht nochmal werden
+    if(!einmal)return f.apply(this,arguments);
+    RUNEND=ende;try{f.apply(this,arguments)}finally{RUNEND=false}
+    if(RUN){RUN.g=runPack(G);runBald()}   // jetzt gezählt (G.rec) und darf es nach dem Neuladen nicht nochmal werden
   };
   w.rn=n;window[n]=w;
 }
@@ -112,7 +112,7 @@ function runLos(r){
     if(j.end)G.end=jetzt+frist(j.end+weg-jetzt);
     if(r.par&&PAR&&PAR.st.length===r.par.st.length)runPar(r.par,frist);
     else if(r.rest!=null&&TM){TM.end=jetzt+frist(r.rest);if(NET.tmA&&ACT==null)tmAll(TM.end-jetzt)}
-    if(nach)nach(Math.max(0,(G.end||0)-Date.now()));
+    if(nach)nach(Math.max(0,(G.end||0)-Date.now()),weg);
     if(NET.host)syncViews();
     runBald();
   }catch(e){runKaputt(e)}
@@ -123,7 +123,8 @@ function runKaputt(e){   // passt nicht mehr zusammen (z. B. neue Version): lieb
   toast('Die Runde ließ sich leider nicht fortsetzen');
 }
 function runPar(p,frist){   // alle tippen gleichzeitig: wer war schon fertig, was war getippt, wie viel Zeit blieb
-  PAR.st=p.st;PAR.dr=p.dr;NET.m.forEach(m=>{m.oh=null;m.tmId=null});
+  PAR.st=p.st;PAR.dr=p.dr;NET.m.forEach(m=>{m.tmId=null});
+  if(p.dur&&!PAR.dur){PAR.dur=p.dur;PAR.id=++PARID;PAR.iv=setInterval(parTick,250)}   // Zeitlimit begann erst während der Eingabe (Kein Alibi)
   if(PAR.dur){PAR.k=p.k;PAR.end=Date.now()+frist(p.rest);tmrShow(PAR.end-Date.now(),()=>autoSub('#hw'))}
   scr(parScreen());syncViews();
   const box=hwEl.querySelector('[data-p]'),d=box&&p.dr[box.getAttribute('data-p')];

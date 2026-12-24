@@ -107,7 +107,7 @@ function flush(){
 let hwO=null,hwW=null;
 function hostOwn(h){
   hwW=null;  app.style.visibility='hidden';hwEl.style.display='block';
-  if(hwO!==h){hwO=h;hwEl.innerHTML=h;karteMerken(hwEl);setTimeout(()=>{const i=hwEl.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},80)}
+  if(hwO!==h){hwO=h;hwEl.innerHTML=h;karteMerken(hwEl);kaSeek();setTimeout(()=>{const i=hwEl.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},80)}
 }
 function hostView(el){
   hwO=null;app.style.visibility=el?'':'hidden';
@@ -217,7 +217,7 @@ function parDraft(mi,d){   // Client: laufender Entwurf, der zählt, wenn die Ze
   const p=+d.p;if(!Number.isInteger(p)||p<0||p>=PAR.st.length||devIdx(p)!==mi)return;
   const step=PAR.steps[PAR.st[p]];if(!step||d.k!==step.k)return;
   const f={};Object.keys(d.f).slice(0,12).forEach(k=>{f[String(k).slice(0,12)]=String(d.f[k]).slice(0,200)});
-  (PAR.dr=PAR.dr||{})[p]={k:d.k,f};
+  (PAR.dr=PAR.dr||{})[p]={k:d.k,f};if(step.draft)step.draft(p,f);
 }
 function parErr(mi,msg){if(mi===0){toast(msg);vib(60)}else sendTo(NET.m[mi],{t:'err',m:msg})}
 function parSub(mi,d){

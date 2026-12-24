@@ -5,8 +5,12 @@ window.hand=function(pi,msg,go,pr,tag){
   ACT=pi;PERM=null;WAITF=null;WAIT=waitHTML(pi,pr,tag);HF=go;
   go();syncViews();
 };
+<<<<<<< HEAD
 let PUBN=null;   // zuletzt aufgebauter öffentlicher Bildschirm (für js/55-weiter.js)
 const PUBW=['neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','waRevealAll','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn'];
+=======
+const PUBW=['neResult','kiTurn','kiShow','kiEnd','moResult','tEnd','hiResult','home','settings','gameSetup','ownScreen','wheel','startSession','finish','arResult','spyTalk','spyVote','spyEnd','bResult','pEnd','waLock','waReveal','waRevealAll','rxResult','boRound','boBoom','c4Round','mmScreen','hgScreen','ckResult','ttScreen','dsScreen','slfRound','slfPlay','slfScore','slfReview','slfReelScreen','slfShow','bsTurn','kaRun','kaResult'];
+>>>>>>> origin/main
 const PERMS={
   spyTalk:()=>'all',
   waGuess:()=>'all',

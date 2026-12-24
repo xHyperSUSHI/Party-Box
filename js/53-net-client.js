@@ -110,7 +110,7 @@ function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollb
 /* Kommt dasselbe Formular nochmal (Gastgeber hat neu geladen, Verbindung war weg), steht darin wieder, was schon getippt war */
 let OWNH=null,OWNV=null;
 function ownStash(){const b=app.querySelector('[data-p]');if(!b)return;OWNV={};b.querySelectorAll('input[data-f]').forEach(e=>{OWNV[e.getAttribute('data-f')]=e.value})}
-function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep()}
+function netClientData(d){try{netClientData0(d)}catch(e){netResync()}rxWatch();kbPrep();kaSeek()}
 function netClientData0(d){
   if(!d||typeof d!=='object')return;
   NET.lastHost=Date.now();NET.got=true;if(NET.wait)netWaitStop();
@@ -148,6 +148,7 @@ function netClientData0(d){
     if(OWNV){app.querySelectorAll('input[data-f]').forEach(e=>{const v=OWNV[e.getAttribute('data-f')];if(v!=null)e.value=v});draftSend()}
     setTimeout(()=>{const i=app.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},120);
   }
+  else if(d.t==='ka')kaRace(d.s);
   else if(d.t==='err'){toast(String(d.m||'Ungültig'));vib(60)}
   else if(d.t==='tm'){if(d.off)tmrHide();else tmrShow(+d.ms||0,()=>autoSub('#app'))}
   else if(d.t==='stat'&&d.r&&typeof d.r==='object'){statRecord(NET.name,String(d.g||''),{w:d.r.w?1:0,p:d.r.p,x:d.r.x&&typeof d.r.x==='object'?d.r.x:null})}
