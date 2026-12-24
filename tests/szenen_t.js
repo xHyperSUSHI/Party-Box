@@ -18,6 +18,17 @@ let fails=0;const errs=[],ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)
  ok(!r.fremd.length&&!r.fremdZ.length,'Jede Szene gehört zu einer vorhandenen Frage '+r.fremd.concat(r.fremdZ));
  ok(!r.zahl.length,'Karten und Abzählbilder zeigen genau so viele Teile wie die Antwort '+r.zahl);
  ok(r.un===193,'Weltkarte: 193 UN-Mitglieder ('+r.un+')');ok(r.eigen===null,'Eigene Fragen bekommen keine fremde Szene');console.log('  Fragen mit eigenem Bild:',r.szene,'von',r.n);
+ const w=await H.evaluate(()=>{const all=[].concat(Q,...Object.values(QX)),F={g:1,kg:1000},bad=[];let wa=0,re=0;
+  for(const q of all){const s=szOf(q);if(!s)continue;if(s.t==='waage'){wa++;if(Math.abs(s.g-q[1]*F[q[2]])>1e-6||!OBJ[s.o]||!OBJ[s.v[0]])bad.push(q[0])}
+   if(s.t==='kcal'&&!OBJ[s.o])bad.push(q[0]);if(s.t==='mass'&&!SZM[s.o])bad.push(q[0]);if(s.t==='rennen'&&(!OBJ[s.o]||s.l.some(z=>!OBJ[z[0]])))bad.push(q[0])}
+  const L=all.slice();for(let i=0;i<40;i++)for(const g of GEN)L.push(g());
+  for(const q of L){const s=szOf(q);if(s&&s.t==='rechen'){re++;const z=s.l[s.l.length-1][0];if(typeof z!=='number'||Math.abs(z-q[1])>Math.max(1,q[1]*.005))bad.push(q[0]+' '+z)}if(s&&s.t==='kalender'&&Math.round((s.p[1]-s.p[0])/864e5)!==q[1])bad.push(q[0])}
+  // Lage des Waagebalkens: links tief am Anfang, waagerecht am Ende
+  const cv=document.createElement('canvas');cv.width=390;cv.height=242;const x=cv.getContext('2d',{willReadFrequently:true}),f=SZ.waage({s:szOf(all.find(q=>q[0].includes('Gehirn')&&q[2]==='g')),a:1400,f:0,to:2000,g:[]},390,242);
+  const y=(k,n)=>{x.clearRect(0,0,390,242);f(x,k,n);const d=c=>{const p=x.getImageData(c,0,1,120).data;for(let i=0;i<120;i++)if(p[i*4+3]>200&&p[i*4]>190)return i;return -1};return d(90)-d(300)};
+  return {bad,wa,re,lage:[y(0,0),y(.2,0),y(1,1)]}});
+ ok(!w.bad.length&&w.wa>10&&w.re>20,'Waage, Rechenwege und Kalender passen zur Antwort '+w.bad);
+ ok(w.lage[1]>8&&Math.abs(w.lage[0])<3&&Math.abs(w.lage[2])<3,'Die Waage kippt und pendelt sich ein ('+w.lage+')');
  console.log('== Malen ==');
  const m=await H.evaluate(()=>{const all=[].concat(Q,...Object.values(QX)),bad=[];for(const g of GEN)for(let i=0;i<8;i++)all.push(g());let n=0;
   const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});S.P=['Anna','<b>Bö</b>','C'];
