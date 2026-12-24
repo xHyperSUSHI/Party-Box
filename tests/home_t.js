@@ -15,7 +15,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
    stage:getComputedStyle(document.querySelector('.hstage')).display,over:app.scrollWidth-app.clientWidth}));
  ok(/Profil anlegen/.test(r.me),'Profilkarte lädt zum Anlegen ein');
  ok(r.chips===r.cats+1,'Kategorie-Chips: Alle + '+r.cats);
- ok(r.gt===20&&r.img,'Ansicht "Alle": 20 Spiele, jedes mit Farbe und fester Reihenfolge');
+ ok(r.gt===21&&r.img,'Ansicht "Alle": 21 Spiele, jedes mit Farbe und fester Reihenfolge');
  ok(r.rnd&&r.rtop&&r.pbar,'Zufallsspiel sofort sichtbar, Spielerleiste vorhanden');
  ok(r.stage==='none','Figuren-Bühne auf dem Handy ausgeblendet');
  ok(r.over<=0,'Keine waagrechte Verschiebung der Seite');
