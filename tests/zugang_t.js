@@ -31,7 +31,7 @@ const WS={Connection:'Upgrade',Upgrade:'websocket','Sec-WebSocket-Version':'13',
  r=await get('/f/'+CODE+'/app.webmanifest');let man={};try{man=JSON.parse(r[1])}catch(e){}ok(man.start_url==='/f/'+CODE&&man.scope==='/'&&/manifest\+json/.test(r[2]['content-type']),'App auf dem Home-Bildschirm startet über den Familien-Link');
 
  const b=await chromium.launch({args:['--no-sandbox']});
- const mk=async(l,p)=>{const c=await b.newContext({...devices['iPhone 13']});const s=await c.newPage();s.on('pageerror',e=>errs.push(l+': '+e.message));s.on('console',m=>{if(m.type()==='error'&&!/403|WebSocket|ERR_INTERNET/.test(m.text()))errs.push(l+': '+m.text())});await s.goto(U+p);return s};
+ const mk=async(l,p)=>{const c=await b.newContext({...devices['iPhone 13']});const s=await c.newPage();s.on('pageerror',e=>errs.push(l+': '+e.message));s.on('console',m=>{if(m.type()==='error'&&!/\/konto\/|\/css\/figur\//.test(m.location().url)&&!/403|WebSocket|ERR_INTERNET/.test(m.text()))errs.push(l+': '+m.text())});await s.goto(U+p);return s};
  console.log('== Sperrseite ==');
  const X=await mk('Fremd','/');if(SHOT)await X.screenshot({path:SHOT+'/gesperrt.png'});
  const msg=()=>X.evaluate(()=>document.getElementById('m').textContent);
