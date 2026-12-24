@@ -435,37 +435,6 @@ body.calm .fig,body.calm .fig g{animation:none!important}
 .pn{font-weight:800;font-size:15px;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pd small{color:var(--mu);font-size:12px}
 @media (min-width:700px){.pf{width:110px;height:190px}.pd1 .pf{width:128px;height:224px}.pd{max-width:170px}}
-/* Wohnzimmer-Lobby */
-.lroom{position:relative;height:250px;border-radius:24px;overflow:hidden;margin:12px 0;background:linear-gradient(180deg,#3b2f5c 0%,#4a3a6e 58%,#6b4a3a 58%,#5a3d30 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.35)}
-.lroom::before{content:"";position:absolute;left:0;right:0;top:58%;height:5px;background:rgba(0,0,0,.25)}
-.lrwin{position:absolute;left:7%;top:10%;width:22%;height:30%;border-radius:8px;background:linear-gradient(180deg,#1b2a5a,#3a5fb0);border:5px solid #d9c7a8;box-shadow:0 4px 10px rgba(0,0,0,.3)}
-.lrwin i{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#d9c7a8}
-.lrwin::after{content:"";position:absolute;right:16%;top:16%;width:14px;height:14px;border-radius:50%;background:#fff6c8;box-shadow:0 0 12px #fff6c8}
-.lrpic{position:absolute;left:58%;top:12%;width:14%;height:20%;border-radius:6px;background:linear-gradient(135deg,#ff7a45,#8f6cff);border:4px solid #2a1f3d}
-.lrlamp{position:absolute;right:8%;top:12%;width:26px;height:46%;}
-.lrlamp::before{content:"";position:absolute;left:0;top:0;width:26px;height:22px;border-radius:6px 6px 2px 2px;background:#ffc145;box-shadow:0 10px 30px rgba(255,193,69,.55)}
-.lrlamp::after{content:"";position:absolute;left:12px;top:22px;width:3px;bottom:0;background:#2a1f3d}
-.lrplant{position:absolute;left:2%;bottom:30%;width:30px;height:46px}
-.lrplant::after{content:"";position:absolute;left:5px;bottom:0;width:20px;height:18px;border-radius:3px 3px 6px 6px;background:#c8693a}
-.lrplant i{position:absolute;bottom:14px;width:12px;height:30px;border-radius:50% 50% 10% 10%;background:#2fbf5b}
-.lrplant i:nth-child(1){left:2px;transform:rotate(-25deg)}.lrplant i:nth-child(2){left:9px;height:36px}.lrplant i:nth-child(3){left:16px;transform:rotate(25deg)}
-.lrrug{position:absolute;left:20%;right:20%;bottom:3%;height:16%;border-radius:50%;background:radial-gradient(#ff5fa2 0 40%,#b13cff 41% 60%,#ff5fa2 61%);opacity:.55}
-.lrsofa{position:absolute;left:18%;right:18%;bottom:26%;height:28%}
-.lrsofa i{position:absolute;display:block;border-radius:12px}
-.lrsofa .lb{left:6%;right:6%;top:0;height:70%;background:#2e6f8e}
-.lrsofa .ls{left:2%;right:2%;bottom:0;height:42%;background:#3a86a8;box-shadow:0 6px 14px rgba(0,0,0,.35)}
-.lrsofa .la1,.lrsofa .la2{bottom:0;width:10%;height:66%;background:#2a6380}
-.lrsofa .la1{left:0}.lrsofa .la2{right:0}
-.lrf{position:absolute;bottom:5%;height:52%;aspect-ratio:120/268;translate:-50% 0;z-index:2}
-.lrf.lrs{bottom:24%;z-index:1}
-.lrf.off{opacity:.4;filter:grayscale(1)}
-.lrn{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:10px;font-weight:800;white-space:nowrap;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;max-width:90px;overflow:hidden;text-overflow:ellipsis}
-.lrw{animation:lroam 26s ease-in-out infinite}
-.lrflip{width:100%;height:100%;animation:lflip 26s step-end infinite}
-@keyframes lroam{0%,6%{transform:translateX(0)}44%,56%{transform:translateX(160%)}94%,100%{transform:translateX(0)}}
-@keyframes lflip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
-@media (min-width:700px){.lroom{height:320px}.lrn{font-size:12px;bottom:-16px}}
-body.calm .lrw,body.calm .lrflip{animation:none!important}
 .rmfig{width:56px;height:124px;flex:none}
 /* ---------- Spieleübersicht ---------- */
 .htop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -507,25 +476,18 @@ body.calm .lrw,body.calm .lrflip{animation:none!important}
 .lbc{flex:1;min-width:0;text-align:left}.lbc .big{letter-spacing:5px;font-size:34px;line-height:1.1;margin:2px 0}
 .lbc p{margin:2px 0 6px;font-size:12px;line-height:1.3}.lbc button{margin:0;padding:10px}
 .lbbtn button{margin-top:8px}
-.lroom{height:clamp(180px,calc(100vh - 470px),340px)}
-.lrlab{position:absolute;left:12px;top:10px;z-index:3;font-size:12px;font-weight:800;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;line-height:1.3}
-.lrlab small{font-weight:600;opacity:.8}
-.lrn.me{background:var(--gold);color:#17111f}
 .room{padding:12px 14px}.room .roomme{margin:0 0 10px;justify-content:flex-start}.room .rmfig{width:44px;height:96px}
 .rmcode{letter-spacing:3px;color:var(--tx)}
 @media (min-width:900px){
  .screen:has(.lbgrid){max-width:1100px}
  .lbgrid{display:grid;grid-template-columns:330px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 22px;align-items:start}
  .lbgrid .lbcode{flex-direction:column;text-align:center;grid-column:1}.lbgrid .lbcode .qrbox{width:clamp(120px,calc(100vh - 520px),210px)}.lbgrid .lbc{text-align:center}
- .lbgrid .lroom{grid-column:2;grid-row:1/3;height:min(560px,calc(100vh - 170px));margin-top:10px}
  .lbgrid .lbbtn{grid-column:1;grid-row:2}
 }
 .pme{flex:1;min-width:0;padding:8px 2px}.pme b{display:block;font-size:17px}.pme small{color:var(--mu);font-size:12px}
 /* Safari: sichtbare Höhe (mit eingeblendeten Leisten) statt 100vh, ältere Browser behalten die vh-Werte oben */
 @supports (height:100dvh){
- .lroom{height:clamp(180px,calc(100dvh - 470px),340px)}
  @media (min-width:900px){
-  .lbgrid .lroom{height:min(560px,calc(100dvh - 170px))}
   .lbgrid .lbcode .qrbox{width:clamp(120px,calc(100dvh - 520px),210px)}
  }
 }
