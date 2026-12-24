@@ -44,7 +44,7 @@ function tTick(){
   const c=Math.ceil(left);$('tt').textContent=c;
   if(left<=10)$('rw').classList.add('hot');
   if(left<=5&&c!==G.lastS){G.lastS=c;vib(25);sfx.tick()}
-  if(left<=0)tEnd();
+  if(left<=0&&!$('pk'))tEnd();   // erst noch „Wer hat's erraten?“ beantworten lassen
 }
 function tOk(){
   if($('pk'))return;
@@ -57,6 +57,7 @@ function tOk(){
 function tPick(i){
   if(i>=0)G.pts[i]++;
   const pk=$('pk');if(pk)pk.remove();
+  if(Date.now()>=G.end){tEnd();return}
   confetti(26,['#35e0a1','#f43f5e','#fff']);G.card=tNext();tDraw();
 }
 function tTabu(){if($('pk'))return;G.tabu++;vib([80,40,80]);sfx.bad();G.card=tNext();tDraw()}

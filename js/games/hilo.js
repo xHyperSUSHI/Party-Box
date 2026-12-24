@@ -63,8 +63,9 @@ function hiCard(pi,online){
 function hiVote(){scr(`${hiProg()}${hiCard(G.i,false)}`);if(G.o.timer)tmrShow(G.o.timer*1000,hiTimeUp)}
 function hiNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Entscheide schnell – niemand schaut mit!',hiVote,hiProg());else hiResult()}
 function hiPick(k,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.pk[G.i]=k;hiNext()},350);
+  setTimeout(()=>{if(G!==g)return;G.pk[G.i]=k;hiNext()},350);
 }
 function hiTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.pk[G.i]=null;toast('Zeit um – keine Wahl');hiNext()}
 function hiPar(){

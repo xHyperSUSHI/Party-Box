@@ -37,7 +37,7 @@ function spyTalk(){
   scr(`${spyProg()}<div class="card ans"><div style="font-size:48px">${gico('spy',96)}</div><div class="big">Fragerunde</div><p style="margin:0">${esc(S.P[starter])} beginnt: Stellt reihum Fragen an eine andere Person. Die Antwort darf den Ort nicht verraten – aber der Spion darf nicht auffliegen.</p></div>
   <div class="ringw" id="rw"><svg viewBox="0 0 120 120"><defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="54"/><circle id="rg" class="rfg" cx="60" cy="60" r="54" stroke-dasharray="${PGR}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="rt" id="tt" style="font-size:34px"></div></div>
   <button onclick="spyVote()">Abstimmen: Wer ist der Spion?</button>
-  <button class="sec" onclick="spyGuess('self')">Ich bin der Spion – Ort raten</button>`);
+  <button class="sec" onclick="spySelf()">Ich bin der Spion – Ort raten</button>`);
   clearInterval(G.iv);G.iv=setInterval(()=>{
     const left=Math.max(0,(G.end-Date.now())/1000),rg=$('rg');
     if(!rg){clearInterval(G.iv);return}
@@ -68,6 +68,11 @@ function spyVote(timeUp){
   ${S.P.map((p,i)=>`<button class="opt" style="--k:${i}" onclick="spyAccuse(${i})">${av(i)}<span>${esc(p)}</span></button>`).join('')}</div>`);
 }
 function spyAccuse(i){G.acc=i;if(i===G.spy){sfx.ok();spyGuess('caught')}else spyEnd('missed')}
+function spySelf(){   // im Raum darf nur das Gerät des Spions aufdecken
+  const who=NET.who==null?0:NET.who;
+  if(NET.host&&devIdx(G.spy)!==who){parErr(who,'Das kann nur der Spion.');return}
+  spyGuess('self');
+}
 function spyGuess(how){
   clearInterval(G.iv);G.how=how;
   const opts=shuffle([G.loc].concat(shuffle(famList(LOCS,l=>l[0]).filter(l=>l!==G.loc)).slice(0,11)));

@@ -62,7 +62,7 @@ function pTick(){
   const c=Math.ceil(left);$('tt').textContent=c;
   if(left<=10)$('rw').classList.add('hot');
   if(left<=5&&c!==G.lastS){G.lastS=c;vib(25);sfx.tick()}
-  if(left<=0)pEnd();
+  if(left<=0&&!$('pk'))pEnd();   // erst noch „Wer hat's erraten?“ beantworten lassen
 }
 function pOk(){
   if($('pk'))return;
@@ -75,6 +75,7 @@ function pOk(){
 function pPick(i){
   if(i>=0)G.pts[i]++;
   const pk=$('pk');if(pk)pk.remove();
+  if(Date.now()>=G.end){pEnd();return}
   confetti(26,['#35e0a1','#8f6cff','#fff']);G.w=nextWord();drawWord();
 }
 function pSkip(){if(G.skips>=3||$('pk'))return;G.skips++;vib(10);G.w=nextWord();drawWord()}

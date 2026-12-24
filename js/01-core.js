@@ -113,7 +113,7 @@ const IC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17
 const ic=n=>`<svg class="ic ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const oe=s=>s.replace(/\s*\p{Extended_Pictographic}[\s\S]*$/u,'');   // Kategorienamen ohne das Emoji am Ende (es bleibt Teil des gespeicherten Schlüssels)
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
-function stopAll(){tmrHide();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
+function stopAll(){tmrHide();if(NET.tmA)tmAll();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
 /* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Raum verlassen") ---------- */
 let LIVE=false;
@@ -126,7 +126,7 @@ function hmAsk(){
   setTimeout(()=>{const b=d.querySelector('button.sec');if(b)b.focus()},30);   // Standard: Weiter spielen (Enter beendet nichts aus Versehen)
 }
 function hmNo(){const d=document.getElementById('hmc');if(d)d.remove()}
-function hmGo(){hmNo();if(NET.client)netLeave();else home()}
+function hmGo(){hmNo();if(NET.client)netLeave();else{stopAll();G={};home()}}   // G leeren: Verzögertes aus dem Spiel (Rad, Computerzug) prüft G===g und verfällt
 
 /* ---------- Timer-Anzeige (oben mittig, auch auf den Handys der Mitspieler) ---------- */
 let TM=null;

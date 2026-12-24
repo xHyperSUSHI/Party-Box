@@ -41,6 +41,7 @@ body.calm .fig{animation:none!important}
 .pd{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;min-width:0}
 .pf{position:relative;width:86px;height:150px;margin-bottom:-4px}
 .pd1 .pf{width:100px;height:176px}
+.pbot{height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;box-sizing:border-box}
 .pcr{display:block;margin:0 auto -6px}.pcr .gi{display:block}
 .pb{width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.3)}
 .pb b{font-size:26px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.3)}

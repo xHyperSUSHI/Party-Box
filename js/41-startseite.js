@@ -3,6 +3,7 @@ const ICO={
   gear:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
   back:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'};
 function startScreen(){
+  if(NET.host){lobbyScreen();return}   // Raum ist noch offen: dorthin zurück, nie einen zweiten daneben öffnen
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];CUR=null;S.P=null;
   const nm=profGet().n||myName();
   const way=(cls,f,img,t,d)=>`<button class="stb ${cls}" onclick="${f}">${gico(img,64)}<div><b>${t}</b><small>${d}</small></div><em>›</em></button>`;
