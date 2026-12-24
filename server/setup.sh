@@ -2,7 +2,7 @@
 # Party Box auf dem Server einrichten (Ubuntu). Kann gefahrlos mehrfach laufen.
 #   sudo bash setup.sh meine-domain.de              -> einrichten, Familien-Link anzeigen
 #   sudo bash setup.sh meine-domain.de neuer-code   -> neuer Familien-Link, der alte gilt sofort nicht mehr
-# Fasst das Dashboard und Tailscale nicht an und bricht ab, bevor etwas kollidieren könnte.
+# Fasst das Dashboard nicht an und bricht ab, bevor etwas kollidieren könnte. Bei Tailscale kommt nur Port 8443 dazu (Verwaltung der Party Box).
 set -euo pipefail
 REPO=https://github.com/xHyperSUSHI/Party-Box.git
 HOME_DIR=/srv/partybox; APP=$HOME_DIR/app; CF=/etc/caddy/Caddyfile; CODE_F=/etc/partybox/familien-code
@@ -52,7 +52,7 @@ runuser -u partybox -- git -C $APP fetch --quiet --depth 1 origin main
 runuser -u partybox -- git -C $APP reset --quiet --hard origin/main
 
 say "5/6 Dienste einrichten"
-install -m 644 $APP/server/partybox-{relay,konten,update,sicherung}.service $APP/server/partybox-{update,sicherung}.timer /etc/systemd/system/
+install -m 644 $APP/server/partybox-{relay,konten,verwaltung,update,sicherung}.service $APP/server/partybox-{update,sicherung}.timer /etc/systemd/system/
 # Was root ausführt, liegt außerhalb des Spielordners: Den darf der Benutzer partybox ändern
 install -d -m 755 /usr/local/lib/partybox
 install -m 755 $APP/server/sicherung.sh /usr/local/lib/partybox/sicherung.sh
@@ -70,9 +70,15 @@ install -m 640 -o root -g caddy /dev/null $CF.neu
 sed -e "s/__DOMAIN__/$DOMAIN/" -e "s/__IP__/$IP/" -e "s/__CODE__/$CODE/g" $APP/server/Caddyfile > $CF.neu
 caddy validate --adapter caddyfile --config $CF.neu >/dev/null 2>&1 || stop "Caddy-Einstellungen sind fehlerhaft."
 mv $CF.neu $CF
+# Verwaltung: Nur wem dieser Server bei Tailscale gehört, darf hinein. Der Anmeldename steht nur hier auf dem Server
+WEM=""
+if command -v tailscale >/dev/null; then
+  WEM=$(tailscale status --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s),l=j.Self.Tags&&j.Self.Tags.length?"":j.User[j.Self.UserID].LoginName;if(/^[\w.+@-]{3,100}$/.test(l))console.log(l)}catch(e){}})' || true)
+fi
+(umask 077; echo "VERWALTUNG_WER=$WEM" > /etc/partybox/verwaltung.env)
 systemctl daemon-reload
-systemctl enable --quiet partybox-relay partybox-konten partybox-update.timer partybox-sicherung.timer caddy
-systemctl restart partybox-relay partybox-konten partybox-update.timer partybox-sicherung.timer caddy
+systemctl enable --quiet partybox-relay partybox-konten partybox-verwaltung partybox-update.timer partybox-sicherung.timer caddy
+systemctl restart partybox-relay partybox-konten partybox-verwaltung partybox-update.timer partybox-sicherung.timer caddy
 
 say "6/6 Ergebnis"
 sleep 4
@@ -85,4 +91,18 @@ systemctl start partybox-sicherung || stop "Sicherung der Accounts klappt nicht:
 echo "Spiel eingerichtet. Dashboard unverändert: $DASH"
 echo "Familien-Link (nur an Bekannte schicken): https://$DOMAIN/f/$CODE"
 echo "Gemeldete Fragen (geheim, nur für dich):  https://$DOMAIN/f/$CODE#liste=$(cat /var/lib/partybox/listen-schluessel)"
+# Verwaltung über Tailscale freigeben (eigener Port, der Eintrag des Dashboards auf 443 bleibt, wie er ist)
+rest(){ tailscale serve status --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s||"{}")||{};for(const k of ["TCP","Web","AllowFunnel"])for(const p in j[k]||{})if(p==="8443"||p.endsWith(":8443"))delete j[k][p];for(const k in j)if(!j[k]||!Object.keys(j[k]).length)delete j[k];console.log(JSON.stringify(j))})'; }
+verwaltung(){
+  [ -n "$WEM" ] || { echo "Verwaltung: nicht freigegeben (Tailscale fehlt oder der Server gehört dort keiner Person)."; return; }
+  curl -fsS --unix-socket /run/partybox-verwaltung/seite.sock http://x/gesund >/dev/null || { echo "Verwaltung läuft nicht: journalctl -u partybox-verwaltung -n 20"; return; }
+  local vor nach name err; vor=$(rest)
+  if tailscale serve status --json 2>/dev/null | grep -q ':8443"' && ! tailscale serve status --json | grep -q partybox-verwaltung; then echo "Verwaltung: Port 8443 ist bei Tailscale schon belegt, bitte melden."; return; fi
+  err=$(timeout 60 tailscale serve --bg --https=8443 unix:/run/partybox-verwaltung/seite.sock 2>&1 </dev/null) || { echo "Verwaltung: Tailscale lehnt ab (nötig ist Version 1.94 oder neuer, hier: $(tailscale version | head -1)):"; echo "$err"; return; }
+  nach=$(rest)
+  [ "$vor" = "$nach" ] || echo "ACHTUNG: Bei Tailscale hat sich mehr geändert als Port 8443, bitte melden."
+  name=$(tailscale status --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).Self.DNSName.replace(/\.$/,"")))')
+  echo "Verwaltung (nur für dich, nur mit Tailscale): https://$name:8443"
+}
+verwaltung || echo "Verwaltung: Freigabe hat nicht geklappt, bitte melden. Das Spiel ist davon nicht betroffen."
 echo "Ohne diesen Link sieht man nur die Seite „Privates Spiel“. (Das Zertifikat braucht beim ersten Mal bis zu einer Minute.)"

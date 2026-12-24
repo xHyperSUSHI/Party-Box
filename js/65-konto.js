@@ -237,8 +237,9 @@ function kInfo(back){
   const z=(i,t,s)=>`<div class="kinf">${i}<div><h2>${t}</h2><p>${s}</p></div></div>`;
   kScr(`${topb(back,'Was wird gespeichert?')}<div class="card">${z(ic('user'),'Das liegt in deinem Account','Name, Figur, Einstellungen, Statistik, schon gespielte Fragen und deine eigenen Fragen. Dazu deine angemeldeten Geräte. Keine Mailadresse, keine Telefonnummer.')}
   ${z(KI.face,'Dein Gesicht bleibt bei dir','Den Passkey prüft nur dein Gerät. Auf den Server kommt kein Bild, und dein Passwort kann dort niemand lesen.')}
-  ${z(KI.srv,'Wo es liegt','Auf Sushis eigenem Server, gemietet bei Hetzner. Keine Werbung, keine Weitergabe, keine Auswertung.')}
-  ${z(ic('eye'),'Wer was sieht','Im Raum sehen alle deinen Namen und deine Figur. Sushi kann Accounts sperren und löschen.')}
+  ${z(KI.srv,'Wo es liegt','Auf Sushis eigenem Server, gemietet bei Hetzner. Keine Werbung, keine Weitergabe.')}
+  ${z(ic('eye'),'Wer was sieht','Im Raum sehen alle deinen Namen und deine Figur. Sushi sieht zu jedem Account Namen, Geräte, wann er zuletzt da war und wie viele Spiele und Siege er hat, und kann Accounts sperren und löschen.')}
+  ${z(KI.stat,'Was gezählt wird','Wie oft welches Spiel gespielt wird und zu wievielt, als Summe pro Tag. Ohne Namen, auch wenn du keinen Account hast.')}
   ${z(KI.bin,'Löschen','Geht jederzeit selbst im Profil. Sicherungen verschwinden nach 14 Tagen.')}</div><p class="sm kc">Fragen dazu? Melde dich einfach bei Sushi.</p>`);
 }
 /* Aus Figur und eigenen Fragen zurück ins Profil */

@@ -24,7 +24,7 @@ function kiShow(){
   sfx.pop();
 }
 function kiEnd(){
-  stopAll();setLive(false);
+  stopAll();setLive(false);zAdd('f','kings',S.P.length);
   scr(`${logo('Königsrunde',1)}<div class="card ans">${gico('kings',130)}<div class="big">Das war's!</div><p>Alle Karten sind gezogen. Trinkt zwischendurch auch Wasser.</p></div>
   <button onclick="startSession('kings')">Nochmal</button><button class="sec" onclick="gameSetup('kings')">Einstellungen ändern</button><button class="sec" onclick="home()">Alle Spiele</button>`);
   confetti(80,GOLD);sfx.win();
