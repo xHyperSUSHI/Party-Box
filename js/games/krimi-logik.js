@@ -1,5 +1,5 @@
 /* Kein Alibi – Rätsel-Logik für einen Schauplatz: Aussagen, Prüfer (genau eine Lösung) und Fall-Erzeuger. Läuft im Browser und in Node. */
-const KAN=['Ben','Lena','Malik','Yuki','Klara','Opa','Emil','Rosa'];
+const KAN=['Ben','Lena','Malik','Yuki','Klara','Opa','Emil','Rosa','Tarek'];
 const KA=ort=>{
 const N=ort.N,MAP=ort.map.replace(/ /g,''),PPL=KAN.slice(0,N),ALLE=PPL.map((_,p)=>p);
 const ROOMS={},OBJ={},objAt={};
@@ -19,7 +19,7 @@ for(const k in OBJ){const o=OBJ[k],f=o.block?c=>!o.c.includes(c)&&beside(c).some
 for(const r in ROOMS)U['room_'+r]={x:`Ich war <b>${ROOMS[r].i}</b>.`,w:2,f:c=>room(c)===r};
 U.corner={x:`Ich stand in einer <b>Ecke meines ${ort.wo[0]}s</b>.`,w:3,f:corner};
 U.nocorner={x:`Ich stand in <b>keiner Ecke</b> meines ${ort.wo[0]}s.`,w:1,f:c=>!corner(c)};
-const ZAHL=['ersten','zweiten','dritten','vierten','fünften','sechsten','siebten','achten'];
+const ZAHL=['ersten','zweiten','dritten','vierten','fünften','sechsten','siebten','achten','neunten'];
 for(let i=1;i<N-1;i++){U['sp_'+i]={x:`Ich war in der <b>${ZAHL[i]} Spalte von links</b>.`,w:.5,f:c=>col(c)===i};U['re_'+i]={x:`Ich war in der <b>${ZAHL[i]} Reihe von oben</b>.`,w:.5,f:c=>row(c)===i}}
 U.enden={x:'Ich war in der <b>obersten oder untersten Reihe</b>.',w:2,f:c=>row(c)===0||row(c)===N-1};
 /* neben diesem oder jenem */
