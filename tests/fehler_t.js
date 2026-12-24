@@ -107,7 +107,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
   await C.evaluate(()=>netLeave());await sleep(600);await C.close();
  });
  await T('Wellenlänge',async()=>{
-  await H.evaluate(()=>{S.mode='solo';startSession('wave');G.a=0;ACT=null;waGuess()});await sleep(400);
+  await H.evaluate(()=>{S.mode='solo';startSession('wave');G.team=true;G.tm=[[0,1,2]];G.tof=[0,0,0];G.ents=G.ents.slice(0,1);G.pts=[0];G.e=0;G.a=0;ACT=null;waGuess()});await sleep(400);
   await A.getByText('Ich stimme zu').click();await sleep(300);
   await B.evaluate(()=>{NET.conn.close=NET.conn.close;netLeave()});await sleep(700);
   ok(await H.evaluate(()=>!$('wag')),'Wellenlänge: Letzter fehlender Rater geht, es geht trotzdem weiter');

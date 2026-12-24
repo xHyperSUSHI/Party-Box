@@ -28,13 +28,20 @@ function tPlay(){
   <div class="row"><button class="ok" style="flex:2" onclick="tOk()">✓ Erraten</button><button class="sec" style="flex:1" onclick="tTabu()">${ic('no')} Tabu!</button></div>
   <button class="sec" id="sk" onclick="tSkip()">↷ Überspringen</button>
   <p class="sm" style="text-align:center">Sag weder den Begriff noch eines der verbotenen Wörter!</p>`);
-  tDraw();clearInterval(G.iv);G.iv=setInterval(tTick,100);
+  tDraw();tZuschauer(G.total*1000);clearInterval(G.iv);G.iv=setInterval(tTick,100);
+}
+/* Im Raum: Alle raten mit und sehen die Zeit. Bei Teams bekommt das andere Team die Karte zu sehen, um auf verbotene Wörter zu achten. */
+function tZuschauer(ms){
+  if(!NET.host)return;
+  waitAs(i=>{const rät=!G.team||G.tof[i]===G.e||i>=S.P.length,c=G.card[1];
+    return waitCard(rät?{t:'Ratet laut mit!',s:`${esc(S.P[G.a])} erklärt.`,n:G.cor.length}
+      :{t:'Passt auf!',s:`${esc(S.P[G.a])} erklärt für Team ${TN[G.e][1]}. Fällt eines dieser Wörter, ruft „Tabu!“`,x:`<div class="word wtk"><span>${esc(c[0])}</span><div class="tbw">${c.slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div></div>`,n:G.cor.length})},ms);
 }
 function tDraw(){
   const w=$('w');if(!w)return;const c=G.card;
-  w.innerHTML=`<small>${esc(c[0])}</small><span>${esc(c[1][0])}</span><div class="tbw">${c[1].slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div>`;
+  w.innerHTML=`<small>${esc(oe(c[0]))}</small><span>${esc(c[1][0])}</span><div class="tbw">${c[1].slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div>`;
   w.classList.remove('flipin');void w.offsetWidth;w.classList.add('flipin');
-  $('cnt').textContent=G.cor.length;$('tbc').textContent=G.tabu;
+  $('cnt').textContent=G.cor.length;$('tbc').textContent=G.tabu;if(G.cor.length+G.tabu+G.skips)tZuschauer();
   const sk=$('sk');sk.textContent=`↷ Überspringen (${3-G.skips})`;sk.style.opacity=G.skips>=3?.4:1;
 }
 function tTick(){
@@ -63,7 +70,7 @@ function tPick(i){
 function tTabu(){if($('pk'))return;G.tabu++;vib([80,40,80]);sfx.bad();G.card=tNext();tDraw()}
 function tSkip(){if(G.skips>=3||$('pk'))return;G.skips++;vib(10);G.card=tNext();tDraw()}
 function tEnd(){
-  clearInterval(G.iv);flash();sfx.bad();
+  clearInterval(G.iv);tmrHide();if(NET.tmA)tmAll();flash();sfx.bad();
   const net=Math.max(0,G.cor.length-G.tabu);G.pts[G.e]+=net;G.tc[G.a]+=G.cor.length;G.t++;
   const last=G.t>=G.plan.length;
   scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('taboo',96)}</div><div class="big">Zeit ist um!</div>

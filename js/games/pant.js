@@ -44,16 +44,22 @@ function pPlay(){
   scr(`<div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><span class="twc">${G.tw[0]} ${esc(G.tw[1])}${G.tw[3]>1?' ×'+G.tw[3]:''}</span><span class="twc" style="background:rgba(53,224,161,.15);border-color:rgba(53,224,161,.5)">✓ <b id="cnt">0</b></span></div>
   <div class="ringw" id="rw"><svg viewBox="0 0 120 120"><defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f6cff"/><stop offset="1" stop-color="#3f7bff"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="54"/><circle id="rg" class="rfg" cx="60" cy="60" r="54" stroke-dasharray="${PGR}" stroke-dashoffset="0" transform="rotate(-90 60 60)"/></svg><div class="rt" id="tt">${G.total}</div></div>
   <div class="word" id="w"></div>
-  <div class="row"><button class="ok" style="flex:2" onclick="pOk()">✓ Erraten</button><button class="sec" id="sk" style="flex:1" onclick="pSkip()">↷ Skip</button></div>
+  <div class="row"><button class="ok" style="flex:2" onclick="pOk()">✓ Erraten</button><button class="sec" id="sk" style="flex:1" onclick="pSkip()">↷ Weiter</button></div>
   <p class="sm" style="text-align:center">Nicht sprechen, nichts zeigen, was auf dem Display steht!</p>`);
-  drawWord();clearInterval(G.iv);G.iv=setInterval(pTick,100);
+  drawWord();pZuschauer(G.total*1000);clearInterval(G.iv);G.iv=setInterval(pTick,100);
+}
+/* Im Raum: Wer nicht vorspielt, sieht Zeit, Twist und ob er mitraten soll (nie den Begriff) */
+function pZuschauer(ms){
+  if(!NET.host)return;
+  waitAs(i=>{const rät=!G.team||G.tof[i]===G.e||i>=S.P.length;
+    return waitCard({t:rät?'Ratet laut mit!':'Pssst!',s:`${esc(S.P[G.a])} spielt vor. ${rät?'Was ist es?':`Team ${TN[G.e][1]} rät, ihr schaut nur zu.`}`,x:`<p class="wtw"><b>${G.tw[0]} ${esc(G.tw[1])}</b><br>${esc(G.tw[2])}</p>`,n:G.cor.length})},ms);
 }
 function drawWord(){
   const w=$('w');if(!w)return;
-  w.innerHTML=`<small>${esc(G.w[1])}</small><span>${esc(G.w[0])}</span>`;
+  w.innerHTML=`<small>${esc(oe(G.w[1]))}</small><span>${esc(G.w[0])}</span>`;
   w.classList.remove('flipin');void w.offsetWidth;w.classList.add('flipin');
-  $('cnt').textContent=G.cor.length;
-  const sk=$('sk');sk.textContent=`↷ Skip (${3-G.skips})`;sk.style.opacity=G.skips>=3?.4:1;
+  $('cnt').textContent=G.cor.length;if(G.cor.length)pZuschauer();
+  const sk=$('sk');sk.textContent=`↷ Weiter (${3-G.skips})`;sk.style.opacity=G.skips>=3?.4:1;
 }
 function pTick(){
   const left=Math.max(0,(G.end-Date.now())/1000),rg=$('rg');
@@ -80,7 +86,7 @@ function pPick(i){
 }
 function pSkip(){if(G.skips>=3||$('pk'))return;G.skips++;vib(10);G.w=nextWord();drawWord()}
 function pEnd(){
-  clearInterval(G.iv);flash();sfx.bad();
+  clearInterval(G.iv);tmrHide();if(NET.tmA)tmAll();flash();sfx.bad();
   const g=G.cor.length*G.tw[3];G.pts[G.e]+=g;G.t++;
   const last=G.t>=G.plan.length;
   scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('pant',96)}</div><div class="big">Zeit ist um!</div>

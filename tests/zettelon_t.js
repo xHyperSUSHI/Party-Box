@@ -21,7 +21,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  console.log('== Setup live mitsehen ==');
  await H.evaluate(()=>{OPT.ttt.best=3;home();pickGame('ttt')});await sleep(700);
  t=await txtp(A);
- ok(!await A.evaluate(()=>!!document.querySelector('.room'))&&t.includes('Drei gewinnt')&&t.includes('Einstellungen')&&t.includes('Deine Mitspieler sehen live mit'),'Anna sieht das Setup des Hosts live (Spielname, Einstellungen, Hinweis)');
+ ok(!await A.evaluate(()=>!!document.querySelector('.room'))&&t.includes('Drei gewinnt')&&t.includes('Einstellungen')&&!t.includes('Deine Mitspieler sehen live mit'),'Anna sieht das Setup des Hosts live (Spielname, Einstellungen, ohne den Hinweis für den Host)');
  ok(await A.evaluate(()=>{const b=[...document.querySelectorAll('.sg')].find(x=>x.textContent.trim()==='3');return b&&!b.classList.contains('sec')}),'„Best of 3“ ist bei Anna als gewählt markiert');
  await H.evaluate(()=>setOpt('ttt','best',5));await sleep(600);
  ok(await A.evaluate(()=>{const b=[...document.querySelectorAll('.sg')].find(x=>x.textContent.trim()==='5');const c=[...document.querySelectorAll('.sg')].find(x=>x.textContent.trim()==='3');return b&&!b.classList.contains('sec')&&c&&c.classList.contains('sec')}),'Host stellt auf „Best of 5“: Anna sieht die Änderung sofort');

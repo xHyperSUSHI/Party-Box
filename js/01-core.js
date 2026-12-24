@@ -59,7 +59,10 @@ function blocked(){return HNS.reduce((n,ns)=>n+Object.keys(hGet(ns)).filter(k=>r
 /* ---------- Haptik, Ton ---------- */
 function vib(p){if(!C.vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 let AC=null;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});return AC}catch(e){return null}}
+/* Browser erlauben Ton erst nach einem Tipp: gleich beim ersten freischalten, sonst bleiben die Geräte der Mitspieler stumm (dort kommen die Töne vom Gastgeber, nicht aus einem Tipp).
+   Auf dem iPhone kann der Ton auch später wieder angehalten werden (Anruf, andere App), darum bei jedem Tipp prüfen. */
+['pointerup','touchend','keydown'].forEach(t=>addEventListener(t,()=>{if(C.sound&&(!AC||AC.state!=='running'))ac()},{capture:true,passive:true}));
 function tone(f,d,type,vol,when){const a=ac();if(!a||!C.sound)return;try{const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function noise(d,vol){const a=ac();if(!a||!C.sound)return;try{const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol||.4;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
 const sfx={
@@ -115,17 +118,27 @@ const oe=s=>s.replace(/\s*\p{Extended_Pictographic}[\s\S]*$/u,'');   // Kategori
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function stopAll(){tmrHide();if(NET.tmA)tmAll();['iv','iv2'].forEach(k=>{if(G&&G[k]){clearInterval(G[k]);clearTimeout(G[k]);G[k]=0}})}
 
-/* ---------- Hauptmenü-Knopf (nur während eines laufenden Spiels; Client-Geräte nutzen "Raum verlassen") ---------- */
+/* ---------- Menü während eines Spiels: weiterspielen, Regeln, Ton, beenden (auf Mitspieler-Geräten „Raum verlassen“) ---------- */
 let LIVE=false;
-function setLive(v){if(!v&&HNEW.length)seenFlush();LIVE=!!v;document.body.classList.toggle('live',LIVE||NET.client)}
+function setLive(v){if(!v&&HNEW.length)seenFlush();LIVE=!!v;document.body.classList.toggle('live',LIVE||NET.client);wake()}
+let HMT=0;
 function hmAsk(){
   if(document.getElementById('hmc'))return;
   const d=document.createElement('div');d.className='pk';d.id='hmc';d.style.zIndex=70;
-  d.innerHTML=`<div><h2>Zurück ins Hauptmenü?</h2><p style="margin-top:-4px">${NET.client?'Du verlässt den Raum, die anderen spielen weiter.':'Das laufende Spiel wird beendet'+(NET.host?' – für alle Mitspieler':'')+'.'}</p><button class="sec" onclick="hmNo()">Weiter spielen</button><button onclick="hmGo()">${NET.client?'Ja, Raum verlassen':'Ja, ins Hauptmenü'}</button></div>`;
+  const id=NET.client?NET.gid:G.id,g=typeof id==='string'&&Object.prototype.hasOwnProperty.call(GAMES,id)?GAMES[id]:null;
+  d.innerHTML=`<div><h2>${g?g.name:'Menü'}</h2><button class="hmw" onclick="hmNo()">Weiter spielen</button>
+  <button class="sec" id="hmt" onclick="hmTon()">${hmTonTxt()}</button>
+  ${g?`<details class="hmr"><summary>Regeln nachlesen</summary><div>${g.rules}</div></details>`:''}
+  <p class="sm hmx">${NET.client?'Du verlässt den Raum, die anderen spielen weiter:':'Das laufende Spiel wird beendet'+(NET.host?', für alle Mitspieler':'')+':'}</p><button class="sec hme2" onclick="hmGo()">${NET.client?'Raum verlassen':'Beenden und ins Hauptmenü'}</button></div>`;
+  d.addEventListener('click',e=>{if(e.target===d)hmNo()});
   document.body.appendChild(d);
-  setTimeout(()=>{const b=d.querySelector('button.sec');if(b)b.focus()},30);   // Standard: Weiter spielen (Enter beendet nichts aus Versehen)
+  setTimeout(()=>{const b=d.querySelector('.hmw');if(b)b.focus()},30);   // Standard: Weiter spielen (Enter beendet nichts aus Versehen)
+  // Auf einem einzelnen Gerät stehen die Uhren still, solange das Menü offen ist (im Raum spielen die anderen weiter)
+  if(!NET.on){let t=Date.now();clearInterval(HMT);HMT=setInterval(()=>{const n=Date.now(),x=n-t;t=n;if(TM)TM.end+=x;if(G&&G.end)G.end+=x},40)}
 }
-function hmNo(){const d=document.getElementById('hmc');if(d)d.remove()}
+const hmTonTxt=()=>'Ton auf diesem Handy: <b>'+(C.sound?'an':'aus')+'</b>';
+function hmTon(){C.sound=!C.sound;saveCfg();const b=$('hmt');if(b)b.innerHTML=hmTonTxt();if(C.sound)sfx.ok()}
+function hmNo(){clearInterval(HMT);const d=document.getElementById('hmc');if(d)d.remove()}
 function hmGo(){hmNo();if(NET.client)netLeave();else{stopAll();G={};home()}}   // G leeren: Verzögertes aus dem Spiel (Rad, Computerzug) prüft G===g und verfällt
 
 /* ---------- Timer-Anzeige (oben mittig, auch auf den Handys der Mitspieler) ---------- */

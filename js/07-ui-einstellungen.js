@@ -35,7 +35,7 @@ function settings(){
   Wellenlänge: <span class="kbd">←</span> <span class="kbd">→</span> Marker (mit <span class="kbd">Shift</span> in 5er-Schritten)<br>
   <span class="kbd">I</span> Info (?), <span class="kbd">S</span> Überspringen, <span class="kbd">T</span> Tabu, <span class="kbd">F</span> Falsch (Bombe)<br>
   <span class="kbd">Esc</span> Hauptmenü / Fenster schließen</div></div>
-  <div class="card"><h2>Effekte</h2>${tg('fx','Animationen &amp; Konfetti','Aus = ruhiger und akkuschonender')}${tg('vib','Vibration')}${tg('sound','Ton','Ticken, Knall &amp; Jingles')}</div>
+  <div class="card"><h2>Effekte</h2>${tg('fx','Animationen &amp; Konfetti','Aus = ruhiger und akkuschonender')}${navigator.vibrate?tg('vib','Vibration'):''}${tg('sound','Ton','Ticken, Knall &amp; Jingles')}</div>
   <div class="card"><h2>App &amp; Fragen</h2><p class="sm" style="margin-top:-4px">Version <b style="color:var(--tx)">${APP_VERSION}</b> · ${[].concat(Q,...Object.values(QX)).length} feste Fragen plus automatisch erzeugte · ${BQ.length} Bluff-Fragen · ${Object.values(PW).reduce((a,l)=>a+l.length,0)} Pantomime-Begriffe</p>
   <div id="upd" class="sm" style="margin:8px 0"></div><button class="sec" onclick="checkUpdate()">${ic('sync')} Auf Update prüfen</button></div>
   ${rpKey()?`<div class="card"><h2>Gemeldete Fragen</h2><p class="sm" style="margin-top:-4px">Nur auf deinem Gerät sichtbar.</p><button class="sec" onclick="rpList()">${ic('flag')} Liste ansehen</button></div>`:''}
@@ -50,7 +50,8 @@ function gameSetup(id){
   <div class="gpan" style="${gbg(id)}">${gico(id,150)}<h1>${d.name}</h1><p>${d.tag}</p></div>
   <button class="go" onclick="startSession('${id}')">Los geht's</button>
   <p class="gdesc">${d.desc}</p>
-  ${NET.host?'<p class="sm" style="text-align:center;margin:6px 0 0">'+ic('eye')+' Deine Mitspieler sehen live mit, was du hier einstellst – redet gern darüber!</p>':''}
+  ${dauHTML(id)}
+  ${NET.host?'<p class="sm honly" style="text-align:center;margin:6px 0 0">'+ic('eye')+' Deine Mitspieler sehen live mit, was du hier einstellst – redet gern darüber!</p>':''}
   ${d.teams?modeCard():''}
   <div class="card"><h2>Einstellungen</h2>${d.opts()}${DRKV.includes(id)?drinkChip(id):''}</div>
   <div class="card" style="padding:14px 18px"><details><summary>Regeln</summary>${d.rules}</details></div>`);

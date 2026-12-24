@@ -1,5 +1,6 @@
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 applyTheme();
+optLoad();
 kBoot();
 (function(){
   if(OWI){ownImport();return}   // geöffnet über einen Link mit eigenen Fragen (js/10-eigene-fragen.js)

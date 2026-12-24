@@ -1,7 +1,8 @@
 /* ================= Online-Modus (PeerJS, Host-Spiel + Spiegelung) =================
    Das Spiel läuft nur auf dem Host. Alle anderen Handys zeigen eine Spiegelung des Bildschirms
    (nur wenn sie dran sein dürfen) und schicken ihre Eingaben an den Host.            */
-let ACT=null,PERM=null,WAIT='',PAR=null;
+let ACT=null,PERM=null,WAIT='',WAITF=null,PAR=null;   // WAITF(i): eigener Warte-Bildschirm je Gerät (waitAs), sonst WAIT für alle
+const waitFor=i=>WAITF?WAITF(i):WAIT;
 const PRE='pbox-',APP_CODE_LEN=5;
 let UID=0;
 const hwEl=$('hw');
@@ -33,7 +34,14 @@ const sendTo=(m,o)=>{try{if(!isOpen(m))return;
   for(let i=0;i<n;i++)m.conn.send({t:'part',id,i,n,s:s.slice(i*NET_PART,(i+1)*NET_PART)});
 }catch(e){}};
 let wakeL=null;
-function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wakeL=l}).catch(()=>{})}catch(e){}}
+/* Display wach halten: im Raum immer, mit einem Handy während eines Spiels (sonst wird es beim Reden dunkel) */
+function wake(){
+  const an=NET.on||LIVE;
+  if(!an){if(wakeL){try{wakeL.release()}catch(e){}wakeL=null}return}
+  if((wakeL&&!wakeL.released)||document.visibilityState!=='visible')return;
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(wakeL&&!wakeL.released&&wakeL!==l)l.release();else wakeL=l;if(!NET.on&&!LIVE)wake()}).catch(()=>{})}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 document.addEventListener('visibilitychange',()=>{
   if(NET.on&&document.visibilityState==='visible'){
     wake();
@@ -96,15 +104,15 @@ function flush(){
   targets.forEach(m=>sendTo(m,pkt));
   sendPerms();
 }
-let hwO=null;
+let hwO=null,hwW=null;
 function hostOwn(h){
-  app.style.visibility='hidden';hwEl.style.display='block';
-  if(hwO!==h){hwO=h;hwEl.innerHTML=h;setTimeout(()=>{const i=hwEl.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},80)}
+  hwW=null;  app.style.visibility='hidden';hwEl.style.display='block';
+  if(hwO!==h){hwO=h;hwEl.innerHTML=h;karteMerken(hwEl);setTimeout(()=>{const i=hwEl.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},80)}
 }
 function hostView(el){
   hwO=null;app.style.visibility=el?'':'hidden';
   hwEl.style.display=el?'none':'block';
-  if(!el)hwEl.innerHTML=WAIT;
+  if(!el){const h=waitFor(0);if(hwW!==h||!hwEl.firstChild){hwW=h;hwEl.innerHTML=h}}else hwW=null;
 }
 function syncViews(){
   if(!NET.host)return;
@@ -117,13 +125,19 @@ function syncViews(){
     if(want==='own'){if(m.view!=='own'||m.oh!==own){sendTo(m,{t:'own',html:own});m.view='own';m.oh=own}}
     else if(want==='room'){const h=roomHTML(i);if(m.view!=='room'||m.rh!==h){sendTo(m,{t:'wait',html:h});m.view='room';m.rh=h}}
     else if(want==='mirror'&&m.view!=='mirror'){tagAll();sendTo(m,{t:'full',html:app.innerHTML});m.view='mirror'}
-    else if(want==='wait'&&(m.view!=='wait'||m.wh!==WAIT)){sendTo(m,{t:'wait',html:WAIT});m.view='wait';m.wh=WAIT}
+    else if(want==='wait'){const h=waitFor(i);if(m.view!=='wait'||m.wh!==h){sendTo(m,{t:'wait',html:h});m.view='wait';m.wh=h}}
     if(PAR&&PAR.dur&&m.tmId!==PAR.id+':'+PAR.k){sendTo(m,{t:'tm',ms:Math.max(0,PAR.end-Date.now())});m.tmId=PAR.id+':'+PAR.k}
   });
   sendPerms();
 }
 function sendPerms(){
-  NET.m.forEach((m,i)=>{if(i===0||!isOpen(m))return;const p=canAct(i);if(m.perm!==p){m.perm=p;sendTo(m,{t:'perm',ok:p})}});
+  // w = wer gerade bedient (nur wenn dieses Gerät bloß zusieht), z = erst nach Spielbeginn dazugekommen, g = laufendes Spiel (für die Regeln im Menü)
+  const on=permOf(),spielt=NET.inGame&&S.P;
+  NET.m.forEach((m,i)=>{
+    if(i===0||!isOpen(m))return;
+    const p=canAct(i),z=!!(spielt&&i>=S.P.length),w=!p&&!z&&spielt&&m.view==='mirror'?(on==='host'?NET.m[0].name+' macht weiter':on==='all'?'':(NET.m[on]||{}).name+' ist dran'):'',g=(NET.inGame&&G&&G.id)||(NET.setup&&CUR)||'';
+    const k=[p,z,w,g].join('|');if(m.perm!==k){m.perm=k;sendTo(m,{t:'perm',ok:p,z,w,g})}
+  });
 }
 /* ---------- Parallele Eingaben (nur Online-Host) ----------
    Jeder Spieler bekommt auf seinem Gerät einen eigenen Screen (Packet 'own'); der gemeinsame Screen zeigt nur den Stand.
@@ -137,12 +151,33 @@ function parOwn(mi){
   return null;
 }
 function parScreen(){
-  return PAR.head()+`<div class="ghs" style="${gbg(G.id)}">${gico(G.id,104)}</div><div class="card ghl"><div class="sm" style="margin-bottom:6px">${esc(PAR.msg)}${PAR.skip!=null?`<br>${ic('pen')} ${esc(S.P[PAR.skip])} hat die Frage geschrieben und setzt aus.`:''}</div>${S.P.map((n,i)=>`<div class="row" style="align-items:center;margin-top:8px">${av(i,'',34)}<b style="flex:1">${esc(n)}</b><span>${i===PAR.skip?ic('pen'):PAR.st[i]>=PAR.steps.length?ic('ok'):ic('clock')}</span></div>`).join('')}</div>`;
+  return PAR.head()+`<div class="ghs" style="${gbg(G.id)}">${gico(G.id,104)}</div><div class="card ghl"><div class="sm" style="margin-bottom:6px">${esc(PAR.msg)}${PAR.skip!=null?`<br>${ic('pen')} ${esc(S.P[PAR.skip])} ${PAR.skipMsg||'hat die Frage geschrieben und setzt aus.'}`:''}</div>${S.P.map((n,i)=>`<div class="row" style="align-items:center;margin-top:8px">${av(i,'',34)}<b style="flex:1">${esc(n)}</b><span>${i===PAR.skip?ic('pen'):PAR.st[i]>=PAR.steps.length?ic('ok'):ic('clock')}</span></div>`).join('')}<div id="psk" class="honly">${parSkipHTML()}</div></div>`;
+}
+/* Jemand antwortet nicht (Handy weggelegt): Nach einer Weile kann der Gastgeber ohne ihn weitermachen */
+function parSkipHTML(){
+  if(!PAR||PAR.st.every(x=>x>=PAR.steps.length)||Date.now()-PAR.t0<(PAR.dur?60000:15000))return '';
+  const l=S.P.filter((_,i)=>PAR.st[i]<PAR.steps.length);
+  return `<button class="sec" onclick="parSkip()">Ohne ${l.length>2?l.length+' Spieler':l.map(esc).join(' und ')} weiter</button>`;
+}
+function parForce(p,bis){   // Schritte von Spieler p abschließen: erst der getippte Entwurf, sonst der Standardwert des Schritts
+  let dr=PAR.dr&&PAR.dr[p];if(devIdx(p)===0){const h=parDomDraft(p);if(h)dr=h}
+  for(let q=PAR.st[p];q<=bis&&q<PAR.steps.length;q++){
+    const st=PAR.steps[q];let got=false;
+    if(dr&&dr.k===st.k&&st.sub){try{got=st.sub(p,{v:'auto',f:dr.f})===true}catch(e){}}
+    if(!got&&st.timeout)try{st.timeout(p)}catch(e){}
+  }
+  if(PAR.st[p]<=bis)PAR.st[p]=bis+1;
+}
+function parSkip(){
+  if(!PAR)return;
+  for(let p=0;p<PAR.st.length;p++)if(PAR.st[p]<PAR.steps.length)parForce(p,PAR.steps.length-1);
+  const c=parEnd();c.done();
 }
 let PARID=0;
 function parEnd(){
   const c=PAR;PAR=null;
   if(c&&c.iv)clearInterval(c.iv);
+  if(c)clearInterval(c.sk);
   if(c&&c.dur){tmrHide();NET.m.forEach((m,i)=>{if(i>0)sendTo(m,{t:'tm',off:1})})}
   return c;
 }
@@ -156,15 +191,7 @@ function autoSub(sel){   // Zeit abgelaufen: eingetippten Wert (auch aus mehrere
 function parTick(){
   if(!PAR||!PAR.dur||Date.now()<PAR.end+1500)return;   // 1,5 s Kulanz für automatisch abgeschickte Eingaben
   const k=PAR.k;
-  for(let p=0;p<PAR.st.length;p++){
-    let dr=PAR.dr&&PAR.dr[p];if(devIdx(p)===0){const h=parDomDraft(p);if(h)dr=h}   // zuletzt getippter Stand zählt, auch ohne „Abschicken“
-    for(let q=PAR.st[p];q<=k&&q<PAR.steps.length;q++){
-      const st=PAR.steps[q];let got=false;
-      if(dr&&dr.k===st.k&&st.sub){try{got=st.sub(p,{v:'auto',f:dr.f})===true}catch(e){}}
-      if(!got&&st.timeout)try{st.timeout(p)}catch(e){}
-    }
-    if(PAR.st[p]<=k)PAR.st[p]=k+1;
-  }
+  for(let p=0;p<PAR.st.length;p++)parForce(p,k);   // zuletzt getippter Stand zählt, auch ohne „Abschicken“
   PAR.k++;
   if(PAR.k>=PAR.dur.length||PAR.st.every(x=>x>=PAR.steps.length)){const c=parEnd();c.done();return}
   PAR.end=Date.now()+PAR.dur[PAR.k];
@@ -172,7 +199,8 @@ function parTick(){
 }
 function parBegin(cfg){
   stopAll();parEnd();ACT=null;PERM=null;NET.scr=null;
-  PAR={steps:cfg.steps,st:S.P.map((_,i)=>i===cfg.skip?cfg.steps.length:0),head:cfg.head,msg:cfg.msg,done:cfg.done,skip:cfg.skip};
+  PAR={steps:cfg.steps,st:S.P.map((_,i)=>i===cfg.skip?cfg.steps.length:0),head:cfg.head,msg:cfg.msg,done:cfg.done,skip:cfg.skip,skipMsg:cfg.skipMsg,t0:Date.now()};
+  PAR.sk=setInterval(()=>{const e=$('psk'),h=parSkipHTML();if(e&&e.innerHTML!==h&&!!h!==!!e.firstChild)e.innerHTML=h},1000);
   if(cfg.dur&&cfg.dur.length){PAR.dur=cfg.dur;PAR.k=0;PAR.end=Date.now()+cfg.dur[0];PAR.id=++PARID;PAR.iv=setInterval(parTick,250)}
   scr(parScreen());syncViews();
   if(PAR&&PAR.dur)tmrShow(PAR.end-Date.now(),()=>autoSub('#hw'));
@@ -206,6 +234,13 @@ function parSub(mi,d){
 }
 /* Zeit auf öffentlichen Bildschirmen auch bei den Mitspielern zeigen (ohne ms: ausblenden, macht stopAll von selbst) */
 function tmAll(ms){NET.tmA=ms!=null;NET.m.forEach((m,i)=>{if(i>0)sendTo(m,ms!=null?{t:'tm',ms:Math.max(0,ms)}:{t:'tm',off:1})})}
+/* Zuschauer bei Pantomime und Tabu: f(i) = Bildschirm für Gerät i statt „Warte kurz“; ms = Zeit für alle außer dem Gerät, das dran ist */
+function waitAs(f,ms){
+  if(!NET.host||ACT==null)return;WAITF=f;
+  if(ms!=null){const dr=devIdx(ACT);NET.tmA=true;NET.m.forEach((m,i)=>{if(i===dr)return;if(i===0)tmrShow(ms);else sendTo(m,{t:'tm',ms:Math.max(0,ms)})})}
+  syncViews();
+}
+function waitCard(o){return `<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}"><div class="card hand gh wtc" style="${gbg(G.id)}">${gico(G.id,o.x?84:130)}<div class="big">${o.t}</div><p>${o.s}</p>${o.x||''}${o.n!=null?`<div class="wtn">${ic('ok')} <b>${o.n}</b> erraten</div>`:''}</div></div>`}
 function fxSend(o){if(!NET.host)return;NET.m.forEach((m,i)=>{if(i>0&&m.view==='mirror'&&isOpen(m))sendTo(m,{t:'fx',k:o.k,a:o.a})})}
 /* Warteraum für Mitspieler: solange kein Spiel läuft, sehen sie nicht das Menü des Hosts, sondern wer da ist und worauf gewartet wird */
 function roomHTML(i){

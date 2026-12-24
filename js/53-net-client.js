@@ -84,7 +84,7 @@ function netCleanup(){
   try{NET.conn&&NET.conn.close()}catch(e){}
   try{NET.peer&&NET.peer.destroy()}catch(e){}
   NET.on=false;NET.client=false;NET.conn=null;NET.peer=null;NET.got=false;
-  document.body.classList.remove('cl','noperm','live');$('lv').style.display='none';
+  document.body.classList.remove('cl','noperm','live');werZeigt('');$('lv').style.display='none';
 }
 /* HTML vom Host einsetzen: Handler entschärfen (Klicks gehen an den Host) */
 function strip(root){
@@ -98,6 +98,11 @@ function parseInto(el,html){
   const t=document.createElement('template');t.innerHTML=html;
   strip(t.content);
   el.replaceChildren(t.content);
+}
+/* Kleiner Hinweis unten auf Mitspieler-Geräten: worauf gerade gewartet wird (erscheint verzögert, damit er bei schnellen Zügen nicht flackert) */
+function werZeigt(t){
+  let e=$('wer');if(e&&e.textContent===t)return;if(e)e.remove();if(!t)return;
+  e=document.createElement('div');e.id='wer';e.textContent=t;document.body.appendChild(e);
 }
 function netResync(){   // Bild passt nicht zum Host (Paket fehlt/Fehler): Vollbild anfordern, höchstens alle 3 s
   const n=Date.now();if(NET.rsT&&n-NET.rsT<3000)return;NET.rsT=n;NET.mm=0;sendC({ty:'resync'});
@@ -113,7 +118,7 @@ function netClientData0(d){
     if(P.c===P.n){NET.parts=null;let o=null;try{o=JSON.parse(P.a.join(''))}catch(e){}if(o&&typeof o==='object'&&o.t!=='part')netClientData0(o)}
     return;
   }
-  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent=NET.code+' · '+d.name}sessSave()}
+  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;document.body.dataset.me=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent=NET.code+' · '+d.name}sessSave()}
   else if(d.t==='hb'){
     if(d.q!=null&&NET.rq!=null&&d.q!==NET.rq){if(++NET.mm>=2)netResync()}else NET.mm=0;
   }
@@ -135,14 +140,14 @@ function netClientData0(d){
   }
   else if(d.t==='own'){
     NET.rq=d.q==null?null:d.q;NET.mm=0;
-    parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;
+    parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;karteMerken(app);
     setTimeout(()=>{const i=app.querySelector('input[data-f]');if(i)try{i.focus()}catch(e){}},120);
   }
   else if(d.t==='err'){toast(String(d.m||'Ungültig'));vib(60)}
   else if(d.t==='tm'){if(d.off)tmrHide();else tmrShow(+d.ms||0,()=>autoSub('#app'))}
   else if(d.t==='stat'&&d.r&&typeof d.r==='object'){statRecord(NET.name,String(d.g||''),{w:d.r.w?1:0,p:d.r.p,x:d.r.x&&typeof d.r.x==='object'?d.r.x:null})}
   else if(d.t==='seen'&&Array.isArray(d.k))d.k.slice(0,400).forEach(e=>{if(Array.isArray(e)&&HNS.includes(e[0])&&typeof e[1]==='string'&&e[1].length<=300)mark(e[0],e[1])});
-  else if(d.t==='perm'){NET.perm=!!d.ok;document.body.classList.toggle('noperm',!NET.perm)}
+  else if(d.t==='perm'){NET.perm=!!d.ok;NET.gid=typeof d.g==='string'?d.g:'';document.body.classList.toggle('noperm',!NET.perm);werZeigt(d.z?'Du bist ab dem nächsten Spiel dabei':typeof d.w==='string'?d.w.slice(0,40):'')}
   else if(d.t==='fx'){
     try{
       if(d.k==='s'&&sfx[d.a[0]])sfx[d.a[0]]();
