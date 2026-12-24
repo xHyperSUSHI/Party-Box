@@ -95,5 +95,18 @@ function make(seed,rel){
   return null}
 /* Fertiges Level aus levels.js: [Opfer, Felder aller Personen, Aussagen "Person:Art:Person"] */
 function level([opfer,pos,cl]){const clues=cl.split(' ').map(s=>{const [p,k,q]=s.split(':');return q?{t:'b',k,p:+p,q:+q}:{t:k==='alone'?'alone':'u',k,p:+p}}),scene=room(pos[opfer]),cs={opfer,clues,scene,pos,thief:ALLE.find(p=>p!==opfer&&room(pos[p])===scene)};return{...cs,ord:deduce(cs).ord}}
-return{ort,N,MAP,ROOMS,OBJ,PPL,objAt,free,row,col,room,text,valid,count,deduce,make,level,holds}};
+/* Nächster Schritt für den Tipp: nur aus Aussagen und den schon richtig gesetzten Personen (da).
+   art c = Aussagen cl lassen ein Feld übrig, r/s = in Reihe/Spalte v kann nur p stehen, w = weiter über mehrere Ecken (cl = alles, was p betrifft) */
+function schritt(cs,da,zuerst=[]){
+  const fest=ALLE.filter(p=>da[p]===cs.pos[p]),offen=[...new Set([...zuerst,...cs.ord])].filter(p=>!fest.includes(p));if(!offen.length)return null;
+  const frei=free.filter(c=>fest.every(q=>row(da[q])!==row(c)&&col(da[q])!==col(c)));
+  const passt=(k,p,c)=>k.t==='u'?U[k.k].f(c):k.t==='b'?(k.p===p?B[k.k].f(c,da[k.q]):B[k.k].f(da[k.p],c)):fest.every(q=>q===p||(k.p!==p&&k.p!==q)||room(da[q])!==room(c));
+  const D={},A={};
+  for(const p of offen){A[p]=cs.clues.filter(k=>k.t==='u'?k.p===p:k.t==='b'?(k.p===p&&fest.includes(k.q))||(k.q===p&&fest.includes(k.p)):k.p===p||fest.includes(k.p));D[p]=frei.filter(c=>A[p].every(k=>passt(k,p,c)))}
+  for(const p of offen)if(D[p].length===1){let cl=A[p];   // unnötige Aussagen weglassen
+    for(const k of A[p]){const r=cl.filter(x=>x!==k);if(frei.filter(c=>r.every(x=>passt(x,p,c))).length===1)cl=r}
+    return{p,art:'c',cl:cl.map(k=>cs.clues.indexOf(k))}}
+  for(const p of offen)for(const [art,g] of [['r',row],['s',col]])for(const v of new Set(D[p].map(g)))if(offen.every(q=>q===p||!D[q].some(c=>g(c)===v)))return{p,art,v:v+1,cl:cs.clues.map((k,i)=>k.p===p?i:-1).filter(i=>i>=0)};
+  const p=cs.ord.find(q=>offen.includes(q));return{p,art:'w',cl:cs.clues.map((k,i)=>k.p===p||k.q===p?i:-1).filter(i=>i>=0)}}
+return{schritt,ort,N,MAP,ROOMS,OBJ,PPL,objAt,free,row,col,room,text,valid,count,deduce,make,level,holds}};
 if(typeof module!=='undefined')module.exports=KA;

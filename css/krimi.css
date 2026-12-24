@@ -29,6 +29,9 @@
 .kag .kopf{inset:5%;width:90%;height:90%;z-index:1}
 .kag .kl{z-index:3;inset:-7%;width:114%;height:114%}.kag .kl circle{fill:none;stroke:var(--kar);stroke-width:7;stroke-dasharray:330;animation:kakl 1s .3s ease-out both}
 @keyframes kakl{from{stroke-dashoffset:330}to{stroke-dashoffset:0}}
+.kab>.kas{position:absolute;inset:0;z-index:4;pointer-events:none}
+/* Unter dem Buchstaben steht ein Raumname: nach oben rücken, damit beides lesbar bleibt */
+.kag .sl .kabu{width:70%;transform:translateY(-20%)}.kag .sl .kr{top:-15%}.kag .sl .kant{bottom:36%;font-size:calc(19cqw/var(--n));line-height:1.05}.kag .sl .kopf{inset:-1% 17% 34%;width:66%;height:66%}
 .kabu{position:relative;z-index:2;width:80%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fff;border:3px solid var(--c);font:900 calc(49cqw/var(--n))/1 var(--hf);color:var(--c)}
 .an .kabu{background:var(--c);color:#fff}
 .kant{position:absolute;inset:4% 6%;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-between;justify-items:center;font:800 calc(25cqw/var(--n))/1.2 var(--hf);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}
@@ -45,6 +48,8 @@
 .kavl svg{width:54px;display:block}.kavl strong{display:block;font:800 16px/1.15 var(--hf)}.kavl strong i{font-style:normal}.kavl b{font-weight:700;color:#8f2a34}
 .ka .kavl .op{background:#f0c9bd}.kavl em{display:block;width:max-content;font:700 11.5px/1 "Red Hat Text",system-ui,sans-serif;background:var(--kar);color:#fff;border-radius:5px;padding:3px 6px;margin:1px 0 3px}
 .ka .kavl [aria-pressed=true]{border-color:#f0b63f;background:#fff8ea;box-shadow:0 0 0 2px #f0b63f}.ka .kavl .op[aria-pressed=true]{background:#f8d9cf}
+.ka .kavl button{position:relative}.kavl small{position:absolute;top:-7px;right:7px;padding:3px 7px;border-radius:6px;background:var(--ka1);color:#fff;font:700 11.5px/1 "Red Hat Text",system-ui,sans-serif}
+.ka .kavl .ueb{border-color:var(--ka1);box-shadow:0 0 0 1px var(--ka1)}.ka .kavl .tip{border-color:#f0b63f;background:#ffe6a6;box-shadow:0 0 0 2px #f0b63f}.katl svg{display:block;margin:auto}
 .kavl .da strong::after{content:" ✓";color:#2f8a58}.kavl .op:last-child:nth-child(odd){grid-column:1/-1}.kavl p~.op:last-child:nth-child(odd){grid-column:auto}.kavl p~.op:last-child:nth-child(even){grid-column:1/-1}
 .ka button.go{width:100%;min-height:52px;font-size:18px;margin-top:9px;background:var(--ac);color:var(--ink)}.ka button.go:disabled{background:var(--glass);color:var(--mu);cursor:default}
 .karg{background:var(--pan);border-radius:15px;padding:14px 16px;margin-top:8px;font-size:15px}.karg ul{margin:0 0 8px;padding-left:18px;display:grid;gap:6px;line-height:1.35}.karg button:last-child{width:100%;margin-top:8px}
@@ -70,3 +75,4 @@
 @media (min-width:480px) and (orientation:landscape) and (max-height:500px){.kaun{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center}.kaun button{margin:0;padding:11px}}
 @media (orientation:landscape){.kalg.voll i,.kalg.voll b{font-size:11.5px}.kalg.voll img{height:34px;max-width:42px}.kalg.voll span{gap:2px}.kalg.voll>div{padding:4px 3px 5px}}
 @media (max-width:500px){.kaw .chips{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}.kaw .chip{flex:1 0 auto;padding:10px 5px;font-size:13px}}
+@media (max-width:500px){.kalg span{gap:3px}.kalg img{max-width:42px}}
