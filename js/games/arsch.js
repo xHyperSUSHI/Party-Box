@@ -130,19 +130,29 @@ function arResult(){
 /* ---------- Bildliche Auflösung ----------
    Erst erscheinen nacheinander alle Schätzungen auf ihrer Höhe, dann steigt der Balken bis zur richtigen Antwort.
    Alles sind reine CSS-Animationen mit festen Zahlen (kein var() in Keyframes) und laufen damit auch auf den gespiegelten Geräten.
-   ARBILD: Fragen mit eigenem Bild. v = Wert, der h px über dem Boden liegt; danach richtet sich der Maßstab. */
-const ARBILD={'Wie viele Stufen hat der Südturm des Kölner Doms?':{img:'dom',w:172,ih:363,ground:16,v:533,h:201}};
+   ARBILD: Fragen mit eigenem Bild (Schlüssel = Fragetext ohne „ungefähr“).
+   {img,r,f}: Das Bild wächst mit dem Balken, die Antwort liegt beim Anteil f der Bildhöhe (1 = ganz oben), r = Breite/Höhe.
+   {img,w,ih,ground,v,h}: Das Bild steht dunkel da und wird bis zur Antwort beleuchtet; v = Wert, der h px über dem Boden liegt. */
+const ARBILD={'Wie viele Stufen hat der Südturm des Kölner Doms?':{img:'dom',w:172,ih:363,ground:16,v:533,h:201},
+  'Wie hoch ist die Zugspitze?':{img:'h-zugspitze',r:.916,f:.97},'Wie hoch ist der Mount Everest?':{img:'h-everest',r:.97,f:1},'Wie hoch ist der Olympus Mons auf dem Mars?':{img:'h-olympus',r:.972,f:1},
+  'Wie hoch ist der Burj Khalifa?':{img:'h-burj',r:.344,f:1},'Wie hoch ist die Freiheitsstatue mit Sockel?':{img:'h-statue',r:.367,f:1},'Wie hoch ist der höchste bekannte Baum der Welt (Hyperion)?':{img:'h-baum',r:.377,f:1},
+  'Wie hoch ist der Salto Ángel, der höchste Wasserfall der Welt?':{img:'h-fall',r:.573,f:.99},'Wie groß ist ein Kaiserpinguin?':{img:'h-pinguin',r:.562,f:1},'Wie hoch hängt ein Basketballkorb?':{img:'h-korb',r:.373,f:.82},
+  'Wie hoch hängt das Volleyballnetz bei den Männern?':{img:'h-netz',r:.605,f:.985},'Wie hoch ist ein Stapel aus 1000 Ein-Euro-Münzen (je 2,33 mm dick)?':{img:'h-muenzen',r:.231,f:1},
+  'Ein 0,1 mm dickes Blatt Papier wird 20-mal gefaltet. Wie dick wäre der Stapel theoretisch?':{img:'h-papier',r:.334,f:1}};
+const arBild=q=>q.own?null:ARBILD[q[0].replace(' ungefähr?','?')];
+const arForm=q=>q[2]==='°C'?'thermo':q[2]==='%'&&q[1]>=0&&q[1]<=100?'glas':'';   // Säule als Thermometer oder als Glas, das sich füllt
 const AR_H=390,AR_G=22,AR_U=318,AR_UP=2.8;   // Höhe der Szene, Boden, nutzbare Höhe, Dauer des Anstiegs (s)
 function arScale(q,gs){   // Maßstab: from/to = Werte am Boden und oben; Ausreißer liegen außerhalb und werden am Rand gezeigt
-  const a=q[1],v=gs.filter(g=>g!=null),b=ARBILD[q[0]];
-  if(b)return {from:0,to:b.v/b.h*AR_U};
-  if(!arAbs(q))return {from:0,to:Math.max(a,Math.min(Math.max(a,...v),a*4))};
+  const a=q[1],v=gs.filter(g=>g!=null),b=arBild(q);
+  if(b&&b.v)return {from:0,to:b.v/b.h*AR_U};
+  if(arForm(q)==='glas')return {from:0,to:100};
+  if(!arAbs(q))return {from:0,to:Math.max(a*(b?Math.max(1,AR_U/b.f/350):1),Math.min(Math.max(a,...v),a*4))};   // Bilder, die über die Antwort hinausragen, brauchen oben Platz
   const ds=v.map(g=>Math.abs(g-a)).sort((x,y)=>x-y),r=Math.max(10,4*(ds[Math.floor((ds.length-1)/2)]||0)),near=v.filter(g=>Math.abs(g-a)<=r).concat(a);
   const lo=Math.min(...near),hi=Math.max(...near),pad=Math.max(hi-lo,4)*.25;
   return {from:Math.floor(lo-pad),to:hi===a?hi:Math.ceil(hi)};
 }
 function arScene(q,gs,best,worst){
-  const a=q[1],bild=ARBILD[q[0]],{from,to}=arScale(q,gs),y=v=>(v-from)/(to-from)*AR_U,clamp=v=>Math.max(0,Math.min(AR_U,v));
+  const a=q[1],bi=arBild(q),bild=bi&&bi.v?bi:null,form=bi?'':arForm(q),{from,to}=arScale(q,gs),y=v=>(v-from)/(to-from)*AR_U,clamp=v=>Math.max(0,Math.min(AR_U,v));
   const still=!C.fx||matchMedia('(prefers-reduced-motion:reduce)').matches;
   const L=gs.map((g,i)=>({i,g})).filter(o=>o.g!=null).map(o=>Object.assign(o,{y:clamp(y(o.g)),out:y(o.g)>AR_U+1?'▲':y(o.g)<-1?'▼':''})).sort((p,r)=>p.y-r.y);
   const n=L.length,sz=n<=6?36:26,gap=Math.min(sz+10,(AR_U+20)/Math.max(1,n-1)),stepT=Math.min(.45,2/Math.max(1,n));
@@ -150,15 +160,17 @@ function arScene(q,gs,best,worst){
   for(let k=n-1,mx=AR_U+20;k>=0;k--){L[k].p=Math.min(L[k].p,mx);mx=L[k].p-gap}                       // … und am oberen Rand wieder herunter
   const at=still?0:.3+n*stepT+.4,end=still?0:at+AR_UP,ya=y(a),T=`animation-delay:${at.toFixed(2)}s`,big=fmt(a,dec(a)).length+(q[2]||'').length>11;
   const seq=shuffle(L.map((_,k)=>k));   // zufällige Reihenfolge, damit sie nichts verrät
-  const ticks=bild?'':[.25,.5,.75,1].map(t=>{const v=from+(to-from)*t,r=q[2]==='Jahr'?Math.round(v):Number(v.toPrecision(2));return Math.abs(y(r)-AR_U*t)>AR_U*.08||(y(r)>ya&&y(r)<ya+64)||r>to*1.001&&to>0?'':`<div class="arx" style="bottom:${(AR_G+y(r)).toFixed(1)}px"><span>${q[2]==='Jahr'?r:fmt(r)}</span></div>`}).join('');
+  const mk=bi||typeof arMarken!=='function'?[]:arMarken(q,from,to).filter(m=>y(m[1])>36&&(y(m[1])<ya||y(m[1])>ya+64)),marks=mk.map(m=>`<div class="arx arm" style="bottom:${(AR_G+y(m[1])).toFixed(1)}px"><span>${esc(m[0])}<br>${q[2]==='Jahr'?m[1]:fmt(Number(m[1].toPrecision(3)))}</span></div>`).join('');   // Vergleichsgrößen statt nackter Zahlen
+  const ticks=bi?'':mk.length?marks:[.25,.5,.75,1].map(t=>{const v=from+(to-from)*t,r=q[2]==='Jahr'?Math.round(v):Number(v.toPrecision(2));return Math.abs(y(r)-AR_U*t)>AR_U*.08||(y(r)>ya&&y(r)<ya+64)||r>to*1.001&&to>0?'':`<div class="arx" style="bottom:${(AR_G+y(r)).toFixed(1)}px"><span>${q[2]==='Jahr'?r:fmt(r)}</span></div>`}).join('');
   const unit=q[2]&&q[2]!=='Jahr'?` <small>${esc(q[2])}</small>`:'';
   const lit=ya+(bild?bild.ground:0),floor=AR_G-(bild?bild.ground:0);
   return {from,at,end,html:`<div class="arsky"></div>${ticks}
   ${bild?`<img class="arimg" src="css/bild/${bild.img}-dunkel.webp" style="width:${bild.w}px;height:${bild.ih}px;bottom:${floor}px" alt="">
   <div class="arclip arimg" style="width:${bild.w}px;height:${lit.toFixed(1)}px;bottom:${floor}px;${T}"><div style="height:100%;${T}"><img src="css/bild/${bild.img}-hell.webp" style="width:${bild.w}px;height:${bild.ih}px" alt=""></div></div>`
-  :`<div class="arcol" style="height:${AR_U}px;bottom:${AR_G}px"></div><div class="arcol on" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`}
+  :bi?`<div class="arclip arimg" style="width:${(ya/bi.f*bi.r).toFixed(1)}px;height:${(ya/bi.f).toFixed(1)}px;bottom:${AR_G}px;${T}"><div style="height:100%;${T}"><img src="css/bild/${bi.img}.webp" style="width:100%;height:100%" alt=""></div></div>`
+  :`<div class="arcol ${form}" style="height:${AR_U}px;bottom:${AR_G}px"></div>${form==='thermo'?`<div class="arkug${a<0?' kalt':''}"></div>`:''}<div class="arcol on ${form}${a<0?' kalt':''}" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`}
   <div class="arfloor" style="height:${AR_G}px"></div>
-  ${bild?`<div class="arbar" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`:''}
+  ${bi?`<div class="arbar" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`:''}
   ${L.map((o,k)=>`<div class="arg${best[o.i]?' b':''}${worst[o.i]?' w':''}" style="bottom:${(AR_G+o.p-sz/2).toFixed(1)}px;height:${sz}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${av(o.i,'',sz)}<div class="arn"><small>${esc(S.P[o.i])}</small><b>${q[2]==='Jahr'?o.g:fmt(o.g)}${o.out?` <i>${o.out}</i>`:''}</b></div><svg style="height:${AR_H}px;bottom:${(sz/2-AR_G-o.p).toFixed(1)}px" viewBox="0 0 100 ${AR_H}" preserveAspectRatio="none"><path d="M0 ${(AR_H-AR_G-o.p).toFixed(1)}L100 ${(AR_H-AR_G-o.y).toFixed(1)}" vector-effect="non-scaling-stroke"/></svg></div>`).join('')}
   <div class="arup" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;animation-delay:${Math.max(0,at-.2).toFixed(2)}s,${at.toFixed(2)}s"><div class="arline"></div><div class="arnum${big?' s':''}"><span id="cu">${fmt(from)}</span>${unit}</div></div>`};
 }

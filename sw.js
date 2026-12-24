@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v23';
+const CACHE='pbox-v24';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -23,6 +23,18 @@ const ASSETS=[
   'css/bild/dom-dunkel.webp',
   'css/bild/dom-hell.webp',
   'css/bild/dots.webp',
+  'css/bild/h-baum.webp',
+  'css/bild/h-burj.webp',
+  'css/bild/h-everest.webp',
+  'css/bild/h-fall.webp',
+  'css/bild/h-korb.webp',
+  'css/bild/h-muenzen.webp',
+  'css/bild/h-netz.webp',
+  'css/bild/h-olympus.webp',
+  'css/bild/h-papier.webp',
+  'css/bild/h-pinguin.webp',
+  'css/bild/h-statue.webp',
+  'css/bild/h-zugspitze.webp',
   'css/bild/hang.webp',
   'css/bild/hero.webp',
   'css/bild/hilo.webp',
