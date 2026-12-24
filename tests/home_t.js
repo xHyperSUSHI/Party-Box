@@ -34,7 +34,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  console.log('== iPad quer 1180 ==');
  const Q=await mk(1180,820);
  await Q.evaluate(()=>{profSet({n:'Sascha',av:charRand()});S.names=['Sascha','Leni','Max'];home()});
- r=await Q.evaluate(()=>{const g=getComputedStyle(document.querySelector('.hgrid'));return {cols:g.gridTemplateColumns.split(' ').length,stage:document.querySelectorAll('.hstage .hsf svg.fig').length,over:app.scrollWidth-app.clientWidth,
+ r=await Q.evaluate(()=>{const g=getComputedStyle(document.querySelector('.hgrid'));return {cols:g.gridTemplateColumns.split(' ').length,stage:document.querySelectorAll('.hstage .hsf canvas.fig').length,over:app.scrollWidth-app.clientWidth,
    gtTop:document.querySelector('.gt').getBoundingClientRect().top}});
  ok(r.cols===2,'Zwei Spalten');
  ok(r.stage===3,'Bühne mit 3 Figuren');

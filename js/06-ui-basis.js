@@ -5,7 +5,7 @@ const hue=i=>(i*47+350)%360;
 const nameOf=i=>(S.P&&S.P[i]!=null?S.P[i]:S.names[i]);
 const scr=h=>{app.innerHTML=`<div class="screen" style="--g1:${TH[0]};--g2:${TH[1]}">${h}</div>`;window.scrollTo(0,0);app.scrollTop=0;kbPrep()};
 /* Avatar von Spieler i: Charakter (09-charakter.js), sonst Initialen-Kreis wie bisher */
-const av=(i,cls,sz)=>{const c=charOf(i);return c?charAv(c,cls,sz):avIni(i,cls,sz)};
+const av=(i,cls,sz)=>{const c=charOf(i)||(chDefault(nameOf(i))?null:charAuto(nameOf(i)));return c?charAv(c,cls,sz):avIni(i,cls,sz)};
 const avIni=(i,cls,sz)=>`<div class="av ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.45)}px;`:''}background:linear-gradient(135deg,hsl(${hue(i)} 85% 58%),hsl(${hue(i)+40} 80% 42%))">${esc((nameOf(i)||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
 const TN=[['🔥','Feuer',12],['🧊','Eis',200],['⚡','Blitz',48],['🌿','Natur',140]];
 const tcol=t=>`hsl(${TN[t][2]} 85% 55%)`;
