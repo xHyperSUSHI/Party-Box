@@ -76,6 +76,13 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  r=await L.evaluate(()=>({pd:document.querySelectorAll('.podi .pd').length,first:document.querySelector('.pd1 .pn').textContent,fig:document.querySelectorAll('.podi canvas.fig').length,cheer:!!document.querySelector('.pd1 .p-cheer'),t:document.body.innerText}));
  ok(r.pd===3&&r.first==='Leni'&&r.fig===3&&r.cheer,'Siegerehrung: Podest mit 3 Figuren, Siegerin jubelt');
  ok(/Gewinner/.test(r.t),'... Gewinner-Zeile bleibt');
+ r=await L.evaluate(async()=>{const o=e=>+getComputedStyle(document.querySelector(e)).opacity,w=ms=>new Promise(r=>setTimeout(r,ms));
+  finish({vals:[3,9,5]});await w(1100);const a=[o('.pd3 .pf'),o('.pd1 .pf')];document.querySelector('.podi').click();await w(80);const b=[o('.pd1 .pf'),o('.pd1 .pn')];
+  C.fx=false;applyTheme();finish({vals:[3,9,5]});await w(80);const c=o('.pd1 .pf');C.fx=true;applyTheme();return {a,b,c}});
+ ok(r.a[0]>.9&&r.a[1]===0,'Siegerehrung deckt von hinten auf (Platz 3 da, Platz 1 noch nicht)');
+ ok(r.b.every(x=>x===1),'... Tippen überspringt das Aufdecken');ok(r.c===1,'... ohne Effekte sofort alles sichtbar');
+ r=await L.evaluate(()=>{startSession('hilo');G.d=hiMake();const k=hiOk(G.d);G.pk=[k,1-k,null];hiResult();return [...document.querySelectorAll('.frow canvas')].map(c=>c.dataset.fg.split(';')[1]).join()});
+ ok(r==='cheer,oh,oh','Auflösung: richtig jubelt, falsch und keine Wahl ärgern sich');
  if(SHOT)await L.screenshot({path:SHOT+'/podest.png'});
 
  console.log('== Online ==');

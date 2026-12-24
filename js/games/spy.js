@@ -91,7 +91,7 @@ function spyEnd(how,gi){
   const why=how==='tie'?'Gleichstand bei der Abstimmung – die Gruppe konnte sich nicht einigen, der Spion kommt davon!':how==='missed'?`${esc(S.P[G.acc])} war unschuldig – der Spion kommt davon!`:how==='caught'?(right?'Enttarnt, aber der Spion hat den Ort erraten!':'Enttarnt und der Ort wurde nicht erraten!'):(right?'Mutig aufgedeckt und richtig geraten!':'Aufgedeckt und falsch geraten!');
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="two"><div><div class="card ans"><div style="font-size:60px;animation:pop .6s both">${spyWins?gico('spy',96):gico('pokal',96)}</div><div class="big" style="color:${spyWins?'var(--red2)':'var(--ok)'}">${spyWins?'Der Spion gewinnt!':'Die Gruppe gewinnt!'}</div>
   <p style="margin:6px 0">${why}</p>${G.cnt?`<div class="sm" style="margin-bottom:8px">Abstimmung: ${S.P.map((p,i)=>esc(p)+' '+G.cnt[i]).join(' · ')}</div>`:''}<div class="spr"><div><div class="sm">Der Spion war</div><div class="spi">${av(G.spy,'',48)}</div><div class="big">${esc(S.P[G.spy])}</div></div><div><div class="sm">Der Ort war</div><div class="spi">${G.loc[1]}</div><div class="big">${G.loc[0]}</div></div></div></div>
-  </div><div>${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;spyRound()'}">${last?'Endergebnis':'Nächste Runde'}</button></div></div>`);
+  </div><div>${figRow(S.P.map((p,i)=>[i,gain[i]?1:-1,i===G.spy?'Spion':gain[i]?`<em>+${gain[i]}</em>`:'']),.5)}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;spyRound()'}">${last?'Endergebnis':'Nächste Runde'}</button></div></div>`);
   if(spyWins){flash();sfx.bad()}else{confetti(120,GOLD);sfx.win()}
 }
 

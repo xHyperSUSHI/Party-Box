@@ -10,6 +10,8 @@
 .lrf.off{opacity:.45;filter:grayscale(1)}
 .lrn{position:absolute;left:50%;top:100%;transform:translate(-50%,-3px);max-width:150%;padding:1px 7px;border-radius:99px;background:rgba(23,17,31,.82);color:#fff;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrs .lrn{max-width:100%}.lrs:first-child .lrn{max-width:140%;z-index:1}
+/* bis vier Personen ist Platz: Namen auf dem Sofa versetzt und ganz zeigen */
+.lrst.few .lrn{max-width:none}.lrst.few .lrs:first-child .lrn{top:auto;bottom:79%;transform:translateX(-50%)}
 .lrf.up .lrn{top:auto;bottom:91%;transform:translateX(-50%)}.lrs.up .lrn{bottom:79%}
 .lrn .gi{display:inline-block;margin:0 3px 0 -2px;width:14px;height:14px;vertical-align:-2px}
 .lrn.me{background:var(--ac);color:var(--ink)}
