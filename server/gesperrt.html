@@ -46,12 +46,12 @@ input::placeholder{color:#8f829c}
 <body class="s">
 <main>
 <section id="s1">
-<img class="hero" src="/css/bild/hero.webp" alt="">
+<img class="hero" src="/css/bild/hero.webp" alt="" onerror="this.style.visibility='hidden'">
 <h1>Party Box</h1>
 <p class="lead">Privates Spiel für Familie und Freunde</p>
 <p class="m" id="m" role="status"></p>
-<button id="an" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20q1.200-5.500 7.500-5.500t7.500 5.500"/></svg>Anmelden</button>
-<div class="or">oder mit Einladung</div>
+<button id="an" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20q1.200-5.500 7.500-5.500t7.500 5.500"/></svg>Anmelden</button>
+<div id="od" class="or" hidden>oder mit Einladung</div>
 <form id="f" class="r"><label>Code aus der Einladung<input id="c" placeholder="8 Zeichen" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label><button class="b2">Öffnen</button></form>
 <p>Mit dem Einladungslink oder dem QR-Code vom Gastgeber bist du direkt drin, auch ohne Account.</p>
 </section>
@@ -82,6 +82,8 @@ $('f').addEventListener('submit',e=>{
 });
 const show=on=>{$('s1').hidden=on;$('s2').hidden=!on;document.body.className=on?'':'s';scrollTo(0,0)};
 $('an').onclick=()=>show(true);$('zu').onclick=()=>show(false);
+/* Anmelden erst zeigen, wenn der Account-Dienst wirklich läuft (setup.sh) */
+fetch('/konto/status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(j=>{if(j.ok)$('an').hidden=$('od').hidden=false}).catch(()=>{});
 const ERR={falsch:'Name oder Passwort stimmt nicht.',zuviel:'Zu viele Versuche. Warte eine Viertelstunde.',gesperrt:'Dieser Account ist gesperrt.',unbekannt:'Zu diesem Passkey gibt es keinen Account mehr.'};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const post=async(w,o)=>{

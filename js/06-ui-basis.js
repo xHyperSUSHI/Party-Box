@@ -46,7 +46,7 @@ function statSel(i){statsScreen(STK[i])}
 function statsScreen(sel){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];S.P=null;
   const st=stGet();STK=Object.keys(st).filter(k=>st[k]&&st[k].g&&!/^Spieler \d+$/i.test(st[k].n||'')).sort((a,b)=>stGames(st[b])-stGames(st[a]));
-  const head=`${topb('home()','Statistik')}`;
+  const head=`${topb(kIn()?'kontoScreen()':'home()','Statistik')}`;
   const note=kIn()?`<p class="sm">Deine eigene Statistik (${esc(K.n)}) liegt in deinem Account und ist auf allen deinen Geräten gleich. Die der anderen Namen bleibt auf diesem Gerät.</p>`:'<p class="sm">Die Statistik gehört zu diesem Gerät (genauer: zu diesem Browser bzw. dieser App) und wird nicht ins Internet geschickt. Wer auf einem anderen Gerät oder in der Home-Bildschirm-App spielt, hat dort eine eigene.</p>';
   if(!STK.length){scr(`${head}<div class="card"><p style="margin:0">Noch nichts gespeichert. Sobald ein Spiel zu Ende gespielt ist, erscheinen hier Siege, Punkte und Rekorde – getrennt nach Spielername.</p></div>${note}`);return}
   const cur=(sel&&st[sel])?sel:(S.names.map(n=>'n:'+n.trim().toLowerCase()).find(k=>st[k])||STK[0]);

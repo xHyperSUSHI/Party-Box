@@ -132,7 +132,7 @@ async function kBoot(){
 }
 function kTop(){const e=$('kbtn');if(e)e.innerHTML=kBtn();const s=$('ksync');if(s)s.innerHTML=kState()}
 const kBtn=()=>!KST.on&&!kIn()||NET.on?'':kIn()?`<button class="sec kacc" onclick="kontoScreen()">${profGet().av?charAv(profGet().av,'',34):ic('user')}<b>${esc(K.n)}</b></button>`
-  :K||!KST.neu?`<button class="sec kacc" onclick="kLogin('startScreen()')">${ic('user')}<b>Anmelden</b></button>`:`<button class="sec kacc" onclick="kNeu('startScreen()')">${ic('user')}<b>Account anlegen</b></button>`;
+  :K||!KST.neu?`<button class="sec kacc" onclick="kLogin('startScreen()')">${ic('user')}<b>Anmelden</b></button>`:`<button class="sec kacc" onclick="kNeu('startScreen()')">${ic('user')}<b>Account</b></button>`;
 const kRow=()=>!KST.on||kIn()||NET.on?'':`<div class="hme" onclick="${K||!KST.neu?'kLogin':'kNeu'}('home()')"><div class="av kico">${ic('sync')}</div><div class="hmt"><b>${K||!KST.neu?'Anmelden':'Account anlegen'}</b><small>Gleicher Spielstand auf jedem Gerät</small></div><em>›</em></div>`;
 
 /* ---------- Bildschirme ---------- */
@@ -233,7 +233,7 @@ function kInfo(back){
   kScr(`${topb(back,'Was wird gespeichert?')}<div class="card">${z(ic('user'),'Das liegt in deinem Account','Name, Figur, Einstellungen, Statistik, schon gespielte Fragen und deine eigenen Fragen. Dazu deine angemeldeten Geräte. Keine Mailadresse, keine Telefonnummer.')}
   ${z(KI.face,'Dein Gesicht bleibt bei dir','Den Passkey prüft nur dein Gerät. Auf den Server kommt kein Bild, und dein Passwort kann dort niemand lesen.')}
   ${z(KI.srv,'Wo es liegt','Auf Sushis eigenem Server, gemietet bei Hetzner. Keine Werbung, keine Weitergabe, keine Auswertung.')}
-  ${z(ic('eye'),'Wer was sieht','Im Raum sehen alle deinen Namen und deine Figur. Sushi kann Accounts sperren oder löschen.')}
+  ${z(ic('eye'),'Wer was sieht','Im Raum sehen alle deinen Namen und deine Figur. Sushi kann Accounts löschen.')}
   ${z(KI.bin,'Löschen','Geht jederzeit selbst im Profil. Sicherungen verschwinden nach 14 Tagen.')}</div><p class="sm kc">Fragen dazu? Melde dich einfach bei Sushi.</p>`);
 }
 /* Aus Figur und eigenen Fragen zurück ins Profil */

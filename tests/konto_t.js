@@ -11,6 +11,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'konto-')),DATA=dir+'/daten',cf=d
 const conf=code=>fs.writeFileSync(cf,'{\n\tadmin off\n\tauto_https off\n\tpersist_config off\n}\n'+fs.readFileSync(ROOT+'/server/Caddyfile','utf8').replace(/^\{[\s\S]*?^\}\n/m,'')
   .replace('__DOMAIN__ {','http://party.localhost:'+WP+' {').replace('bind __IP__','bind 127.0.0.1').replace(/__CODE__/g,code).replace(/\/srv\/partybox\/app/g,ROOT).replace('unix//run/partybox/relay.sock','127.0.0.1:'+RP).replace(/unix\/\/run\/partybox-konten\/konten\.sock/g,'127.0.0.1:'+KP));
 let W,R,Q;
+process.on('exit',()=>{for(const p of [W,R,Q])try{p.kill()}catch(_){}});for(const x of ['SIGTERM','SIGINT'])process.on(x,()=>process.exit(1));
 const req=(p,o={})=>new Promise(r=>{const q=http.request({host:'127.0.0.1',port:o.port||WP,path:p,method:o.m||(o.b!==undefined?'POST':'GET'),headers:{Host:HOST,...(o.b!==undefined?{'Content-Type':'application/json',Origin:U}:{}),...(o.c?{Cookie:o.c}:{}),...o.h}},s=>{let b='';s.on('data',d=>b+=d);s.on('end',()=>{let j=null;try{j=JSON.parse(b)}catch(e){}r({s:s.statusCode,b,j,h:s.headers,ck:((s.headers['set-cookie']||[]).find(x=>/^pb_kto=/.test(x))||'').split(';')[0]})})});q.on('error',()=>r({s:0,b:'',h:{}}));q.end(o.b!==undefined?(typeof o.b==='string'?o.b:JSON.stringify(o.b)):undefined)});
 const webUp=async c=>{conf(c);W=spawn(CADDY,['run','--adapter','caddyfile','--config',cf],{stdio:'ignore',env:{...process.env,HOME:dir}});for(let i=0;i<50;i++){await sleep(100);if((await req('/')).s)return}throw Error('Caddy startet nicht')};
 const webDown=()=>new Promise(r=>{W.once('exit',r);W.kill()});
@@ -58,11 +59,11 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
 
  console.log('== Im Spiel: anlegen mit Passkey ==');
  const b=await chromium.launch({args:['--no-sandbox']});
- const mk=async(l,p,o)=>{const c=await b.newContext({...devices['iPhone 13'],...o});const s=await c.newPage();s.on('pageerror',e=>errs.push(l+': '+e.message));s.on('console',m=>{if(m.type()==='error'&&!/40[0-9]|WebSocket|ERR_/.test(m.text()))errs.push(l+': '+m.text())});
+ const mk=async(l,p,o)=>{const c=await b.newContext({...devices['iPhone 13'],...o});const s=await c.newPage();s.on('pageerror',e=>errs.push(l+': '+e.message));s.on('console',m=>{if(m.type()==='error'&&!/40[0-9]|429|502|WebSocket|ERR_/.test(m.text()))errs.push(l+': '+m.text())});
   const cdp=await c.newCDPSession(s);await cdp.send('WebAuthn.enable');s.auth=(await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}})).authenticatorId;s.cdp=cdp;await s.goto(U+p);return s};
  const shot=async(p,n)=>{if(SHOT){await sleep(700);await p.screenshot({path:SHOT+'/'+n+'.png'})}};
  const text=p=>p.innerText('body'),wait=(p,f,a)=>p.waitForFunction(f,a,{timeout:10000}).then(()=>true,()=>false),fertig=p=>wait(p,()=>K&&!KBUSY&&K.base&&!K.pend);
- const A=await mk('iPhone','/f/'+CODE);ok(await wait(A,()=>/Account anlegen/.test(document.getElementById('kbtn').textContent)),'Startseite zeigt „Account anlegen“');await shot(A,'start');
+ const A=await mk('iPhone','/f/'+CODE);ok(await wait(A,()=>/Account/.test(document.getElementById('kbtn').textContent)),'Startseite zeigt „Account“');await shot(A,'start');
  await A.evaluate(()=>{profSet({n:'Ben',av:{...charRand(),h:3}});setMyName('Ben');for(let i=0;i<4;i++)statRecord('Ben','arsch',{w:i<2,p:10,x:{s:{near:1}}});statRecord('Ben','react',{w:1,p:1,x:{m:{ms:300}}});statRecord('Oma','arsch',{w:1,p:5});ownSet([{q:'Wie alt ist Oma?',a:'80 Jahre',w:''},{q:'Wo ist der Hund?',a:'Garten',w:'Oma'}]);mark('q','frage eins');C.theme='ozean';saveCfg();startScreen()});
  await A.click('.kacc');await A.waitForSelector('#kn');ok(/5 Spiele, 3 Siege/.test(await text(A))&&/2 Stück/.test(await text(A)),'Zeigt, was vom Handy mitkommt');await shot(A,'anlegen');
  await A.fill('#kn','Doppel');await A.click('.kto>button:not(.sec)');ok(await wait(A,()=>/gibt es schon/.test(document.getElementById('kmsg').textContent)),'Vergebener Name: verständliche Meldung');
@@ -104,7 +105,7 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
  await A.evaluate(()=>{profOpen('konto')});await A.fill('#pfn','Doppel');await A.evaluate(()=>profSave());await A.waitForSelector('.khero');await wait(A,()=>!KBUSY&&profGet().n==='Ben');ok((await st(A)).n==='Ben','Umbenennen in einen vergebenen Namen: bleibt beim alten');
  await A.evaluate(()=>{profOpen('konto')});await A.fill('#pfn','Benni');await A.evaluate(()=>profSave());await wait(A,()=>K.n==='Benni'&&!KBUSY);await M.evaluate(()=>kSync());
  ok(await M.evaluate(()=>profGet().n==='Benni'&&stGet()['n:benni'].g.arsch.n===13&&!stGet()['n:ben']&&S.names[0]==='Benni'),'Neuer Name samt Statistik auf dem anderen Gerät');
- await A.evaluate(()=>kontoScreen());await fertig(A);await sleep(300);ok(/Dieses Gerät/.test(await text(A))&&/Mac/.test(await text(A))&&/13 Spiele/.test(await text(A)),'Profil zeigt Statistik und Geräte');await shot(A,'profil');
+ await A.evaluate(()=>kontoScreen());await fertig(A);await sleep(300);ok(/Dieses Gerät/.test(await text(A))&&/Mac/.test(await text(A))&&/23 Spiele, 12 Siege/.test(await text(A)),'Profil zeigt Statistik und Geräte');await shot(A,'profil');
  for(const [w,h] of [[320,568],[375,667],[390,664]]){await A.setViewportSize({width:w,height:h});for(const s of ['kontoScreen(true)','kZugang()',"kInfo('kontoScreen()')","kLogin('home()')","kNeu('home()')",'kFertig(false)','startScreen()','home()']){await A.evaluate(s);await sleep(60);const o=await A.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,document.querySelector('.start')?document.documentElement.scrollHeight-innerHeight:0]);if(o[0]>0||o[1]>1)ok(false,`${s} passt nicht auf ${w}×${h}: `+o)}}
  ok(true,'Alle Account-Seiten in drei iPhone-Größen geprüft');await A.setViewportSize({width:390,height:664});
  for(const [s,n] of [['kZugang()','zugang'],["kInfo('kontoScreen()')",'daten'],['home()','uebersicht']]){await A.evaluate(s);await shot(A,n)}
@@ -127,6 +128,7 @@ const F='pb_fam='+CODE,k=(w,b,c,h)=>req('/konto/'+w,{b:b||{},c,h});
  await A.goto(U+'/');await A.waitForSelector('.start');await fertig(A);await A.evaluate(()=>{kontoScreen()});await fertig(A);await sleep(300);await A.evaluate(()=>kDel());await A.click('#kask button:last-child');await A.waitForSelector('.start');
  ok(await A.evaluate(()=>!K&&stGet()['n:benni'].g.arsch.n===14)&&!f().includes('Benni')&&(await k('rein',{n:'Benni',pw:'bens-passwort'})).j.err==='falsch','Account ist vom Server verschwunden, Spielstand bleibt auf dem Handy');
  await kDown();await A.evaluate(()=>{KST={on:false,neu:false}});await A.reload();await A.waitForSelector('.start');await sleep(500);ok(await A.evaluate(()=>!document.querySelector('.kacc')),'Ohne Account-Dienst: Spiel läuft, nichts von Accounts zu sehen');
+ const V=await mk('Vorher','/');await sleep(400);ok(!await V.isVisible('#an')&&await V.isVisible('#c'),'Sperrseite ohne Account-Dienst: kein Anmelden, der Einladungscode geht');
  console.log('Fehler im Browser:',errs.length?errs:'keine');if(errs.length)fails++;
  console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();await webDown();R.kill();fs.rmSync(dir,{recursive:true,force:true});process.exit(fails?1:0);
 })().catch(e=>{console.log('Abbruch',e.message);for(const p of [W,R,Q])try{p.kill()}catch(_){}process.exit(1)});

@@ -530,6 +530,7 @@ button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10p
 /* ---------- Account (js/65-konto.js) ---------- */
 #kbtn{position:absolute;left:0;top:0;z-index:1}
 .kacc{display:flex;align-items:center;gap:9px;width:auto;height:46px;margin:0;padding:0 15px 0 11px;border-radius:14px;font-family:"Red Hat Text",sans-serif;font-size:16px;letter-spacing:0;max-width:240px}
+.start:has(.kacc) .sthero{transform:scale(.9);transform-origin:50% 100%}
 .kacc .ic{color:var(--ac)}.kacc:has(.av){padding-left:6px}.kacc b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kico{width:44px;height:44px;font-size:24px;background:var(--glass)}
 .kto{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 80px);min-height:calc(100dvh - 80px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
