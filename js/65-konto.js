@@ -3,7 +3,7 @@
    Das Spiel arbeitet weiter mit seinen normalen Speichern (pb_prof, pb_cfg, pb_own, pb_stats, pb_h_*). kSync gleicht sie mit dem Account ab:
    Dreier-Vergleich aus „zuletzt abgeglichen“ (K.base), „jetzt hier“ (kLocal) und „auf dem Server“. Bei der Statistik zählt nur der Zuwachs, darum
    wird nichts doppelt gezählt, auch wenn zwei Geräte offline gespielt haben oder eine Antwort des Servers verloren ging (K.pend).
-   K (localStorage pb_kto) = {i:Kennung, n:Name, base, pend:{op,snap}, out:abgemeldet durch den Server}. */
+   K (localStorage pb_kto) = {i:Kennung, n:Name, base, op+rev: dessen Kennung auf dem Server, pend:{op,snap,rev}, out:abgemeldet durch den Server}. */
 let K=null,KST={on:false,neu:false};   // KST: Dienst da? Darf dieses Gerät einen Account anlegen (Einladung)?
 let KD=null,KBUSY=null,KERR=false,KF={};   // KD: letzte Antwort (Geräte, Passkeys), KF: Eingaben der Account-Bildschirme
 try{K=JSON.parse(localStorage.getItem('pb_kto')||'null');hTake(JSON.parse(localStorage.getItem('pb_kh')||'null'),KH)}catch(e){}
@@ -42,18 +42,22 @@ function kLocal(){
   const cfg={};for(const k in KCFG)cfg[k]=C[k];
   return JSON.parse(JSON.stringify({av:profGet().av,cfg,own:ownGet(),st:(stGet()[kStat(K.n)]||{}).g||{},h:hPack(),hc:kHc()}));
 }
-function kMerge(b,l,t){   // b = zuletzt abgeglichen (null: dieses Gerät ist neu im Account), l = hier, t = Server (null: Account ist noch leer)
-  const B=b||{},T=t||{},o={...T};   // Unbekanntes aus neueren Versionen bleibt erhalten
+/* zurueck: Der Server hat eine ältere Sicherung bekommen und kennt „zuletzt abgeglichen“ nicht mehr. Dann gilt je Spiel der weitere Stand (lieber
+   ein Spiel zu wenig als doppelt), Fragen von beiden Seiten, Figur und Einstellungen von hier. */
+function kMerge(b,l,t,zurueck){   // b = zuletzt abgeglichen (null: dieses Gerät ist neu im Account), l = hier, t = Server (null: Account ist noch leer)
+  if(zurueck)b=null;const B=b||{},T=t||{},o={...T};   // Unbekanntes aus neueren Versionen bleibt erhalten
   const av=x=>x?charOk(x):null;
-  o.av=l.av&&(b?!kEq(l.av,av(B.av)):!T.av)?{...T.av,...l.av}:T.av||l.av||null;
-  o.cfg={...T.cfg};for(const k in l.cfg)if(o.cfg[k]===undefined||(b&&l.cfg[k]!==(B.cfg||{})[k]))o.cfg[k]=l.cfg[k];
+  o.av=l.av&&(zurueck||(b?!kEq(l.av,av(B.av)):!T.av))?{...T.av,...l.av}:T.av||l.av||null;
+  o.cfg={...T.cfg};for(const k in l.cfg)if(zurueck||o.cfg[k]===undefined||(b&&l.cfg[k]!==(B.cfg||{})[k]))o.cfg[k]=l.cfg[k];
   const map=a=>new Map((a||[]).map(x=>[ownKey(x.q),x])),mb=map(B.own),ml=map(l.own),mt=map(T.own),add=[];
   for(const [k,x] of ml)if(!mt.has(k)){if(!mb.has(k))add.push(x)}else if(mb.has(k)&&!kEq(x,mb.get(k)))mt.set(k,x);
   for(const k of mb.keys())if(!ml.has(k))mt.delete(k);
   o.own=add.concat([...mt.values()]).slice(0,OWN_MAX);
   const num=(x,y,z)=>Math.max(0,Math.round(((z||0)+(y||0)-(x||0))*1e4)/1e4);o.st={};
   for(const g of new Set([...Object.keys(l.st),...Object.keys(T.st||{}),...Object.keys(B.st||{})])){
-    const x=(B.st||{})[g]||{},y=l.st[g]||{},z=(T.st||{})[g]||{},r={n:num(x.n,y.n,z.n),w:num(x.w,y.w,z.w),p:num(x.p,y.p,z.p),s:{},m:{},t:Math.max(y.t||0,z.t||0)};
+    let x=(B.st||{})[g]||{},y=l.st[g]||{},z=(T.st||{})[g]||{};
+    if(zurueck){const m=(y.n||0)>=(z.n||0)?y:z;[x,y,z]=[{},{...m,m:y.m},{m:z.m}]}
+    const r={n:num(x.n,y.n,z.n),w:num(x.w,y.w,z.w),p:num(x.p,y.p,z.p),s:{},m:{},t:Math.max(y.t||0,z.t||0)};
     if(!r.n)continue;
     for(const q of new Set([...Object.keys(y.s||{}),...Object.keys(z.s||{})]))r.s[q]=num((x.s||{})[q],(y.s||{})[q],(z.s||{})[q]);
     for(const q of new Set([...Object.keys(y.m||{}),...Object.keys(z.m||{})]))r.m[q]=Math.min(...[(y.m||{})[q],(z.m||{})[q]].filter(v=>v!=null));
@@ -94,14 +98,15 @@ async function kSync0(){
     const d=await kPost('daten');if(!kIn())return;
     if(d.id!==K.i){kAdopt(d,false);continue}
     KD=d;if(d.n!==K.n)kRen(d.n);
-    if(K.pend){if(d.ops.includes(K.pend.op))K.base=K.pend.snap;K.pend=null}   // letzte Übertragung kam doch an, nur die Antwort ging verloren
-    const snap=kLocal(),neu=kMerge(K.base,snap,d.data);
+    if(K.pend){if(d.ops.includes(K.pend.op)){K.base=K.pend.snap;K.op=K.pend.op;K.rev=K.pend.rev}K.pend=null}   // letzte Übertragung kam doch an, nur die Antwort ging verloren
+    const weg=!!K.base&&(d.rev<K.rev||(!!K.op&&d.rev-K.rev<d.ops.length&&!d.ops.includes(K.op)));   // Sicherung zurückgespielt?
+    const snap=kLocal(),neu=kMerge(K.base,snap,d.data,weg);let op=d.ops[d.ops.length-1]||'',rev=d.rev;
     if(!d.data||!kEq(neu,d.data)){
-      const op=kB(crypto.getRandomValues(new Uint8Array(16)));K.pend={op,snap};kPut();
+      op=kB(crypto.getRandomValues(new Uint8Array(16)));rev++;K.pend={op,snap,rev};kPut();
       try{await kPost('speichern',{rev:d.rev,op,data:neu})}catch(e){if(e.err==='veraltet'){K.pend=null;continue}throw e}
       if(!kIn())return;
     }
-    const jetzt=kLocal();kApply(kEq(jetzt,snap)?neu:kMerge(snap,jetzt,neu));K.base=neu;K.pend=null;kPut();return;
+    const jetzt=kLocal();kApply(kEq(jetzt,snap)?neu:kMerge(snap,jetzt,neu));K.base=neu;K.op=op;K.rev=rev;K.pend=null;kPut();return;
   }
 }
 /* Dieses Gerät mit dem Account verbinden. neu = gerade hier angelegt. Gehört das Gerät jemand anderem (anderer Profilname), bleibt dessen Stand
@@ -175,7 +180,7 @@ function kFertig(pw){
   <button onclick="startScreen()">Losspielen</button>`);
 }
 const kFertigPw=()=>{toast('Passwort gespeichert');kFertig(true)};
-const kPw=f=>kRun(async()=>{const pw=$('kp').value;if(pw.length<8)throw new KErr('pwkurz');await kPost('passwort',{pw});await kSync();f==='kFertigPw()'?kFertigPw():(toast('Passwort gespeichert'),kZugang())});
+const kPw=f=>kRun(async()=>{const d0=KD&&KD.pw,pw=$('kp').value;if(pw.length<8)throw new KErr('pwkurz');await kPost('passwort',{pw});await kSync();f==='kFertigPw()'?kFertigPw():(toast(d0?'Gespeichert, andere Geräte sind abgemeldet':'Passwort gespeichert'),kZugang())});
 /* Anmelden (im Spiel; ohne Freischaltung übernimmt das server/gesperrt.html) */
 function kLogin(back){
   if(back)KF={back,n:K?K.n:''};
@@ -223,7 +228,7 @@ function kZugang(){
   kScr(`${topb('kontoScreen(true)','Passkey und Passwort')}
   <div class="card klist"><h2>Passkey</h2>${d.pk.map((k,i)=>kLine(kKey,'Passkey'+(d.pk.length>1?' '+(i+1):''),'Angelegt '+kWann(k.t),`<button class="sec ksm" onclick="kPkWeg('${esc(k.i)}')">Entfernen</button>`)).join('')||'<p class="sm">Mit einem Passkey meldest du dich per Face ID, Touch ID oder Fingerabdruck an.</p>'}
   ${kCan()&&d.pk.length<10?`<button class="sec" onclick="kPkNeu()">Passkey ${d.pk.length?'für ein weiteres Gerät ':''}anlegen</button>`:''}</div>
-  <form class="card" onsubmit="event.preventDefault();kPw()"><h2>Passwort</h2><p class="sm">${d.pw?'Ist eingerichtet. Hier kannst du es ändern.':'Für Geräte ohne deinen Passkey.'}</p><input type="text" value="${esc(K.n)}" autocomplete="username" hidden><label>${d.pw?'Neues Passwort':'Passwort'}<input id="kp" type="password" maxlength="100" placeholder="Mindestens 8 Zeichen" autocomplete="new-password" enterkeyhint="go"></label><button class="sec">Speichern</button></form>${kMsg}`);
+  <form class="card" onsubmit="event.preventDefault();kPw()"><h2>Passwort</h2><p class="sm">${d.pw?'Ist eingerichtet. Änderst du es, werden alle anderen Geräte abgemeldet.':'Für Geräte ohne deinen Passkey.'}</p><input type="text" value="${esc(K.n)}" autocomplete="username" hidden><label>${d.pw?'Neues Passwort':'Passwort'}<input id="kp" type="password" maxlength="100" placeholder="Mindestens 8 Zeichen" autocomplete="new-password" enterkeyhint="go"></label><button class="sec">Speichern</button></form>${kMsg}`);
 }
 const kPkNeu=()=>kRun(async()=>{const m=await kMake(await kPost('start',{art:'dazu'}));await kPost('passkey',m);await kSync();toast('Passkey angelegt');kZugang()});
 const kPkWeg=i=>kAsk('Passkey entfernen?','Damit kannst du dich dann nicht mehr anmelden. In den Einstellungen deines Geräts kannst du ihn danach auch löschen.','Ja, entfernen',()=>kRun(async()=>{await kPost('passkeyweg',{i});await kSync();kZugang()}));
@@ -233,7 +238,7 @@ function kInfo(back){
   kScr(`${topb(back,'Was wird gespeichert?')}<div class="card">${z(ic('user'),'Das liegt in deinem Account','Name, Figur, Einstellungen, Statistik, schon gespielte Fragen und deine eigenen Fragen. Dazu deine angemeldeten Geräte. Keine Mailadresse, keine Telefonnummer.')}
   ${z(KI.face,'Dein Gesicht bleibt bei dir','Den Passkey prüft nur dein Gerät. Auf den Server kommt kein Bild, und dein Passwort kann dort niemand lesen.')}
   ${z(KI.srv,'Wo es liegt','Auf Sushis eigenem Server, gemietet bei Hetzner. Keine Werbung, keine Weitergabe, keine Auswertung.')}
-  ${z(ic('eye'),'Wer was sieht','Im Raum sehen alle deinen Namen und deine Figur. Sushi kann Accounts löschen.')}
+  ${z(ic('eye'),'Wer was sieht','Im Raum sehen alle deinen Namen und deine Figur. Sushi kann Accounts sperren und löschen.')}
   ${z(KI.bin,'Löschen','Geht jederzeit selbst im Profil. Sicherungen verschwinden nach 14 Tagen.')}</div><p class="sm kc">Fragen dazu? Melde dich einfach bei Sushi.</p>`);
 }
 /* Aus Figur und eigenen Fragen zurück ins Profil */

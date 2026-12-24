@@ -7,7 +7,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const LISTEN=process.env.KONTEN_LISTEN||'8091',ADMIN=process.env.KONTEN_ADMIN||'',DIR=path.join(process.env.STATE_DIRECTORY||'','k');
 if(!process.env.STATE_DIRECTORY){console.error('STATE_DIRECTORY fehlt');process.exit(1)}
-const MAX_ACC=500,MAX_DATA=200*1024,MAX_BODY=300*1024,MAX_SES=20,MAX_PK=10,TAGE=400,DAY=864e5;
+const MAX_ACC=500,MAX_DATA=200*1024,MAX_BODY=300*1024,MAX_SES=20,MAX_PK=10,OPS=100,TAGE=400,DAY=864e5;
 const SC={N:2**15,r:8,p:3},SCMEM=64*1024*1024;   // OWASP-Empfehlung für scrypt mit 32 MB
 const DEV=['iPhone','iPad','Mac','Android','Windows','Gerät'];
 const rnd=n=>crypto.randomBytes(n).toString('base64url'),sha=t=>crypto.createHash('sha256').update(t).digest('hex');
@@ -27,15 +27,19 @@ function index(a){
 }
 function unindex(a){for(const m of [byName,bySes,byPk,acc])for(const [k,v] of m)if(v===a)m.delete(k)}
 function save(a){   // erst vollständig daneben schreiben, dann umbenennen: nie eine halbe Datei
-  const f=path.join(DIR,a.id+'.json'),t=f+'.neu',h=fs.openSync(t,'w',0o600);
-  try{fs.writeSync(h,JSON.stringify(a));fs.fsyncSync(h)}finally{fs.closeSync(h)}
-  fs.renameSync(t,f);
+  const f=path.join(DIR,a.id+'.json'),t=f+'.neu';
+  try{
+    const h=fs.openSync(t,'w',0o600);
+    try{fs.writeFileSync(h,JSON.stringify(a));fs.fsyncSync(h)}finally{fs.closeSync(h)}   // writeFileSync schreibt alles oder meldet einen Fehler (writeSync nicht)
+    fs.renameSync(t,f);
+  }catch(e){try{fs.unlinkSync(t)}catch(_){}throw e}
 }
 /* Änderung nur übernehmen, wenn sie auch auf der Platte steht */
 function change(a,f){
   const alt=JSON.stringify(a);unindex(a);
   try{f(a);save(a)}catch(e){for(const k of Object.keys(a))delete a[k];Object.assign(a,JSON.parse(alt));throw e}finally{index(a)}
 }
+function remove(a){fs.unlinkSync(path.join(DIR,a.id+'.json'));unindex(a)}
 fs.mkdirSync(DIR,{recursive:true,mode:0o700});
 for(const f of fs.readdirSync(DIR)){
   if(!/^[0-9a-f]{32}\.json$/.test(f))continue;
@@ -47,6 +51,7 @@ for(const f of fs.readdirSync(DIR)){
 const hits=new Map();
 const full=(k,max)=>{const e=hits.get(k);return !!e&&e.t>Date.now()&&e.n>=max};
 const hit=(k,ms)=>{const e=hits.get(k);if(e&&e.t>Date.now())e.n++;else hits.set(k,{n:1,t:Date.now()+ms})};
+const less=k=>{const e=hits.get(k);if(e&&e.n>0)e.n--};
 const limit=(k,max,ms)=>{if(full(k,max))throw new No(429,'zuviel');hit(k,ms)};
 
 /* ---------- Passwort ---------- */
@@ -66,8 +71,9 @@ async function pwCheck(pw,p){
 
 /* ---------- Passkey (WebAuthn) ---------- */
 const chal=new Map();   // laufende Anmeldungen, 5 Minuten, nur einmal gültig
+const oldChal=()=>{const now=Date.now();for(const [k,v] of chal)if(v.t<now)chal.delete(k)};
 function challenge(o){
-  const now=Date.now();for(const [k,v] of chal)if(v.t<now)chal.delete(k);
+  const now=Date.now();oldChal();
   if(chal.size>=2000)throw new No(429,'zuviel');
   const c=rnd(32);chal.set(c,{...o,t:now+5*60000});return c;
 }
@@ -145,12 +151,13 @@ const DO={
     let a;
     if(m.c!==undefined){take(m.c,'rein');try{a=useKey(q,m,m.c)}catch(e){hit('falsch '+q.ip,15*60000);throw e}}
     else{
-      const k='name '+(typeof m.n==='string'?nkey(m.n.replace(/\s+/g,' ').trim().slice(0,40)):'');
-      if(full(k,10))throw new No(429,'zuviel');
-      hit(k,15*60000);hit('falsch '+q.ip,15*60000);   // vorab zählen, damit gleichzeitige Versuche nicht durchrutschen
-      a=byName.get(k.slice(5));const p=a&&a.pw;
+      // Je Name eng pro Anschluss, insgesamt weiter: So sperrt niemand von außen die Person selbst aus
+      const n=typeof m.n==='string'?nkey(m.n.replace(/\s+/g,' ').trim().slice(0,40)):'',k='name '+n+'|'+q.ip,all='alle '+n;
+      if(full(k,10)||full(all,60))throw new No(429,'zuviel');
+      hit(k,15*60000);hit(all,15*60000);hit('falsch '+q.ip,15*60000);   // vorab zählen, damit gleichzeitige Versuche nicht durchrutschen
+      a=byName.get(n);const p=a&&a.pw;
       if(!await pwCheck(m.pw,p)||!acc.has(a.id)||a.pw.h!==p.h)throw new No(403,'falsch');
-      hits.delete(k);hits.get('falsch '+q.ip)&&hits.get('falsch '+q.ip).n--;
+      hits.delete(k);less(all);less('falsch '+q.ip);
     }
     if(a.off)throw new No(403,'gesperrt');
     login(r,a,m.d);return {ok:true,id:a.id,n:a.n};
@@ -161,14 +168,16 @@ const DO={
     if(!m.data||typeof m.data!=='object'||Array.isArray(m.data)||typeof m.op!=='string'||!/^[\w-]{16,40}$/.test(m.op))throw new No(400,'anfrage');
     if(JSON.stringify(m.data).length>MAX_DATA)throw new No(413,'gross');
     if(m.rev!==a.rev)throw new No(409,'veraltet');
-    change(a,a=>{a.data=m.data;a.rev++;a.ops=[...a.ops,m.op].slice(-20)});return {ok:true,rev:a.rev};
+    change(a,a=>{a.data=m.data;a.rev++;a.ops=[...a.ops,m.op].slice(-OPS)});return {ok:true,rev:a.rev};
   },
   async name(q,r,m){
     const {a}=need(q),n=nameOk(m.n),b=byName.get(nkey(n));limit('nm '+a.id,20,36e5);
     if(b&&b!==a)throw new No(409,'vergeben');
     if(n!==a.n)change(a,a=>{a.n=n});return {ok:true,n};
   },
-  async passwort(q,r,m){const {a}=need(q);limit('pw '+a.id,10,36e5);const p=await pwHash(pwOk(m.pw,a.n));if(!acc.has(a.id))throw new No(401,'abgemeldet');change(a,a=>{a.pw=p});return {ok:true}},
+  async passwort(q,r,m){   // ein geändertes Passwort meldet alle anderen Geräte ab
+    const {a,s}=need(q);limit('pw '+a.id,10,36e5);const p=await pwHash(pwOk(m.pw,a.n));if(!acc.has(a.id))throw new No(401,'abgemeldet');change(a,a=>{if(a.pw)a.ses=a.ses.filter(x=>x.h===s.h);a.pw=p});return {ok:true};
+  },
   async passkey(q,r,m){const {a}=need(q),v=take(m.c,'dazu');if(v.id!==a.id||a.pk.length>=MAX_PK)throw new No(400,'passkey');const p=newKey(q,m,m.c);change(a,a=>{a.pk.push(p)});return {ok:true}},
   async passkeyweg(q,r,m){
     const {a}=need(q),l=a.pk.filter(p=>sha(p.id).slice(0,12)!==m.i);
@@ -179,7 +188,7 @@ const DO={
     const x=session(q);if(!m.i)setCookie(r,'',0);if(!x)return {ok:true};
     change(x.a,a=>{a.ses=a.ses.filter(s=>m.i?s.i!==m.i:s.h!==x.s.h)});return {ok:true};
   },
-  async loeschen(q,r){const {a}=need(q);fs.unlinkSync(path.join(DIR,a.id+'.json'));unindex(a);setCookie(r,'',0);return {ok:true}}
+  async loeschen(q,r){const {a}=need(q);remove(a);setCookie(r,'',0);return {ok:true}}
 };
 function invited(q){if(q.headers['x-frei']!=='1')throw new No(403,'einladung')}   // setzt Caddy nur bei gültigem Familien-Cookie
 
@@ -210,21 +219,31 @@ const server=http.createServer(async (q,r)=>{
 server.headersTimeout=10000;server.requestTimeout=30000;
 
 /* ---------- Verwaltung: eigener Socket, nur für root erreichbar (konto.sh) ---------- */
+const tag=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'});
 const admin=http.createServer(async (q,r)=>{
   const u=new URL(q.url,'http://x'),n=u.searchParams.get('name')||'',a=byName.get(nkey(n.trim())),t=(c,s)=>{r.writeHead(c,{'Content-Type':'text/plain; charset=utf-8'});r.end(s+'\n')};
   try{
     if(u.pathname==='/gesund')return t(200,'ok');
-    if(u.pathname!=='/passwort'||q.method!=='POST')return t(404,'Unbekannt');
+    if(u.pathname==='/liste'){
+      const l=[...acc.values()].sort((x,y)=>x.n.localeCompare(y.n,'de'));
+      return t(200,l.map(a=>`${a.n}${a.off?'  (GESPERRT)':''}  angelegt ${tag(a.t)}, ${a.ses.length?'zuletzt '+tag(Math.max(...a.ses.map(s=>s.l))):'nirgends angemeldet'}, Geräte ${a.ses.length}, Passkeys ${a.pk.length}, Passwort ${a.pw?'ja':'nein'}`).concat(l.length===1?'1 Account':l.length+' Accounts').join('\n'));
+    }
+    if(q.method!=='POST'||!['/passwort','/sperren','/entsperren','/loeschen'].includes(u.pathname))return t(404,'Unbekannt');
     if(!a)return t(404,'Diesen Namen gibt es nicht.');
+    if(u.pathname==='/sperren'){change(a,a=>{a.off=true;a.ses=[]});return t(200,`${a.n} ist gesperrt und überall abgemeldet.\nMit dem Einladungslink geht das Spiel ohne Account trotzdem noch. Soll auch das aufhören, brauchst du einen neuen Einladungscode (setup.sh mit dem Zusatz neuer-code).`)}
+    if(u.pathname==='/entsperren'){change(a,a=>{delete a.off});return t(200,`${a.n} kann sich wieder anmelden.`)}
+    if(u.pathname==='/loeschen'){remove(a);return t(200,`${a.n} ist gelöscht. In den Sicherungen verschwindet der Account nach 14 Tagen.`)}
+    const ohne=u.searchParams.get('passkeys')==='weg',pk=a.pk.map(p=>tag(p.t));
     const pw=Array.from({length:10},()=>'abcdefghjkmnpqrstuvwxyz23456789'[crypto.randomInt(31)]).join(''),p=await pwHash(pw);
-    change(a,a=>{a.pw=p;a.ses=[]});hits.delete('name '+nkey(a.n));t(200,`Neues Passwort für ${a.n}: ${pw}`);
+    change(a,a=>{a.pw=p;a.ses=[];if(ohne)a.pk=[]});for(const k of hits.keys())if(k==='alle '+nkey(a.n)||k.startsWith('name '+nkey(a.n)+'|'))hits.delete(k);
+    t(200,(!pk.length?'':ohne?'Alle Passkeys sind entfernt.\n':`Achtung: ${pk.length===1?'Ein Passkey gilt':pk.length+' Passkeys gelten'} weiter (angelegt ${pk.join(', ')}). Kommt jemand Fremdes rein, dann auch die entfernen: sudo partybox-konto passwort NAME ohne-passkeys\n`)+`Neues Passwort für ${a.n}: ${pw}`);
   }catch(e){t(500,'Fehler: '+(e.code||e.message))}
 });
 const listen=(s,where,mode)=>{if(/^\d+$/.test(where))return s.listen(+where,'127.0.0.1');try{fs.unlinkSync(where)}catch(e){}s.listen(where,()=>fs.chmodSync(where,mode))};
 listen(server,LISTEN,0o666);if(ADMIN)listen(admin,ADMIN,0o600);
-setInterval(()=>{const now=Date.now();for(const [k,v] of hits)if(v.t<now)hits.delete(k)},60000);
+setInterval(()=>{oldChal();const now=Date.now();for(const [k,v] of hits)if(v.t<now)hits.delete(k)},60000);
 
 /* Neue Version aus dem Repo: beenden, systemd startet den Dienst sofort neu (Accounts liegen auf der Platte) */
-const born=fs.readFileSync(__filename,'utf8');
-setInterval(()=>{try{if(!busy&&!chal.size&&fs.readFileSync(__filename,'utf8')!==born)process.exit(0)}catch(e){}},30000);
+const born=fs.readFileSync(__filename,'utf8');let seit=0;   // laufende Anmeldungen abwarten, aber höchstens 10 Minuten
+setInterval(()=>{try{if(fs.readFileSync(__filename,'utf8')===born){seit=0;return}seit=seit||Date.now();if(!busy&&!chal.size||Date.now()-seit>6e5)process.exit(0)}catch(e){}},30000);
 console.log('Accounts bereit');
