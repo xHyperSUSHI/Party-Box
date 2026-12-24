@@ -30,7 +30,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const sw=fs.readFileSync(__dirname+'/../sw.js','utf8'),have=fs.readdirSync(__dirname+'/../css/bild');
  const ids=await H.evaluate(()=>Object.keys(GAMES).concat(['dice','boxs','ticket','phone','hero'],...Object.values(ARBILD).map(b=>b.v?[b.img+'-hell',b.img+'-dunkel']:[b.img])));
  ok(ids.every(i=>have.includes(i+'.webp')),'Jedes Spiel und jede Auflösung hat ihr Bild');
- ok(have.every(f=>sw.includes("'css/bild/"+f+"'")),'Alle Bilder sind für offline eingetragen');
+ ok(have.filter(f=>f!=='krimi').every(f=>sw.includes("'css/bild/"+f+"'")),'Alle Bilder sind für offline eingetragen');
  ok(await H.evaluate(()=>Object.keys(ARBILD).every(t=>[].concat(Q,...Object.values(QX)).some(q=>q[0].replace(' ungefähr?','?')===t))),'Bild-Auflösungen gehören zu vorhandenen Fragen');
 
  console.log('== Zahlenfeld ==');

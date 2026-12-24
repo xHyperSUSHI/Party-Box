@@ -5,7 +5,7 @@ const hue=i=>(i*47+350)%360;
 const nameOf=i=>(S.P&&S.P[i]!=null?S.P[i]:S.names[i]);
 /* key: Bildschirme, die sich bei jedem Zug neu aufbauen (Memory, Schiffe …), bleiben beim Neuaufbau an der gescrollten Stelle, statt nach oben zu springen */
 const scrKey=()=>{const e=app.firstElementChild;return e&&e.getAttribute('data-sk')};
-const scr=(h,key)=>{const y=key&&scrKey()===key?app.scrollTop:0;app.innerHTML=`<div class="screen"${key?` data-sk="${key}"`:''} style="--g1:${TH[0]};--g2:${TH[1]}">${h}</div>`;window.scrollTo(0,0);app.scrollTop=y;kbPrep()};
+const scr=(h,key)=>{const y=key&&scrKey()===key?app.scrollTop:0;app.innerHTML=`<div class="screen"${key?` data-sk="${key}"`:''} style="--g1:${TH[0]};--g2:${TH[1]}">${h}</div>`;window.scrollTo(0,0);app.scrollTop=y;kbPrep();kaSeek()};
 /* Avatar von Spieler i: Charakter (09-charakter.js), sonst Initialen-Kreis wie bisher */
 const av=(i,cls,sz)=>{const c=charOf(i)||(chDefault(nameOf(i))?null:charAuto(nameOf(i)));return c?charAv(c,cls,sz):avIni(i,cls,sz)};
 const avIni=(i,cls,sz)=>`<div class="av ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.45)}px;`:''}background:linear-gradient(135deg,hsl(${hue(i)} 85% 58%),hsl(${hue(i)+40} 80% 42%))">${esc((nameOf(i)||'?').trim().charAt(0).toUpperCase()||'?')}</div>`;
@@ -17,7 +17,7 @@ const logo=(txt,sm)=>`<div class="logo"><h1${sm?' style="font-size:30px"':''}>${
 const topb=(f,t)=>`<div class="lbtop"><button class="sec ib back" onclick="${f}" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>${t?logo(t,1):''}</div>`;
 /* Spielsymbole: gerenderte Bilder css/bild/<id>.webp, dazu je Spiel eine Kachelfarbe [dunkel, hell] */
 const GF={arsch:['#5a2230','#8d3a45'],bluff:['#3a2d66','#6250a0'],bomb:['#7a4d17','#b98132'],spy:['#33435f','#6f83a8'],pant:['#1f5650','#3b8a80'],wave:['#6a2c4c','#a04d75'],taboo:['#2b4a73','#4c78ad'],react:['#3f5a2c','#6d9150'],
-  most:['#4b2b5e','#7d4f98'],hilo:['#23505f','#40849a'],slf:['#4a4a20','#848238'],c4:['#5c3a22','#96653f'],hang:['#2d4a3c','#4f7d67'],memo:['#54294f','#8a4a80'],code:['#2f3560','#565f9e'],bs:['#1f4a5c','#3a7c94'],dots:['#593326','#935a45'],ttt:['#3c3a58','#6a6794'],never:['#5e3a1c','#a06a34'],kings:['#5a2440','#944266']};
+  most:['#4b2b5e','#7d4f98'],hilo:['#23505f','#40849a'],slf:['#4a4a20','#848238'],c4:['#5c3a22','#96653f'],hang:['#2d4a3c','#4f7d67'],memo:['#54294f','#8a4a80'],code:['#2f3560','#565f9e'],bs:['#1f4a5c','#3a7c94'],krimi:['#4a2c46','#7d4a70'],dots:['#593326','#935a45'],ttt:['#3c3a58','#6a6794'],never:['#5e3a1c','#a06a34'],kings:['#5a2440','#944266']};
 const gico=(id,s,cls)=>`<img class="gi ${cls||''}" src="css/bild/${id}.webp" width="${s}" height="${s}" alt="" draggable="false">`;
 const gbg=id=>`--t1:${GF[id][0]};--t2:${GF[id][1]}`;
 const prg=(d,t,lab)=>`<div class="prgw"><div class="sm">${lab}</div><div class="prog"><i style="width:${Math.min(100,d/t*100)}%"></i></div></div>`;

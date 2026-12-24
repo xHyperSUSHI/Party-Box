@@ -1,8 +1,10 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v34';
+const CACHE='pbox-v36';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
 const FIGUR='pbox-figur-v1';
+/* Karten von „Kein Alibi“ (css/bild/krimi/): ebenso, werden beim ersten Ansehen gespeichert. Ändert sich ein vorhandenes Bild, hier erhöhen. */
+const KARTEN='pbox-karten-v1';
 const ASSETS=[
   'index.html',
   'manifest.webmanifest',
@@ -16,6 +18,7 @@ const ASSETS=[
   'css/raum.css',
   'css/geraete.css',
   'css/ablauf.css',
+  'css/krimi.css',
   'css/fonts/red-hat-display.woff2',
   'css/fonts/red-hat-text.woff2',
   'css/bild/arsch.webp',
@@ -44,6 +47,7 @@ const ASSETS=[
   'css/bild/hang.webp',
   'css/bild/hero.webp',
   'css/bild/hilo.webp',
+  'css/bild/krimi.webp',
   'css/bild/kings.webp',
   'css/bild/memo.webp',
   'css/bild/most.webp',
@@ -98,6 +102,11 @@ const ASSETS=[
   'js/games/dots.js',
   'js/games/slf.js',
   'js/games/bs.js',
+  'js/games/krimi-orte.js',
+  'js/games/krimi-faelle.js',
+  'js/games/krimi-logik.js',
+  'js/games/krimi-bild.js',
+  'js/games/krimi.js',
   'js/40-kategorien-trinken.js',
   'js/games/never.js',
   'js/games/kings.js',
@@ -118,15 +127,16 @@ const ASSETS=[
 ];
 const INDEX=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'no-cache'})).then(r=>{if(!r.ok)throw new Error(a);return c.put(new URL(a,self.registration.scope).href,r)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==FIGUR).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==FIGUR&&x!==KARTEN).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;   // PeerJS/WebSocket und alles Fremde läuft am Cache vorbei
   if(u.searchParams.has('c'))return;      // Update-Prüfung der App: immer echt ans Netz (offline soll sie scheitern)
-  if(u.pathname.includes('/css/figur/')){
-    e.respondWith(caches.open(FIGUR).then(async c=>{
+  const fest=u.pathname.includes('/css/figur/')?FIGUR:u.pathname.includes('/css/bild/krimi/')?KARTEN:'';
+  if(fest){
+    e.respondWith(caches.open(fest).then(async c=>{
       const hit=await c.match(r.url);if(hit)return hit;
       const res=await fetch(r);if(res.ok&&res.type==='basic')c.put(r.url,res.clone());return res;
     }));return;

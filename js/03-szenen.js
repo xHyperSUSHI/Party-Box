@@ -100,6 +100,8 @@ function ktext(x,t,px,py,W,H,b,o={}){
   }
   return null;
 }
+function kfest(W,H,f){let c=null;return x=>{   // unbewegten Untergrund nur einmal malen
+  if(!c){const r=x.getTransform().a||1;c=document.createElement('canvas');c.width=Math.round(W*r);c.height=Math.round(H*r);const y=c.getContext('2d');y.scale(r,r);f(y)}x.drawImage(c,0,0,W,H)}}
 const szE=k=>k<=0?0:k>=1?1:k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const zw=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -111,18 +113,15 @@ land(d,W,H){
   (set==='land'?base:kdat(set).map(c=>[c,kpfad(c,P)])).forEach(z=>m[z[0].k]=z);
   const N=s.w.length,b=[],lab=s.w.map(k=>m[k]).map(([c,e])=>{const q=P(c.m);let r=q;if(e){const v=[Math.max(e.b[0],0),Math.max(e.b[1],0),Math.min(e.b[2],W),Math.min(e.b[3],H)];if(q[0]<20||q[0]>W-20||q[1]<12||q[1]>H-12)r=[zw(q[0],v[0]+30,Math.max(v[0]+30,v[2]-30)),zw(q[1],v[1]+12,Math.max(v[1]+12,v[3]-12))]}return [c,e,r]});
   const mit=s.o&&ktext({font:'',measureText:t=>({width:t.length*8})},m[s.o][0].n,...P(m[s.o][0].m).slice(0,2),W,H,b,{s:14,f:'#fff'});
+  const grund=kfest(W,H,y=>{kgrund(y,W,H,P,R,cx,cy);base.forEach(([c,e])=>kland(y,e,KFA.land));if(set!=='land')Object.values(m).forEach(([c,e])=>kland(y,e,'#6b5f93'));if(s.o)kland(y,m[s.o][1],KFA.mitte);y.restore()});
   let txt=null;
   return (x,k)=>{
     if(!txt)txt=lab.map(([c,e,r])=>N>16&&(!e||e.g<34)?null:ktext(x,c.n,r[0],r[1],W,H,b,{s:N>16?10.5:12}));
-    kgrund(x,W,H,P,R,cx,cy);
-    base.forEach(([c,e])=>kland(x,e,KFA.land));
-    if(set!=='land')Object.values(m).forEach(([c,e])=>kland(x,e,'#6b5f93'));
-    if(s.o)kland(x,m[s.o][1],KFA.mitte);
+    grund(x);
     const v=k*N+(k>=1?0:.0001);
     lab.forEach(([c,e,r],i)=>{const z=zw((v-i)*1.6,0,1);if(z<=0||v<i+.02&&k<1)return;x.globalAlpha=z;kland(x,e,i===Math.floor(v-.001)&&k<1?'#ffe09a':KFA.an,1);if(!e||e.g<7)kpunkt(x,P(c.m),KFA.an);x.globalAlpha=1});
     lab.forEach((l,i)=>{if(txt[i]&&v>=i+.4)txt[i]()});
     if(mit){x.font='800 14px "Red Hat Text",system-ui,sans-serif';const q=P(m[s.o][0].m);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(m[s.o][0].n,q[0],q[1])}
-    x.restore();
     if(N>16&&k>0&&k<1){const l=lab[Math.min(N-1,Math.floor(v))];szTitel(x,l[0].n,W)}
   };
 },
@@ -144,13 +143,14 @@ weg(d,W,H){
   const [a,b]=d.s.p,w=kwinkel(a,b),c=kbogen(a,b,.5),T=kugel(c,1,0,0),A=T(a),B=T(b),mx=Math.max(Math.abs(A[0]),Math.abs(B[0])),my=Math.max(Math.abs(A[1]),Math.abs(B[1]));
   const R=Math.min(Math.max(Math.min((W/2-58)/mx,(H/2-44)/my),H/2-14),40000),cx=W/2,cy=H/2,P=kugel(c,R,cx,cy);
   const de=w<.2?kdat('DE').map(e=>kpfad(e,P)):null,ch=d.s.z?kdat('CH').map(e=>kpfad(e,P)):null,E=kdat('land').map(e=>[e,kpfad(e,P)]).filter(z=>z[1]&&z[1].b[2]>0&&z[1].b[0]<W&&z[1].b[3]>0&&z[1].b[1]<H);
+  const grund=kfest(W,H,x=>{kgrund(x,W,H,P,R,cx,cy);E.forEach(z=>kland(x,z[1],KFA.land));if(de)de.forEach(e=>{if(e){x.strokeStyle='rgba(32,38,74,.55)';x.lineWidth=.7;x.stroke(e.o)}});if(ch)ch.forEach(e=>{if(e){kland(x,e,'#6b5f93',.6)}});x.restore();});
   const pa=P(a),pb=P(b);let t=null,gt=[];
   const strich=(x,t1,f,br,ds)=>{x.beginPath();const n=60;for(let i=0;i<=n;i++){const p=P(kbogen(a,b,t1*i/n));i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.strokeStyle=f;x.lineWidth=br;x.lineCap='round';x.setLineDash(ds||[]);x.stroke();x.setLineDash([])};
   return (x,k,n)=>{
     if(!t){const o=[[pa[0]-9,pa[1]-9,pa[0]+9,pa[1]+9],[pb[0]-9,pb[1]-9,pb[0]+9,pb[1]+9]],s=pa[1]>pb[1]?1:-1;t=[ktext(x,d.s.n[0],pa[0],pa[1]+18*s,W,H,o,{s:14}),ktext(x,d.s.n[1],pb[0],pb[1]-18*s,W,H,o,{s:14})];
       if(!d.s.e)d.g.forEach(([nm,v])=>{const f=v/d.a;if(!(f>0)||f*w>Math.PI)return;const p=P(kbogen(a,b,f));if(!p[2]||p[0]<8||p[0]>W-8||p[1]<8||p[1]>H-8)return;gt.push([p,ktext(x,nm,p[0],p[1]-13,W,H,o,{s:11,f:'#d5c9df'})])});
       const lb=E.map(([e,q])=>[e,q,P(e.m)]).filter(z=>z[1].g>60&&z[2][2]).sort((p,q)=>q[1].g-p[1].g).slice(0,9);t.push(...lb.map(z=>ktext(x,z[0].n,z[2][0],z[2][1],W,H,o,{s:10.5,f:'rgba(247,242,234,.55)'})))}
-    kgrund(x,W,H,P,R,cx,cy);E.forEach(z=>kland(x,z[1],KFA.land));if(de)de.forEach(e=>{if(e){x.strokeStyle='rgba(32,38,74,.55)';x.lineWidth=.7;x.stroke(e.o)}});if(ch)ch.forEach(e=>{if(e){kland(x,e,'#6b5f93',.6)}});x.restore();
+    grund(x);
     t.slice(2).forEach(f=>f&&f());
     strich(x,1,'rgba(255,255,255,.35)',1.5,[3,6]);if(k>0)strich(x,k,KFA.an,5);
     [pa,pb].forEach((p,i)=>{x.beginPath();x.arc(p[0],p[1],7,0,7);x.fillStyle='#1c1204';x.fill();x.beginPath();x.arc(p[0],p[1],5,0,7);x.fillStyle=i&&k<1?'#fff':KFA.an;x.fill()});
@@ -163,11 +163,12 @@ fluss(d,W,H){
   const l=d.s.l||kzug(KDAT.R[d.s.k]),xs=l.map(p=>p[0]),ys=l.map(p=>p[1]),c=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2],T=l.map(kugel(c,1,0,0));
   const R=Math.min((W/2-34)/Math.max(...T.map(p=>Math.abs(p[0]))),(H/2-20)/Math.max(...T.map(p=>Math.abs(p[1])))),P=kugel(c,R,W/2,H/2),Z=l.map(P),E=kdat('land').map(e=>[e,kpfad(e,P)]).filter(z=>z[1]),o=d.s.o.map(z=>P([z[1],z[2]]));
   const len=[0];for(let i=1;i<Z.length;i++)len.push(len[i-1]+Math.hypot(Z[i][0]-Z[i-1][0],Z[i][1]-Z[i-1][1]));
+  const grund=kfest(W,H,x=>{kgrund(x,W,H,P,R,W/2,H/2);E.forEach(z=>kland(x,z[1],KFA.land));x.restore();});
   let t=null;const zug=(x,f,st,br)=>{const G=len.at(-1)*f;x.beginPath();x.moveTo(Z[0][0],Z[0][1]);let q=Z[0];for(let i=1;i<Z.length;i++){if(len[i]>G){const u=(G-len[i-1])/(len[i]-len[i-1]);q=[Z[i-1][0]+(Z[i][0]-Z[i-1][0])*u,Z[i-1][1]+(Z[i][1]-Z[i-1][1])*u];x.lineTo(q[0],q[1]);break}q=Z[i];x.lineTo(q[0],q[1])}x.strokeStyle=st;x.lineWidth=br;x.lineCap=x.lineJoin='round';x.stroke();return q};
   return (x,k)=>{
     if(!t){const b=o.map(p=>[p[0]-5,p[1]-5,p[0]+5,p[1]+5]);t=d.s.o.map((z,i)=>ktext(x,z[0],o[i][0]+(o[i][0]>W/2?-1:1)*(x.measureText(z[0]).width/2+24),o[i][1],W,H,b,{s:13}));
       t.push(...E.map(([e,q])=>[e,q,P(e.m)]).filter(z=>z[1].g>60&&z[2][2]).sort((p,q)=>q[1].g-p[1].g).slice(0,10).map(z=>ktext(x,z[0].n,z[2][0],z[2][1],W,H,b,{s:10.5,f:'rgba(247,242,234,.5)'})))}
-    kgrund(x,W,H,P,R,W/2,H/2);E.forEach(z=>kland(x,z[1],KFA.land));x.restore();
+    grund(x);
     t.slice(o.length).forEach(f=>f&&f());
     zug(x,1,'rgba(150,180,255,.35)',2);if(k>0){const q=zug(x,k,KFA.an,4.5);if(k<1)kpunkt(x,[q[0],q[1],true],'#fff')}
     o.forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#1c1204';x.stroke()});t.slice(0,o.length).forEach(f=>f&&f())};
