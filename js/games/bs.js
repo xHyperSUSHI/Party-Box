@@ -108,7 +108,7 @@ function bsTurn(){
   <div class="sm" style="text-align:center;margin:8px 0">${G.over?'':`${esc(G.ents[t].name)} ${G.cpu&&t===1?'zielt …':'schießt auf das Gitter von '+esc(G.ents[e].name)}`}</div>
   ${G.msg?`<div class="bsm ${G.mc||''}">${G.msg}</div>`:''}
   <div class="bsg" style="--n:${n}">${grid}</div>
-  <div class="bsf" style="margin-top:10px"><span class="sm" style="margin-right:4px">Gegnerische Flotte</span>${G.fl[e].map(s=>`<span class="fl ${s.sunk?'sk':''}">${'<i></i>'.repeat(s.len)}</span>`).join('')}</div>${res}`);
+  <div class="bsf" style="margin-top:10px"><span class="sm" style="margin-right:4px">Gegnerische Flotte</span>${G.fl[e].map(s=>`<span class="fl ${s.sunk?'sk':''}">${'<i></i>'.repeat(s.len)}</span>`).join('')}</div>${res}`,'bs');
   if(!G.over&&G.cpu&&t===1&&!G.cb){G.cb=true;const g=G;setTimeout(()=>{if(G!==g||G.over)return;G.cb=false;G.cpuGo=true;bsShoot(bsCpuPick())},800)}
 }
 function bsApply(t,i){   // Schuss von Spieler t auf Feld i beim Gegner

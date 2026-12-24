@@ -46,7 +46,7 @@ function waGuess(){
 const waReq=()=>G.gu.filter(p=>p===0||isOpen(NET.m[p]));
 function waAgree(){
   const who=NET.who==null?0:NET.who;
-  if(!G.gu.includes(who)){if(who===0)toast('Du hast den Hinweis gegeben – die anderen raten');return}
+  if(!G.gu.includes(who)&&waReq().length){if(who===0)toast('Du hast den Hinweis gegeben – die anderen raten');return}
   if(G.ag.has(who))G.ag.delete(who);else G.ag.add(who);
   sfx.pop();waAgreeUI();
   const need=waReq();
@@ -55,6 +55,11 @@ function waAgree(){
 function waAgreeUI(){
   const e=$('wag');if(!e)return;
   e.innerHTML=waReq().map(p=>`<span class="chip ${G.ag.has(p)?'on':''}" style="margin:2px 4px 2px 0;cursor:default">${G.ag.has(p)?ic('ok'):ic('clock')} ${esc(S.P[p])}</span>`).join('')+'<div class="sm" style="margin-top:6px">Alle Rater müssen dem Marker zustimmen. Wer ihn verschiebt, setzt alle Zustimmungen zurück.</div>';
+}
+/* Jemand ist gegangen oder wieder da: Wartet die Runde nur noch auf ihn, geht es weiter */
+function waCheck(){
+  if($('wag')){const r=waReq();if(r.length&&r.every(p=>G.ag.has(p)))waLock();else waAgreeUI()}
+  else if($('wlr')){const v=waSideReq().map(p=>G.lr[p]);if(v.length&&v[0]&&v.every(x=>x===v[0]))waReveal(v[0]);else waSideUI()}
 }
 function waLock(){
   sfx.pop();

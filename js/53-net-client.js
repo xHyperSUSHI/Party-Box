@@ -9,7 +9,7 @@ function joinScreen(code){
   <button onclick="netJoinStart('${esc(code)}')">Mitspielen</button>${profMini('join:'+esc(code))}</div>`);
   const e=$(code?'myn':'jc');if(e&&!e.value)e.focus();
 }
-function joinCancel(){JCODE='';history.replaceState(null,'',location.pathname);startScreen()}
+function joinCancel(){JCODE='';lostInfo=null;sessClear();history.replaceState(null,'',location.pathname);startScreen()}
 function jcIn(e){   // Code vollständig → weiter zum Namen (falls noch keiner da ist)
   JCODE=e.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(JCODE.length===APP_CODE_LEN){const n=$('myn');if(n&&!n.value)n.focus()}
@@ -73,14 +73,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function netClientLost(){
   const code=NET.code,name=NET.name;
   netCleanup();lostInfo={code,name};
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin('${esc(code)}','${esc(name)}')">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin(NET.code,NET.name)">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
 }
 function netLeave(){
   if(!NET.client)return;lostInfo=null;sessClear();
   netCleanup();joinCancel();
 }
 function netCleanup(){
-  hbStop();netWaitStop();tmrHide();
+  hbStop();netWaitStop();tmrHide();NET.jid=(NET.jid||0)+1;   // laufende Beitrittsversuche sind damit ungültig
   try{NET.conn&&NET.conn.close()}catch(e){}
   try{NET.peer&&NET.peer.destroy()}catch(e){}
   NET.on=false;NET.client=false;NET.conn=null;NET.peer=null;NET.got=false;
@@ -119,7 +119,7 @@ function netClientData0(d){
   }
   else if(d.t==='full'||d.t==='wait'){
     NET.rq=d.q==null?null:d.q;NET.mm=0;
-    parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=0;
+    const k=scrKey(),y=app.scrollTop;parseInto(app,String(d.html||''));window.scrollTo(0,0);app.scrollTop=k&&scrKey()===k?y:0;
     if(d.t==='full'&&NET.perm){const i=app.querySelector('input.num,input.txt');if(i)setTimeout(()=>{try{i.focus()}catch(e){}},120)}
   }
   else if(d.t==='mut'&&Array.isArray(d.ops)){

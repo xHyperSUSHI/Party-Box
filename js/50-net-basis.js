@@ -51,7 +51,7 @@ function permOf(){
   if(p==='all')return 'all';
   return devIdx(p);
 }
-function canAct(mi){if(PAR&&parOwn(mi)!=null)return true;const p=permOf();return p==='all'||(p==='host'?mi===0:p===mi)}
+function canAct(mi){if(PAR&&parOwn(mi)!=null)return true;const p=permOf();return (p==='all'&&(mi===0||!NET.inGame||!S.P||mi<S.P.length))||(p==='host'?mi===0:p===mi)}
 
 /* ---------- Spiegelung: Host → Clients ---------- */
 function tagAll(){app.querySelectorAll('*').forEach(e=>{if(!e.hasAttribute('data-n'))e.setAttribute('data-n',++UID)})}
@@ -204,6 +204,8 @@ function parSub(mi,d){
   if(PAR.st.every(x=>x>=PAR.steps.length)){const c=parEnd();c.done();return}
   scr(parScreen());syncViews();
 }
+/* Zeit auf öffentlichen Bildschirmen auch bei den Mitspielern zeigen (ohne ms: ausblenden, macht stopAll von selbst) */
+function tmAll(ms){NET.tmA=ms!=null;NET.m.forEach((m,i)=>{if(i>0)sendTo(m,ms!=null?{t:'tm',ms:Math.max(0,ms)}:{t:'tm',off:1})})}
 function fxSend(o){if(!NET.host)return;NET.m.forEach((m,i)=>{if(i>0&&m.view==='mirror'&&isOpen(m))sendTo(m,{t:'fx',k:o.k,a:o.a})})}
 /* Warteraum für Mitspieler: solange kein Spiel läuft, sehen sie nicht das Menü des Hosts, sondern wer da ist und worauf gewartet wird */
 function roomHTML(i){

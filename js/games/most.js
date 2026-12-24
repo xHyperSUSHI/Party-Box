@@ -36,8 +36,9 @@ function moCard(pi,online){
 function moVote(){scr(`${moProg()}${moCard(G.i,false)}`);if(G.o.timer)tmrShow(G.o.timer*1000,moTimeUp)}
 function moNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Stimme geheim ab – niemand schaut mit!',moVote,moProg());else moResult()}
 function moPick(t,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.v[G.i]=t;moNext()},400);
+  setTimeout(()=>{if(G!==g)return;G.v[G.i]=t;moNext()},400);
 }
 function moTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.v[G.i]=null;toast('Zeit um – keine Stimme');moNext()}
 function moPar(){

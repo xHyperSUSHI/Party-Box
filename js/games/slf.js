@@ -94,10 +94,10 @@ function slfShow(){
   <div class="chips" style="justify-content:center">${G.cats.map(c=>`<span class="chip on">${esc(c)}</span>`).join('')}</div>
   <p class="sm">Schreibt zu jeder Kategorie ein Wort mit ${G.lt}. Wer fertig ist, ruft „Stopp!“.</p><button onclick="slfStop()">${ic('hand')} Stopp! Wir werten</button></div>`);
   sfx.pop();vib(40);
-  if(G.o.timer)tmrShow(G.o.timer*1000,slfStopT);
+  if(G.o.timer){tmrShow(G.o.timer*1000,slfStopT);if(NET.host)tmAll(G.o.timer*1000)}
 }
 function slfStop(timeUp){   // Zettel-Modus: online darf jeder „Stopp“ drücken, danach trägt jeder seine Punkte selbst ein
-  tmrHide();sfx.bad();
+  tmrHide();if(NET.tmA)tmAll();sfx.bad();
   if(NET.host&&NET.m.length>1){
     const who=timeUp===true?null:(NET.who==null?0:NET.who);
     slfScoreOnline(who==null?'Zeit abgelaufen!':'Stopp von '+S.P[who]+'!');

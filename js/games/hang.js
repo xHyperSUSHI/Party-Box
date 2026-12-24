@@ -33,7 +33,7 @@ function hgScreen(){
   <div id="hg"><div class="row" style="align-items:center;justify-content:center;gap:14px"><div class="hgw">${gal}</div><div class="sm">Fehler<br><b style="font-size:26px;color:var(--tx)">${G.wr}</b> / 8</div></div>
   <div class="hword">${word}</div>
   ${G.res?'':`<div class="sm" style="text-align:center;margin:2px 0 10px">${n>1?`${esc(S.P[G.cur])} ist dran`:'Tippe einen Buchstaben'}</div>`}
-  ${keys}</div>${res}`);
+  ${keys}</div>${res}`,'hang');
 }
 function hgGuess(L){
   if(G.res||!/^[A-Z]$/.test(L)||G.gs.includes(L))return;

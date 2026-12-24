@@ -18,7 +18,7 @@ function dsScreen(){
     else if(gc%2===0){const r=(gr-1)/2,c=gc/2,o=G.v[r][c];h+=`<b class="de v${o?' on':''}" ${o?`style="--c:${hueC(o-1)}"`:`onclick="dsEdge('v',${r},${c})" aria-label="Linie"`}></b>`}
     else{const r=(gr-1)/2,c=(gc-1)/2,o=G.bx[r][c];h+=`<div class="db${o>=0?' own':''}" ${o>=0?`style="--c:${hueC(o)}"`:''}>${o>=0?esc((S.P[o]||'?').trim().charAt(0).toUpperCase()):''}</div>`}
   }
-  scr(`${logo('Käsekästchen',1)}${clsHead(' ▣')}<div class="sm" style="text-align:center;margin:8px 0">${G.fin?'Alle Kästchen sind vergeben':`${esc(S.P[G.cur])} ist dran`}</div><div class="dsb" style="--n:${N}">${h}</div>`);
+  scr(`${logo('Käsekästchen',1)}${clsHead(' ▣')}<div class="sm" style="text-align:center;margin:8px 0">${G.fin?'Alle Kästchen sind vergeben':`${esc(S.P[G.cur])} ist dran`}</div><div class="dsb" style="--n:${N}">${h}</div>`,'dots');
 }
 function dsEdge(t,r,c){
   if(G.fin)return;const a=t==='h'?G.h:G.v;if(!a||!a[r]||a[r][c])return;

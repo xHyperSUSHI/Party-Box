@@ -81,9 +81,10 @@ function arTip(){
   ${S.P.map((p,i)=>i===me||i===G.au?'':`<button class="opt" style="--k:${i}" onclick="arPick(${i},this)">${av(i)}<span>${esc(p)}</span></button>`).join('')}</div>`);
 }
 function arPick(t,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   btn.classList.add('sel');vib(30);sfx.pop();
   document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.t[G.i]=t;arStep();if(G.i<S.P.length)hand(G.i,'Schätzen und tippen – niemand schaut mit!',arGuess,arProg());else arResult()},420);
+  setTimeout(()=>{if(G!==g)return;G.t[G.i]=t;arStep();if(G.i<S.P.length)hand(G.i,'Schätzen und tippen – niemand schaut mit!',arGuess,arProg());else arResult()},420);
 }
 // Abstand zwischen Schätzung und Antwort: Jahreszahlen absolut (in Jahren), sonst im Verhältnis (zu hoch und zu niedrig zählen gleich)
 const arAbs=q=>q[2]==='Jahr'||q[1]<=0;

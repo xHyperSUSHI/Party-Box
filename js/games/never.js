@@ -32,8 +32,9 @@ function neCard(pi,online){
 function neVote(){scr(`${neProg()}${neCard(G.i,false)}`);if(G.o.timer)tmrShow(G.o.timer*1000,neTimeUp)}
 function neNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Antworte ehrlich – niemand schaut mit!',neVote,neProg());else neResult()}
 function nePick(v,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.an[G.i]=v;neNext()},350);
+  setTimeout(()=>{if(G!==g)return;G.an[G.i]=v;neNext()},350);
 }
 function neTimeUp(){tmrHide();sfx.bad();vib([60,40,60]);G.an[G.i]=0;toast('Zeit um – zählt als „Noch nie“');neNext()}
 function nePar(){

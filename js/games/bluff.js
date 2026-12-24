@@ -36,7 +36,7 @@ function bSubmit(){
   G.fk.push({pi:G.i,text:v,n:norm(v)});tmrHide();bNextW();
 }
 function bBuild(){
-  const map={};
+  const map=Object.create(null);
   G.fk.forEach(f=>{(map[f.n]=map[f.n]||{text:f.text,real:false,authors:[]}).authors.push(f.pi)});
   G.opts=shuffle(Object.values(map).concat([{text:G.q[1],real:true,authors:[]}]));
   G.votes=[];G.i=G.au===0?1:0;   // Verfasser einer eigenen Frage kennt die Antwort und stimmt nicht ab
@@ -69,8 +69,9 @@ function bVote(){
 function bNextV(){G.i++;if(G.i===G.au)G.i++;if(G.i<S.P.length)hand(G.i,'Welche Antwort ist die echte?',bVote,bProg());else bResult()}
 function bVoteUp(){tmrHide();sfx.bad();vib([60,40,60]);G.votes[G.i]=null;toast('Zeit um – keine Stimme');bNextV()}
 function bPick(k,btn){
+  if(btn.style.pointerEvents==='none')return;const g=G;   // schon gewählt (Taste gehalten, Doppeltipp)
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
-  setTimeout(()=>{G.votes[G.i]=k;bNextV()},400);
+  setTimeout(()=>{if(G!==g)return;G.votes[G.i]=k;bNextV()},400);
 }
 function bResult(){
   const gain=S.P.map(()=>0);

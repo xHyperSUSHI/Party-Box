@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v30';
+const CACHE='pbox-v31';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
 const FIGUR='pbox-figur-v1';
@@ -125,7 +125,7 @@ self.addEventListener('fetch',e=>{
       const res=await fetch(r);if(res.ok&&res.type==='basic')c.put(r.url,res.clone());return res;
     }));return;
   }
-  const isIndex=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
+  const isIndex=u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
     try{

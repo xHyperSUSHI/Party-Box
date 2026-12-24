@@ -2,7 +2,7 @@
 let W={};
 function wheel(after,label){
   S.after=after;S.alabel=label||"Los geht's";
-  W={rem:S.names.map((_,i)=>i),tm:Array.from({length:S.nt},()=>[]),k:0,busy:false};
+  W={rem:S.names.map((_,i)=>i),tm:Array.from({length:S.nt},()=>[]),k:0,busy:false,who:S.names.join('\n')};
   scr(`${logo('Glücksrad')}<p style="margin-top:0">Wer spielt zusammen? Das Rad entscheidet.</p>
   <div class="wheelw"><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div>
   <div class="row" id="wb"><button onclick="spin(4200)">Drehen</button><button class="sec" onclick="spinAll()">Alle auslosen</button></div>
@@ -23,19 +23,19 @@ function drawWheel(){
 }
 function renderTms(lastT,lastP){const e=$('tms');if(e)e.innerHTML=tmList(W.tm,lastP)}
 function spin(ms,cb){
-  if(W.busy||!W.rem.length)return;W.busy=true;
+  if(W.busy||!W.rem.length)return;W.busy=true;const w=W;
   const n=W.rem.length,k=Math.floor(Math.random()*n),a=360/n;
   const R=360*(4+Math.floor(Math.random()*3))-(k+.5)*a+(Math.random()-.5)*a*.7;
   const c=$('wh');
   c.style.transition=`transform ${ms}ms cubic-bezier(.12,.7,.1,1)`;c.style.transform=`rotate(${R}deg)`;
   for(let i=0;i<10;i++)setTimeout(()=>sfx.tick(),ms*(1-Math.pow(1-i/10,2))*.9);
   setTimeout(()=>{
-    if(!$('wh'))return;
+    if(!$('wh')||W!==w)return;
     const pi=W.rem.splice(k,1)[0],t=W.k%W.tm.length;W.k++;W.tm[t].push(pi);
     vib([40,30,60]);sfx.ok();confetti(35,[tcol(t),'#fff']);
     c.style.transition='none';c.style.transform='rotate(0deg)';
     drawWheel();renderTms(t,pi);W.busy=false;
-    if(!W.rem.length)wheelDone();else if(cb)setTimeout(cb,550);
+    if(!W.rem.length)wheelDone();else if(cb)setTimeout(()=>{if(W===w)cb()},550);
   },ms+80);
 }
 function spinAll(){const go=()=>spin(2400,go);go()}
@@ -48,7 +48,9 @@ function wheelDone(){
 
 /* ---------- Spiel-Session ---------- */
 function startSession(id){
-  const d=GAMES[id];setLive(true);
+  const d=GAMES[id];
+  if(S.names.length<d.min){toast(`${d.name} geht erst ab ${d.min} Spielern`);home();return}   // z. B. jemand hat den Raum verlassen
+  setLive(true);
   S.P=S.names.map((n,i)=>n.trim()||'Spieler '+(i+1));
   CUR=id;TH=d.c;
   if(!sipsOn()&&OPT[id]&&OPT[id].drink)OPT[id].drink=false;

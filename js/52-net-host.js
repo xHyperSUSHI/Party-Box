@@ -28,7 +28,7 @@ function netTryHost(tries,name){
   });
   p.on('disconnected',()=>{if(opened&&NET.peer===p){try{p.reconnect()}catch(e){}}});
   p.on('open',()=>{
-    opened=true;NET.peer=p;NET.on=true;NET.host=true;NET.client=false;NET.code=code;NET.inGame=false;
+    opened=true;lostInfo=null;sessClear();NET.peer=p;NET.on=true;NET.host=true;NET.client=false;NET.code=code;NET.inGame=false;
     NET.localNames=S.names.slice();
     NET.m=[{name,av:charLocal(name),conn:null,last:Date.now(),view:'mirror',perm:true}];S.names=[name];
     startMirror();wake();hbStart();
@@ -41,20 +41,23 @@ function netTryHost(tries,name){
 function hostSave(){try{if(NET.host&&NET.code&&NET.m&&NET.m[0])localStorage.setItem('pb_host',JSON.stringify({code:NET.code,name:NET.m[0].name,t:Date.now()}))}catch(e){}}
 function hostClear(){try{localStorage.removeItem('pb_host')}catch(e){}}
 function hostGet(){try{const x=JSON.parse(localStorage.getItem('pb_host')||'null');if(x&&x.code&&x.name&&Date.now()-x.t<SESS_MAX)return x}catch(e){}return null}
-function hostRestoreCancel(){hostClear();home()}
+let HREST=0;   // zählt Wiederherstellungen: abgebrochene Versuche dürfen den Raum nicht mehr öffnen
+function hostRestoreCancel(){HREST++;hostClear();home()}
 function netHostRestore(h,tries){
-  tries=tries||0;
+  tries=tries||0;const run=tries?HREST:++HREST;
   if(tries===0)netStatus('Raum '+esc(h.code)+' wird wiederhergestellt …<br><span class="sm">Deine Mitspieler warten und kommen gleich zurück.</span>','hostRestoreCancel()');
   let p;try{p=newPeer(PRE+h.code)}catch(e){hostClear();home();return}
   let opened=false;
   p.on('error',e=>{
+    if(run!==HREST)return;
     if(opened){if(!(e&&e.type==='unavailable-id'))toast('Netzwerk: '+((e&&e.type)||'Fehler'));return}
     try{p.destroy()}catch(_){}
-    if(e&&e.type==='unavailable-id'&&tries<20){setTimeout(()=>{if(!NET.on&&hostGet())netHostRestore(h,tries+1)},3000);return}   // der alte Eintrag beim Vermittlungsserver braucht einen Moment
+    if(e&&e.type==='unavailable-id'&&tries<20){setTimeout(()=>{if(run===HREST&&!NET.on&&hostGet())netHostRestore(h,tries+1)},3000);return}   // der alte Eintrag beim Vermittlungsserver braucht einen Moment
     hostClear();toast('Raum konnte nicht wiederhergestellt werden');home();
   });
   p.on('disconnected',()=>{if(opened&&NET.peer===p){try{p.reconnect()}catch(e){}}});
   p.on('open',()=>{
+    if(run!==HREST){try{p.destroy()}catch(_){}return}
     opened=true;NET.peer=p;NET.on=true;NET.host=true;NET.client=false;NET.code=h.code;NET.inGame=false;
     NET.localNames=S.names.slice();
     NET.m=[{name:h.name,av:charLocal(h.name),conn:null,last:Date.now(),view:'mirror',perm:true}];S.names=[h.name];
@@ -76,7 +79,7 @@ function netOnConn(c){
       if(m){const oc=m.conn;m.conn=null;try{oc&&oc.close()}catch(e){}if(cid)m.cid=cid}
       else{
         if(NET.m.length>=10){try{c.send({t:'bye',why:'Der Raum ist voll (max. 10).'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
-        let nm=nm0,k=2;while(NET.m.some(x=>x.name===nm))nm=nm0.slice(0,13)+' '+(k++);
+        let nm=nm0,k=2;while(NET.m.some(x=>x.name.toLowerCase()===nm.toLowerCase()))nm=nm0.slice(0,13)+' '+(k++);
         m={name:nm,cid};NET.m.push(m);
       }
       m.av=charOk(d.av);m.conn=c;m.last=Date.now();m.view='none';m.perm=null;m.wh=null;m.oh=null;m.rh=null;m.tmId=null;mem=m;
@@ -100,6 +103,9 @@ function netMembersChanged(){
   netPrune();
   S.names=NET.m.map(x=>x.name);
   if(NET.scr==='lobby')lobbyScreen();else if(NET.scr==='home')home();
+  else if(NET.setup&&CUR&&!(document.activeElement&&app.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))keepScroll(()=>gameSetup(CUR));
+  else if($('wh')&&W.who!==S.names.join('\n'))wheel(S.after,S.alabel);   // Glücksrad: mit den Übrigen neu losen
+  else if(NET.inGame&&G.id==='wave')waCheck();
   syncViews();
 }
 function netPrune(){
@@ -185,7 +191,7 @@ function netGrace(gap){
   NET.m.forEach(m=>{if(isOpen(m))m.last=Date.now()});
   if(gap>0){
     if(PAR&&PAR.end){PAR.end+=gap;NET.m.forEach(m=>{m.tmId=null});try{syncViews()}catch(e){}}
-    if(typeof TM!=='undefined'&&TM&&TM.end)TM.end+=gap;
+    if(typeof TM!=='undefined'&&TM&&TM.end){TM.end+=gap;if(NET.tmA)tmAll(TM.end-Date.now())}
   }
 }
 function hbTick(){
@@ -207,8 +213,9 @@ function hbTick(){
 }
 function netPeerRevive(){   // Peer wurde zerstört (z. B. nach langer Pause im Hintergrund): unter derselben Lobby-ID neu anmelden
   if(!NET.host||NET.reviving)return;NET.reviving=true;
-  let p;try{p=newPeer(PRE+NET.code)}catch(e){NET.reviving=false;return}
-  p.on('open',()=>{NET.reviving=false;NET.peer=p;p.on('connection',netOnConn);toast('Verbindung zum Server wiederhergestellt')});
+  const code=NET.code;let p;try{p=newPeer(PRE+code)}catch(e){NET.reviving=false;return}
+  p.on('open',()=>{NET.reviving=false;if(!NET.host||NET.code!==code){try{p.destroy()}catch(e){}return}   // Raum inzwischen geschlossen
+    NET.peer=p;p.on('connection',netOnConn);toast('Verbindung zum Server wiederhergestellt')});
   p.on('error',()=>{NET.reviving=false});
   p.on('disconnected',()=>{if(NET.peer===p){try{p.reconnect()}catch(e){}}});
 }
