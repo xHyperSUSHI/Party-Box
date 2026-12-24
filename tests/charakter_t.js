@@ -22,7 +22,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
    gross:(()=>{const o={};CH_PARTS.forEach(([k,,l])=>o[k]=l.length-1);return JSON.stringify(o).length<=CH_MAX&&!!charOk(o)})(),
    lang:Array.from({length:300},()=>JSON.stringify(charRand()).length).every(n=>n<=CH_MAX),
    teile:(()=>{for(let i=0;i<400;i++){const c=charOk(charRand());for(const p of FIG_P)for(const [n] of figList(c,p))if(!FIGT[n])return n}return true})(),
-   extra:(()=>{const r=charOk(Object.assign({zz:'<img src=x onerror=alert(1)>'},good));return !!r&&!('zz' in r)})(),
+   extra:(()=>{const r=charOk(Object.assign({zz:'<b>'},good));return !!r&&!('zz' in r)})(),
    bad:[null,'abc',42,[1,2],{f:'1'},{f:1.5},{f:-1},{f:99},{h:18},{a:13},{b:NaN},{f:true},{f:{}},
         Object.assign({pad:'x'.repeat(300)},good)].map(x=>charOk(x)).every(r=>r===null),
    svgSafe:!/onerror|<script/i.test(figSVG(Object.assign({zz:'<img onerror=1>'},good)))

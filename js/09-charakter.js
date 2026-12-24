@@ -164,7 +164,7 @@ function figList(c,pose){
   if(!frei)add('m'+w+li,sk);
   if((g===2||g===4)&&[3,5,11,13,14,17].includes(c.h))add('h'+z+c.h,hc,Object.assign({sx:.92},cut));   // schmale Gesichter: keine Lücke zwischen Wange und langem Haar
   add('g'+g+m,sk,frei?{hals:1}:{});
-  const ja=c.j&&(c.j>5?7:c.j),eng=ja&&ja!==3?{eng:1}:{};   // unter einer Jacke mit Ärmeln schauen die Hemdärmel nicht hervor
+  const ja=c.j&&(c.j>5?7:c.j),eng=ja&&ja!==3?{eng:w?[[1.25,3],[1.1,-1],[1.15,-3.6],[1.38,-4.4],[1.6,-5],[2,-7]]:[[1.5,3],[1.45,-1],[1.6,-4],[2.3,-7]]}:{};   // unter einer Jacke mit Ärmeln schauen die Hemdärmel nicht hervor
   const inn=Object.assign(kleid||c.p===13?{ra:sit?1.2:w?1.5:c.p===13?1.8:1.95,ab:!w&&!sit&&c.p===13?-3.8:-4.45}:{},eng);
   add('t'+w+li+c.t,c.t===7?'#ffffff':tc,inn);if(c.t===7)add('u'+w+li,tc,inn);if(mt)add('t'+w+li+c.t,xc,Object.assign({mu:'w'+w+li+c.t,pat:c.v},inn));
   if(kleid||c.p===13){add('v'+w+sit+bh,bf,{fu:1});if(mh)add('v'+w+sit+bh,xc,{fu:1,mu:'x'+w+sit+bh,pat:mh})}if(c.p===13)add('j'+w+li+6,pc);
@@ -291,7 +291,7 @@ function figDraw(cv,L,box){
     }
     if(o.lo!=null){const q=Math.round(at(o.lo));y.clearRect(x0,q,R[2],Math.max(0,y1-q))}
     if(o.hals){const g=y.createLinearGradient(0,at(.72),0,at(.36));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.globalCompositeOperation='destination-out';y.fillStyle=g;y.fillRect(x0,Math.min(y1,at(.72)),R[2],Math.max(0,y1-at(.72)))}   // Hals weich in den Körper übergehen lassen
-    if(o.eng){const u=v=>(v-box[0])*k;y.save();y.beginPath();y.rect(...R);y.moveTo(u(-1.5),at(3));for(const [a,b] of [[-1.45,-1],[-1.6,-4],[-2.3,-7],[2.3,-7],[1.6,-4],[1.45,-1],[1.5,3]])y.lineTo(u(a),at(b));y.closePath();y.clip('evenodd');y.clearRect(...R);y.restore()}
+    if(o.eng){const u=v=>(v-box[0])*k;y.save();y.beginPath();y.rect(...R);const q=o.eng;y.moveTo(u(q[0][0]),at(q[0][1]));for(const [a,b] of q)y.lineTo(u(a),at(b));for(const [a,b] of q.slice().reverse())y.lineTo(u(-a),at(b));y.closePath();y.clip('evenodd');y.clearRect(...R);y.restore()}
     if(o.fu){const g=y.createLinearGradient(0,at(-6),0,at(-6.42));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.globalCompositeOperation='destination-out';y.fillStyle=g;y.fillRect(x0,Math.max(y0,Math.min(y1,at(-6))),R[2],Math.max(0,y1-Math.max(y0,at(-6))))}   // Bund weich in die Hose übergehen lassen (erst nach dem Färben, sonst entsteht ein heller Streifen)
     if(o.ra){const u=v=>(v-box[0])*k;y.save();y.beginPath();[[-o.ra,o.ab],[-o.ra-.35,o.ab-.9],[-o.ra-.35,-9],[o.ra+.35,-9],[o.ra+.35,o.ab-.9],[o.ra,o.ab]].forEach(([a,b])=>y.lineTo(u(a),at(b)));y.clip();y.clearRect(...R);y.restore()}   // Hemd steckt im Rock oder in der Latzhose, Ärmel bleiben
     if(o.hi!=null){const q=Math.round(at(o.hi));y.clearRect(x0,y0,R[2],Math.max(0,q-y0))}
@@ -402,7 +402,7 @@ function profEdit(){
     const x=chMit(c,k,v);
     if(k==='f')return sw(CH_SKIN[v]);if(k==='c')return sw(CH_HAIR[v]);if(k==='y')return sw(CH_EYE[v]);
     if(k==='r'&&!v)return `<i class="chsw kein"></i>`;if(k==='r')return sw(CH_TOP[v-1]);if(k==='o'||k==='u'||k==='l'||k==='x')return sw(CH_TOP[v]);if(k==='q')return sw(CH_PANT[v]);if(k==='b')return sw(`linear-gradient(135deg,${CH_BG[v][0]},${CH_BG[v][1]})`);
-    if('nmegh'.includes(k))x.a=x.i=0;if(k==='v'||k==='d')x.j=0;if(k==='s'||k==='k'){if(x.p!==4)x.p=1;if(k==='k'&&x.s===3)x.s=0}
+    if('nmegh'.includes(k))x.a=x.i=0;if(k==='v'||k==='d'||k==='t')x.j=0;if(k==='s'||k==='k'){if(x.p!==4)x.p=1;if(k==='k'&&x.s===3)x.s=0}
     return `<div class="chm${k==='w'?' ganz':''}">${figSVG(x,{crop:CH_CROP[k],px:k==='w'?320:264})}</div>`;
   };
   const part=([k,lab,names])=>k==='u'&&!FIG_TINT.includes(c.a)&&c.d<3||k==='l'&&!c.j||k==='v'&&[5,7].includes(c.t)||k==='z'&&[3,11,12].includes(c.p)||k==='x'&&!(c.v&&![5,7].includes(c.t))&&!(c.z&&![3,11,12].includes(c.p))||k==='r'&&![0,2,5].includes(c.s)||k==='q'&&(c.p===11||c.p===12)?'':`<div class="chp"><div class="chl"><b>${lab}</b><small>${names[c[k]]}</small></div><div class="chr" data-k="${k}">${charVals(k).map(v=>`<div class="cho${c[k]===v?' on':''}" onclick="chSet('${k}',${v})" aria-label="${lab}: ${names[v]}" title="${names[v]}">${thumb(k,v)}</div>`).join('')}</div></div>`;
