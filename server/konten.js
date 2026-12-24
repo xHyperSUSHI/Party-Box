@@ -2,7 +2,7 @@
    Eigener Dienst neben relay.js (Neustart oder Fehler hier stören kein laufendes Spiel). Je Account eine Datei k/<id>.json im Datenordner
    (systemd: StateDirectory), nie im Repo. Passwörter nur als scrypt-Hash, Sitzungen nur als SHA-256. Kein Protokoll über Namen oder IP-Adressen.
    Der Spielstand („data“) ist für den Dienst undurchsichtig: Zusammenführen und Prüfen macht das Spiel, hier zählen nur Größe und Reihenfolge (rev).
-   Start: KONTEN_LISTEN=<socket|port> STATE_DIRECTORY=<ordner> node server/konten.js · Verwaltung (nur root): zweiter Socket KONTEN_ADMIN, siehe konto.sh */
+   Start: KONTEN_LISTEN=<socket|port> STATE_DIRECTORY=<ordner> node server/konten.js · Verwaltung zweiter Socket KONTEN_ADMIN, nur für root (konto.sh) und den Dienst server/verwaltung.js */
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const LISTEN=process.env.KONTEN_LISTEN||'8091',ADMIN=process.env.KONTEN_ADMIN||'',DIR=path.join(process.env.STATE_DIRECTORY||'','k');
@@ -114,7 +114,7 @@ function session(q){
 }
 function need(q,r){
   const x=session(q);if(!x)throw new No(401,'abgemeldet');
-  if(x.s.l<Date.now()-DAY)change(x.a,a=>{a.ses.find(s=>s.h===x.s.h).l=Date.now()});
+  if(tag(x.s.l)!==tag(Date.now()))change(x.a,a=>{a.ses.find(s=>s.h===x.s.h).l=Date.now()});
   return {...x,s:x.a.ses.find(s=>s.h===sha(x.c))};
 }
 function login(r,a,dev){
@@ -218,24 +218,32 @@ const server=http.createServer(async (q,r)=>{
 });
 server.headersTimeout=10000;server.requestTimeout=30000;
 
-/* ---------- Verwaltung: eigener Socket, nur für root erreichbar (konto.sh) ---------- */
+/* ---------- Verwaltung: eigener Socket, nur für root (konto.sh, Antworten als Text) und server/verwaltung.js (json=1, Account über id) ---------- */
+/* Für die Übersicht: nur Zahlen, nie Figur, eigene Fragen, Verlauf oder Einstellungen */
+function kurz(a){
+  const N=v=>typeof v==='number'&&isFinite(v)&&v>0?Math.round(v):0,st=a.data&&typeof a.data.st==='object'&&a.data.st||{},g=[];
+  for(const k in st)if(/^[a-z0-9]{1,12}$/.test(k)&&st[k]&&N(st[k].n))g.push([k,N(st[k].n),N(st[k].w)]);
+  return {id:a.id,n:a.n,t:a.t,off:!!a.off,pw:!!a.pw,pk:a.pk.length,ses:a.ses.map(s=>({d:s.d,l:s.l})).sort((x,y)=>y.l-x.l),g:g.sort((x,y)=>y[1]-x[1])};
+}
 const tag=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'});
 const admin=http.createServer(async (q,r)=>{
-  const u=new URL(q.url,'http://x'),n=u.searchParams.get('name')||'',a=byName.get(nkey(n.trim())),t=(c,s)=>{r.writeHead(c,{'Content-Type':'text/plain; charset=utf-8'});r.end(s+'\n')};
+  const u=new URL(q.url,'http://x'),n=u.searchParams.get('name')||'',js=u.searchParams.get('json')==='1',a=js?acc.get(u.searchParams.get('id')):byName.get(nkey(n.trim())),J=o=>{r.writeHead(200,{'Content-Type':'application/json'});r.end(JSON.stringify(o))},t=(c,s)=>{r.writeHead(c,{'Content-Type':'text/plain; charset=utf-8'});r.end(s+'\n')};
   try{
     if(u.pathname==='/gesund')return t(200,'ok');
+    if(u.pathname==='/daten')return J([...acc.values()].map(kurz));
     if(u.pathname==='/liste'){
       const l=[...acc.values()].sort((x,y)=>x.n.localeCompare(y.n,'de'));
       return t(200,l.map(a=>`${a.n}${a.off?'  (GESPERRT)':''}  angelegt ${tag(a.t)}, ${a.ses.length?'zuletzt '+tag(Math.max(...a.ses.map(s=>s.l))):'nirgends angemeldet'}, Geräte ${a.ses.length}, Passkeys ${a.pk.length}, Passwort ${a.pw?'ja':'nein'}`).concat(l.length===1?'1 Account':l.length+' Accounts').join('\n'));
     }
     if(q.method!=='POST'||!['/passwort','/sperren','/entsperren','/loeschen'].includes(u.pathname))return t(404,'Unbekannt');
     if(!a)return t(404,'Diesen Namen gibt es nicht.');
-    if(u.pathname==='/sperren'){change(a,a=>{a.off=true;a.ses=[]});return t(200,`${a.n} ist gesperrt und überall abgemeldet.\nMit dem Einladungslink geht das Spiel ohne Account trotzdem noch. Soll auch das aufhören, brauchst du einen neuen Einladungscode (setup.sh mit dem Zusatz neuer-code).`)}
-    if(u.pathname==='/entsperren'){change(a,a=>{delete a.off});return t(200,`${a.n} kann sich wieder anmelden.`)}
-    if(u.pathname==='/loeschen'){remove(a);return t(200,`${a.n} ist gelöscht. In den Sicherungen verschwindet der Account nach 14 Tagen.`)}
+    if(u.pathname==='/sperren'){change(a,a=>{a.off=true;a.ses=[]});if(js)return J({ok:true});return t(200,`${a.n} ist gesperrt und überall abgemeldet.\nMit dem Einladungslink geht das Spiel ohne Account trotzdem noch. Soll auch das aufhören, brauchst du einen neuen Einladungscode (setup.sh mit dem Zusatz neuer-code).`)}
+    if(u.pathname==='/entsperren'){change(a,a=>{delete a.off});if(js)return J({ok:true});return t(200,`${a.n} kann sich wieder anmelden.`)}
+    if(u.pathname==='/loeschen'){remove(a);if(js)return J({ok:true});return t(200,`${a.n} ist gelöscht. In den Sicherungen verschwindet der Account nach 14 Tagen.`)}
     const ohne=u.searchParams.get('passkeys')==='weg',pk=a.pk.map(p=>tag(p.t));
     const pw=Array.from({length:10},()=>'abcdefghjkmnpqrstuvwxyz23456789'[crypto.randomInt(31)]).join(''),p=await pwHash(pw);
     change(a,a=>{a.pw=p;a.ses=[];if(ohne)a.pk=[]});for(const k of hits.keys())if(k==='alle '+nkey(a.n)||k.startsWith('name '+nkey(a.n)+'|'))hits.delete(k);
+    if(js)return J({ok:true,pw,pk:ohne?0:pk.length});
     t(200,(!pk.length?'':ohne?'Alle Passkeys sind entfernt.\n':`Achtung: ${pk.length===1?'Ein Passkey gilt':pk.length+' Passkeys gelten'} weiter (angelegt ${pk.join(', ')}). Kommt jemand Fremdes rein, dann auch die entfernen: sudo partybox-konto passwort NAME ohne-passkeys\n`)+`Neues Passwort für ${a.n}: ${pw}`);
   }catch(e){t(500,'Fehler: '+(e.code||e.message))}
 });
