@@ -129,7 +129,7 @@ function hmAsk(){
   d.innerHTML=`<div><h2>${g?g.name:'Menü'}</h2><button class="hmw" onclick="hmNo()">Weiter spielen</button>
   <button class="sec" id="hmt" onclick="hmTon()">${hmTonTxt()}</button>
   ${g?`<details class="hmr"><summary>Regeln nachlesen</summary><div>${g.rules}</div></details>`:''}
-  <p class="sm hmx">${NET.client?'Du verlässt den Raum, die anderen spielen weiter:':'Das laufende Spiel wird beendet'+(NET.host?', für alle Mitspieler':'')+':'}</p><button class="sec hme2" onclick="hmGo()">${NET.client?'Raum verlassen':'Beenden und ins Hauptmenü'}</button></div>`;
+  <p class="sm hmx">${NET.client?'Du verlässt den Raum, die anderen spielen weiter:':(G.cup?'Dieses Spiel wird abgebrochen und zählt nicht, das Turnier geht weiter:':'Das laufende Spiel wird beendet'+(NET.host?', für alle Mitspieler':'')+':')}</p><button class="sec hme2" onclick="hmGo()">${NET.client?'Raum verlassen':(G.cup?'Zurück zur Turniertabelle':'Beenden und ins Hauptmenü')}</button></div>`;
   d.addEventListener('click',e=>{if(e.target===d)hmNo()});
   document.body.appendChild(d);
   setTimeout(()=>{const b=d.querySelector('.hmw');if(b)b.focus()},30);   // Standard: Weiter spielen (Enter beendet nichts aus Versehen)
@@ -139,7 +139,7 @@ function hmAsk(){
 const hmTonTxt=()=>'Ton auf diesem Handy: <b>'+(C.sound?'an':'aus')+'</b>';
 function hmTon(){C.sound=!C.sound;saveCfg();const b=$('hmt');if(b)b.innerHTML=hmTonTxt();if(C.sound)sfx.ok()}
 function hmNo(){clearInterval(HMT);const d=document.getElementById('hmc');if(d)d.remove()}
-function hmGo(){hmNo();if(NET.client)netLeave();else{stopAll();G={};home()}}   // G leeren: Verzögertes aus dem Spiel (Rad, Computerzug) prüft G===g und verfällt
+function hmGo(){hmNo();if(NET.client)netLeave();else{const c=G.cup;stopAll();G={};c?cupTable():home()}}   // G leeren: Verzögertes aus dem Spiel (Rad, Computerzug) prüft G===g und verfällt
 
 /* ---------- Timer-Anzeige (oben mittig, auch auf den Handys der Mitspieler) ---------- */
 let TM=null;

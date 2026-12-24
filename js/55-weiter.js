@@ -63,7 +63,7 @@ function runHuelle(n,nach){
     runMerk(n,Array.from(arguments));
     if(!einmal)return f.apply(this,arguments);
     RUNEND=ende;try{f.apply(this,arguments)}finally{RUNEND=false}
-    if(RUN){RUN.g=runPack(G);runBald()}   // jetzt gezählt (G.rec) und darf es nach dem Neuladen nicht nochmal werden
+    if(RUN){RUN.g=runPack(G);runSave()}   // jetzt gezählt (G.rec) und darf es nach dem Neuladen nicht nochmal werden
   };
   w.rn=n;window[n]=w;
 }
@@ -115,8 +115,7 @@ function runLos(r){
   }catch(e){runKaputt(e)}
 }
 function runKaputt(e){   // passt nicht mehr zusammen (z. B. neue Version): lieber ins Menü als ein kaputter Bildschirm
-  console.warn('Runde nicht wiederherstellbar',e);stopAll();G={};ACT=null;S.P=null;
-  if(NET.host)lobbyScreen();else home();
+  console.warn('Runde nicht wiederherstellbar',e);stopAll();ACT=null;runMenue();
   toast('Die Runde ließ sich leider nicht fortsetzen');
 }
 function runPar(p,frist){   // alle tippen gleichzeitig: wer war schon fertig, was war getippt, wie viel Zeit blieb
@@ -158,4 +157,5 @@ function runLokal(){
   <button class="sec" onclick="runWeg()">Runde beenden</button>`);
   return true;
 }
-function runWeg(){RUNW=null;G={};home()}
+function runWeg(){RUNW=null;runMenue()}
+function runMenue(){G={};S.P=null;if(NET.host)lobbyScreen();else if(cupOn())cupTable();else home()}

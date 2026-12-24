@@ -6,12 +6,13 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  const b=await chromium.launch({args:['--no-sandbox']});const ctx=await b.newContext({viewport:{width:390,height:800}});await ctx.addInitScript(MOCK);
  const mk=async(label,hash)=>{const p=await ctx.newPage();
   await p.addInitScript(pre=>{const g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;Storage.prototype.getItem=function(k){return g.call(this,pre+k)};Storage.prototype.setItem=function(k,v){return s.call(this,pre+k,v)};Storage.prototype.removeItem=function(k){return r.call(this,pre+k)}},label+':');
-  p.on('pageerror',e=>errs.push(label+': '+e.message));p.on('console',m=>{if(m.type()==='error'||/nicht wiederherstellbar/.test(m.text()))errs.push(label+': '+m.text())});
+  p.on('pageerror',e=>errs.push(label+': '+e.message));p.on('console',m=>{if((m.type()==='error'&&!/navigator.vibrate/.test(m.text()))||/nicht wiederherstellbar/.test(m.text()))errs.push(label+': '+m.text())});
   await p.goto(URL+(hash||''));await p.waitForSelector('#app .screen');return p};
  const txt=p=>p.evaluate(()=>document.body.innerText);
  const start=(p,id,o)=>p.evaluate(([id,o])=>{Object.assign(OPT[id],o||{});home();CUR=id;gameSetup(id);startSession(id)},[id,o]);
 
- console.log('== Raum ==');
+ const raum=async()=>{
+ console.log('== Raum und ein Handy (gleichzeitig) ==');
  const H=await mk('Host');await H.evaluate(()=>{localStorage.setItem('pb_dnote','1');onlineMenu()});await H.fill('#myn','Hosti');await H.evaluate(()=>netHostStart());
  await H.waitForFunction(()=>NET.on&&NET.host&&NET.code);const code=await H.evaluate(()=>NET.code);
  const join=async n=>{const p=await mk(n,'#'+code);await p.fill('#myn',n);await p.evaluate(c=>netJoinStart(c),code);await H.waitForFunction(n=>NET.m.some(m=>m.name===n&&isOpen(m)),n);return p};
@@ -68,6 +69,13 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await H.evaluate(()=>{c4Drop(4);c4Drop(3);c4Drop(4);c4Drop(3)});await sleep(900);await neu();
  ok(await H.evaluate(()=>G.pts.join())==='1,0'&&(await txt(B)).includes('gewinnt die Runde'),'4 Gewinnt: Rundensieg zählt einmal');
 
+ await start(H,'krimi',{});await sleep(3600);const kp=await A.evaluate(()=>{for(let c=0;c<KAG.K.N**2&&KAG.s.pos.filter(x=>x!=null).length<2;c++)kaTap(c);kaSave();return KAG.s.run+KAG.s.pos.join()});await sleep(200);
+ await neu();ok(await A.evaluate(()=>KAG&&KAG.s.run+KAG.s.pos.join())===kp&&await H.evaluate(()=>G.prog[1])===2,'Kein Alibi: Annas Figuren stehen noch auf der Karte');
+
+ await H.evaluate(()=>{home();CUPS.ids=['hilo','arsch'];cupStart();cupPlay();G.pts=[3,2,1];parEnd();finish()});await sleep(200);const cs=()=>H.evaluate(()=>CUP.k+':'+CUP.pl.map(cupSum).join());const cv=await cs();
+ await neu([A,B]);await sleep(400);ok(await cs()===cv&&(await txt(H)).includes('Zur Turniertabelle'),'Turnier: Ergebnis zählt nur einmal in der Tabelle ('+cv+')');
+ await H.evaluate(()=>{cupTable();cupPlay()});await sleep(200);await neu();ok(await H.evaluate(()=>G.cup&&G.id==='arsch'&&G.o!==OPT.arsch&&G.o.rounds===5),'Turnier: Spiel läuft mit den Turnier-Einstellungen weiter');await H.evaluate(()=>{cupClear();G={};home()});
+
  // Mitspieler, der den Raum verlassen hat, hält niemanden auf; Neue kommen hinten dazu
  await start(H,'wave',{rounds:1});await sleep(200);await B.close();await sleep(300);await H.evaluate(()=>{NET.m[2].last=Date.now()-200000;runSave()});
  await neu([A]);await H.waitForFunction(()=>!RUNW,null,{timeout:8000}).catch(()=>{});
@@ -79,11 +87,12 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await H.evaluate(()=>home());await sleep(150);ok(await H.evaluate(()=>localStorage.getItem('pb_run')===null),'Zurück im Menü: nichts mehr gemerkt');
  await H.reload();await H.waitForFunction(()=>NET.on&&NET.host);await sleep(200);ok(await H.evaluate(()=>!NET.inGame&&NET.scr==='lobby'),'Ohne laufende Runde landet der Gastgeber im Raum');
 
- console.log('== Ein Handy, jedes Spiel ==');
- const L=await mk('Lokal');await L.evaluate(()=>{localStorage.setItem('pb_dnote','1');S.names=['Mia','Tom','Lea','Jan'];saveCfg()});
+ };
+ const lokal=async teil=>{   // drei Handys teilen sich die Spiele, damit der Test kürzer dauert
+ const L=await mk('Lokal'+teil);await L.evaluate(()=>{localStorage.setItem('pb_dnote','1');S.names=['Mia','Tom','Lea','Jan'];saveCfg()});
  ok(await L.evaluate(()=>Object.keys(GAMES).every(id=>GAMES[id].weiter&&Object.keys(GAMES[id].weiter).every(n=>window[n]&&window[n].rn===n))),'Jedes Spiel nennt seine Bildschirme (GAMES.<id>.weiter)');
  const kern=()=>L.evaluate(()=>JSON.stringify(JSON.parse(runPack(G)),(k,v)=>['end','t0','td','lastS','nextBeat','rs','ag','lastg','drag','cb','sg'].includes(k)?undefined:v));
- for(const id of await L.evaluate(()=>Object.keys(GAMES))){
+ for(const id of (await L.evaluate(()=>Object.keys(GAMES))).filter((_,i)=>i%3===teil)){
   await start(L,id);
   let alles=true,wo='';
   for(let k=0;k<3;k++){
@@ -96,12 +105,15 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
    await L.evaluate(()=>runOhne());await sleep(120);const nach=await kern();
    if(!await L.evaluate(id=>LIVE&&G.id===id,id)||(vor!==nach&&!['pTwist','boRound'].includes(f))){alles=false;wo=f+'\n     '+vor.slice(0,1500)+'\n     '+nach.slice(0,1500)}
   }
-  ok(alles,id+(wo?': '+wo:''));
+  ok(alles,'Ein Handy: '+id+(wo?': '+wo:''));
  }
+ if(teil)return;
  await start(L,'arsch');await L.reload();await L.waitForSelector('#app .screen');await L.evaluate(()=>runWeg());await L.reload();await L.waitForSelector('#app .screen');
  ok(await L.evaluate(()=>!!document.querySelector('.start')),'„Runde beenden“ vergisst die Runde');
  await start(L,'arsch');await L.evaluate(()=>{runSave();const r=JSON.parse(localStorage.getItem('pb_run'));r.g='{"kaputt":1}';RUN=null;localStorage.setItem('pb_run',JSON.stringify(r))});
- await L.reload();await L.waitForSelector('#app .screen');await sleep(200);
+ await L.reload();await L.waitForSelector('#app .screen');await sleep(200);{const i=errs.findIndex(e=>/nicht wiederherstellbar/.test(e)&&e.startsWith('Lokal0'));if(i>=0)errs.splice(i,1)}   // hier gewollt
  ok(await L.evaluate(()=>!!document.querySelector('.start')||!!document.querySelector('.grid')),'Kaputter Stand: normaler Start statt Absturz');
- console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
+ };
+ await Promise.all([raum(),lokal(0),lokal(1),lokal(2)]);
+ console.log('\nFehler im Browser:',errs.length?errs:'keine');if(errs.length)fails++;console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
 })().catch(e=>{console.error('Abbruch',e);process.exit(2)});

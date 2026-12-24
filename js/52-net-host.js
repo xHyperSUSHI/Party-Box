@@ -103,7 +103,7 @@ function netMembersChanged(){
   if(!NET.host)return;
   netPrune();
   S.names=NET.m.map(x=>x.name);
-  if(NET.scr==='lobby')lobbyScreen();else if(NET.scr==='home')home();
+  if(NET.scr==='lobby')lobbyScreen();else if(NET.scr==='home')home();else if(NET.scr==='cup')cupRe();
   else if(NET.setup&&CUR&&!(document.activeElement&&app.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))keepScroll(()=>gameSetup(CUR));
   else if($('wh')&&W.who!==S.names.join('\n'))wheel(S.after,S.alabel);   // Glücksrad: mit den Übrigen neu losen
   else if(NET.inGame&&G.id==='wave')waCheck();
@@ -122,7 +122,7 @@ function lobbyScreen(){
   scr(`${topb('home()','Euer Raum')}
   <div class="lbgrid"><div class="card lbcode"><div class="qrbox">${qr}</div><div class="lbc"><div class="sm">Raum-Code</div><div class="big">${NET.code}</div><p class="sm">${famCode()?`Mit der Kamera scannen. Wer schon freigeschaltet ist, kann auch <b>${esc(addr)}</b> öffnen und den Code eingeben.`:`Mit der Kamera scannen – oder <b>${esc(addr)}</b> öffnen und den Code eingeben.`}</p><button class="sec" onclick="netShare()">${ic('link')} Link teilen</button></div></div>
   ${roomScene()}
-  <div class="lbbtn"><button onclick="home()">Spiel auswählen</button><button class="sec" onclick="lobClose()">${ic('door')} Raum schließen</button></div></div>`);
+  <div class="lbbtn">${cupOn()?'<button onclick="cupTable()">Turnier fortsetzen</button>':'<button onclick="home()">Spiel auswählen</button>'}<button class="sec" onclick="lobClose()">${ic('door')} Raum schließen</button></div></div>`);
   if(NET.host)syncViews();
 }
 function lobClose(){
