@@ -1,0 +1,41 @@
+[Unit]
+Description=Party Box Verwaltung
+After=network.target
+
+[Service]
+User=partybox
+Group=partybox
+RuntimeDirectory=partybox-verwaltung
+RuntimeDirectoryMode=0755
+Environment=VERWALTUNG_LISTEN=/run/partybox-verwaltung/seite.sock KONTEN_ADMIN=/run/partybox-konten/verwaltung.sock RELAY_LISTEN=/run/partybox/relay.sock RELAY_DATEN=/var/lib/partybox
+# Wer hinein darf (Anmeldename bei Tailscale), schreibt setup.sh. Ohne Eintrag bleibt die Seite für alle zu
+EnvironmentFile=-/etc/partybox/verwaltung.env
+ExecStart=/usr/bin/node /srv/partybox/app/server/verwaltung.js
+Restart=always
+RestartSec=2
+MemoryMax=150M
+CPUQuota=25%
+TasksMax=64
+# Abgeschottet: kein Netzwerk (auch nicht zum Dashboard), kein Schreibzugriff, keine Rechte
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

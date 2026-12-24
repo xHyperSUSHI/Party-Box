@@ -62,6 +62,7 @@ function startSession(id){
   G.ents=G.team?G.tm.map((a,t)=>({name:'Team '+TN[t][1],sub:a.map(i=>S.P[i]).join(' & '),emoji:TN[t][0],av:(sz,cls)=>tb(t,sz,cls)}))
               :S.P.map((p,i)=>({name:p,sub:'',emoji:'👑',av:(sz,cls)=>av(i,cls,sz)}));
   G.pts=G.ents.map(()=>0);
+  zAdd('s',id,S.P.length);
   d.start();
 }
 const eOf=i=>G.team?G.tof[i]:i;
@@ -91,7 +92,7 @@ function statExtra(pi){
   return null;
 }
 function recordStats(vals,top){
-  if(G.rec)return;G.rec=true;
+  if(G.rec)return;G.rec=true;zAdd('f',G.id,S.P.length);
   try{
     G.ents.forEach((e,i)=>{
       const mem=G.team?G.tm[i]:(G.pi?[G.pi[i]]:[i]);   // 4 Gewinnt solo: Entität ≠ Spielerindex, CPU = -1
