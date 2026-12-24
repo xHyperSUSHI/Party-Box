@@ -9,9 +9,9 @@ GAMES.c4={name:'4 Gewinnt',e:'🔴',tag:'Der Duell-Klassiker',c:['#3b82f6','#1d4
     const team=teamOn(),o=OPT.c4;
     let h=`<p class="sm" style="margin:0 0 8px">Gewinnrunden (Best of)</p>${seg('c4','best',[1,3,5])}`;
     if(team)return h+`<p class="sm" style="margin-top:14px">Zwei Teams treten gegeneinander an.</p>`;
-    const solo=S.names.length<2;if(solo)o.vs='cpu';   // allein spielt man gegen den Computer
+    const solo=S.names.length<2,cpu=solo||o.vs==='cpu';   // allein immer gegen den Computer, die gemerkte Wahl bleibt
     h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('c4','vs',['mensch','cpu'],v=>v==='cpu'?'Computer':'Mensch')}`;
-    if(o.vs==='cpu')h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('c4','lvl',['leicht','mittel','schwer'],v=>({leicht:'Leicht',mittel:'Mittel',schwer:'Schwer'})[v])}<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${nmSel('a')}`;
+    if(cpu)h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('c4','lvl',['leicht','mittel','schwer'],v=>({leicht:'Leicht',mittel:'Mittel',schwer:'Schwer'})[v])}<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${nmSel('a')}`;
     else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px"><i class="pdot" style="background:#e5484d"></i>Spieler 1</p>${nmSel('a')}<p class="sm" style="margin:14px 0 8px"><i class="pdot" style="background:#f0c03f"></i>Spieler 2</p>${nmSel('b')}`;
     return h;
   },
@@ -148,13 +148,13 @@ function c4Bind(){
 }
 function c4Drop(c){
   if(G.busy||G.over)return;
-  const r=c4Put(G.bd,c,G.turn+1);
+  const g=G,r=c4Put(G.bd,c,G.turn+1);
   if(r<0){vib(40);sfx.bad();return}
   G.last=[r,c];sfx.pop();vib(15);
   const line=c4Line(G.bd,r,c);
   $('c4b').innerHTML=c4Board();
-  if(line){G.over=true;G.winCells=line;G.busy=true;setTimeout(()=>{$('c4b')&&($('c4b').innerHTML=c4Board());c4Won(G.turn)},650);return}
-  if(!c4Moves(G.bd).length){G.over=true;setTimeout(c4Draw,500);return}
+  if(line){G.over=true;G.winCells=line;G.busy=true;setTimeout(()=>{if(G!==g)return;$('c4b')&&($('c4b').innerHTML=c4Board());c4Won(G.turn)},650);return}
+  if(!c4Moves(G.bd).length){G.over=true;setTimeout(()=>{if(G===g)c4Draw()},500);return}
   G.turn=1-G.turn;G.mover=c4Mover(G.turn);
   const bd=$('c4b');if(bd)bd.setAttribute('data-t',G.turn);
   const t=$('c4t');if(t)t.innerHTML=c4Banner();
@@ -162,9 +162,9 @@ function c4Drop(c){
   if(G.cpu&&G.turn===1)c4CpuMove();
 }
 function c4CpuMove(){
-  G.busy=true;
+  const g=G;G.busy=true;
   setTimeout(()=>{
-    if(!$('c4b'))return;
+    if(G!==g||!$('c4b'))return;
     const c=c4Cpu(G.bd.map(r=>r.slice()),G.o.lvl);
     G.busy=false;c4Drop(c);
   },G.o.lvl==='schwer'?700:520);

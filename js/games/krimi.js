@@ -22,8 +22,8 @@ function kaOpts(){
   const o=OPT.krimi,z=kaZeiten();if(!KAO[o.ort])o.ort=KAIDS[0];const st=KAO[o.ort].stufe,da=kaVon(st);
   return `${NET.on?`<p class="sm" style="margin:0 0 8px">Wenn der Erste fertig ist, haben die anderen noch</p>${seg('krimi','rest',[1,3,0],v=>v?v+' Min.':'Kein Limit')}`:''}
   <div class="kaw"><div class="chips">${KAST.map(s=>`<button class="chip kx${s===st?' on':''}" aria-pressed="${s===st}" onclick="kaStufe('${s}')">${s}</button>`).join('')}</div>
-  <div class="kao">${da.map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div><p class="sm">${da.filter(i=>z[i]).length} von ${da.length} gelöst</p></div>
-  <div class="kaun"><p><b>${KAO[o.ort].n}</b> ${KAO[o.ort].satz}</p><button class="go" onclick="startSession('krimi')">Los geht's</button></div>`;
+  <div class="kao">${da.map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b${KAO[i].n.length>13?' class="lang"':''}>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div><p class="sm">${da.filter(i=>z[i]).length} von ${da.length} gelöst</p></div>
+  <div class="kaun" data-kv="${o.ort}"><p><b>${KAO[o.ort].n}</b> ${KAO[o.ort].satz}</p><button class="go" onclick="startSession('krimi')">Los geht's</button></div>`;
 }
 /* Karte starten: Wettrennen, sobald im Raum mehr als einer mitspielt, sonst ein gemeinsamer Bildschirm */
 function kaRun(id){
@@ -50,7 +50,7 @@ function kaSub(p,d){
 }
 function kaSend(){NET.m.forEach((m,i)=>{if(i>0)sendTo(m,{t:'ka',s:G.prog})});kaRace(G.prog);tvSync()}
 const kaNext=()=>{const z=kaZeiten(),i=KAIDS.indexOf(G.ort);return KAIDS.slice(i+1).concat(KAIDS.slice(0,i)).find(x=>!z[x])||KAIDS[(i+1)%KAIDS.length]};
-const kaBrett=(K,sc,h)=>`<div class="kab" style="--n:${K.N};--in:${900/(K.N*100+18)}%">${KAH.draw(K,sc)}<div class="kag">${h}</div></div>`;
+const kaBrett=(K,sc,h)=>`<div class="kab" style="--n:${K.N};--in:${900/(K.N*100+18)}%">${KAH.draw(K)}<div class="kag">${h}</div>${KAH.schilder(K,sc)}</div>`;
 /* Auflösung (für alle sichtbar) */
 function kaResult(solo){
   const K=kaOrt(G.ort),C0=kaFall(G.ort),P=K.PPL,t=C0.thief,nx=kaNext();
@@ -61,10 +61,10 @@ function kaResult(solo){
     if(G.wert!==G.run){G.wert=G.run;l.forEach(([i,s],k)=>{if(s!=null)G.pts[i]+=Math.max(0,3-k)})}
     h=`<div class="card">${l.map(([i,s],k)=>`<div class="sb"><span style="width:20px;color:var(--mu)">${s==null?'–':k+1+'.'}</span>${av(i,'',30)}<span class="nm" style="width:auto;flex:1">${esc(S.P[i])}</span><span class="pt" style="width:auto">${s==null?'nicht gelöst':kaT(s)}</span></div>`).join('')}</div>${boardHTML(G.pts)}`;
   }else h=`<p>Zeit: <b>${kaT(solo.t)}</b>${solo.pen?` (davon ${solo.pen} s Strafe)`:''}. ${solo.neu?'Neue Bestzeit!':'Bestzeit: '+kaT(kaZeiten()[G.ort]||solo.t)}</p>`;
-  const zelle=c=>{const p=C0.pos.indexOf(c);return `<div>${p<0?'':KAH.kopf[p]+(p===t?KAH.kringel():'')}</div>`};
+  const ut=KAH.unter(K),zelle=c=>{const p=C0.pos.indexOf(c);return `<div${ut.has(c)?' class="sl"':''}>${p<0?'':KAH.kopf[p]+(p===t?KAH.kringel():'')}</div>`};
   scr(`<div class="sm" style="text-align:center">Kein Alibi: ${K.ort.n}</div><div class="two ka kares"><div>${kaBrett(K,C0.scene,[...K.MAP].map((_,c)=>zelle(c)).join(''))}</div>
   <div><div class="card kat">${KAH.kopf[t]}<div><div class="big">${P[t]} war’s!</div><p>${P[t]} war ${K.ROOMS[C0.scene].i} allein mit ${P[C0.opfer]} und hat ${P[C0.opfer]}s ${KABEUTE[(KAIDS.indexOf(G.ort)+C0.opfer)%6]} geklaut.</p></div></div>
-  ${h}<button onclick="kaRun('${nx}')">Nächster Fall: ${KAO[nx].n}</button><button class="sec" onclick="gameSetup('krimi')">Andere Karte wählen</button><button class="sec" onclick="${G.race?'finish()':'home()'}">${G.race?'Siegerehrung':'Alle Spiele'}</button></div></div>`);
+  ${h}<button data-kv="${nx}" onclick="kaRun('${nx}')">Nächster Fall: ${KAO[nx].n}</button><button class="sec" onclick="gameSetup('krimi')">Andere Karte wählen</button><button class="sec" onclick="${G.race?'finish()':'home()'}">${G.race?'Siegerehrung':'Alle Spiele'}</button></div></div>`);
   if(!G.race||G.res.some(x=>x!=null)){sfx.win();confetti(120,GOLD)}
 }
 
@@ -85,7 +85,7 @@ function kaSeek(){
   ${kaBrett(K,null,'')}
   <div class="kalg${su(ds)>370?' voll':''}" style="grid-template-columns:${su(leg(false))}fr ${su(leg(true))}fr">${[false,true].map(b=>`<div class="${b?'nein':'ja'}"><b>${b?'Kein Platz':'Platz für jemand'}</b><span>${leg(b).map(k=>`<i style="flex:${br(k)} 0 auto"><img src="${K.ort.bild}/${k}.webp" alt="">${K.OBJ[k].n}</i>`).join('')}</span></div>`).join('')}</div>
   <div class="kasd"><div class="karg" hidden></div><p class="kams" role="status"></p>
-  <div class="katl"><button data-a="s">Buchstabe</button><button data-a="n">Vielleicht</button><button data-a="x">Kreuz</button><button data-a="un" aria-label="Rückgängig">↶</button><button data-a="ti">Tipp</button></div>
+  <div class="katl"><button data-a="s">Buchstabe</button><button data-a="n">Vielleicht</button><button data-a="x">Kreuz</button><button data-a="un" aria-label="Rückgängig"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button data-a="ti">Tipp</button></div>
   <div class="kavl"></div><button class="kalo go" data-a="lo"></button></div>`;
   KAG={el,s,K,C:C0,race,p:race?+run.split('-')[1]:0};
   kaBind();kaDraw();kaMeld();
@@ -111,12 +111,12 @@ function kaRace(s){
 }
 function kaZu(c){const K=KAG.K;return KAG.s.pos.some(p=>p!=null&&p!==c&&(K.row(p)===K.row(c)||K.col(p)===K.col(c)))}
 function kaDraw(){
-  const {s,K,C:F}=KAG,P=K.PPL,bu=p=>`<span style="color:${KACOL[p]}">${P[p][0]}</span>`;
+  const {s,K,C:F}=KAG,P=K.PPL,ut=KAH.unter(K),bu=p=>`<span style="color:${KACOL[p]}">${P[p][0]}</span>`;
   kaQ('.kag').innerHTML=[...K.MAP].map((_,c)=>{const p=s.pos.indexOf(c),o=K.objAt[c],bl=o&&K.OBJ[o].block,n=s.nt[c]||[],z=!bl&&p<0&&kaZu(c);
-    return `<button data-c="${c}" aria-label="${K.ROOMS[K.room(c)].n}${o?', '+K.OBJ[o].n:''}${p>=0?', '+P[p]:''}" class="${p>=0&&p===s.sel?'an':''}">${p>=0?`<span class="kabu" style="--c:${KACOL[p]}">${P[p][0]}</span>`:s.x[c]&&!bl?KAH.kreuz():z?KAH.kreuz().replace('kr','kr au'):n.length?`<span class="kant">${n.map(bu).join('')}</span>`:''}</button>`}).join('');
+    return `<button data-c="${c}" aria-label="${K.ROOMS[K.room(c)].n}${o?', '+K.OBJ[o].n:''}${p>=0?', '+P[p]:''}" class="${p>=0&&p===s.sel?'an':''}${ut.has(c)?' sl':''}">${p>=0?`<span class="kabu" style="--c:${KACOL[p]}">${P[p][0]}</span>`:s.x[c]&&!bl?KAH.kreuz():z?KAH.kreuz().replace('kr','kr au'):n.length?`<span class="kant">${n.map(bu).join('')}</span>`:''}</button>`}).join('');
   kaQ('.kag').classList.toggle('zieh',s.mode==='x');
-  const karte=(p,t,op)=>`<button class="${op?'op ':''}${s.pos[p]!=null?'da':''}" data-p="${p}" aria-pressed="${s.sel===p}">${KAH.kopf[p]}<span><strong><i style="color:${KACOL[p]}">${P[p][0]}</i>${P[p].slice(1)}</strong>${t}</span></button>`;
-  kaQ('.kavl').innerHTML=(K.ort.voll?'<p>Kein Bereich war leer: In jedem stand mindestens eine Person.</p>':'')+F.clues.map(c=>karte(c.p,K.text(c))).join('')+karte(F.opfer,'<em>Bestohlen</em> Ich war <b>allein mit dem Dieb</b>.',1);
+  const karte=(p,t,op,i=-1)=>`<button class="${op?'op ':''}${s.pos[p]!=null?'da ':''}${s.tip&&(s.tip.cl.includes(i)||(op&&s.tip.p===p))?'tip ':''}${F.clues.some(k=>k.p===p&&k.q===s.sel)&&s.sel!==p?'ueb':''}" data-p="${p}" aria-pressed="${s.sel===p}">${KAH.kopf[p]}<span><strong><i style="color:${KACOL[p]}">${P[p][0]}</i>${P[p].slice(1)}</strong>${t}</span>${F.clues.some(k=>k.p===p&&k.q===s.sel)&&s.sel!==p?`<small>über ${P[s.sel]}</small>`:''}</button>`;
+  kaQ('.kavl').innerHTML=(K.ort.voll?'<p>Kein Bereich war leer: In jedem stand mindestens eine Person.</p>':'')+F.clues.map((c,i)=>karte(c.p,K.text(c),0,i)).join('')+karte(F.opfer,'<em>Bestohlen</em> Ich war <b>allein mit dem Dieb</b>.',1);
   KAG.el.querySelectorAll('.katl [data-a]').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-a')===s.mode));
   kaKnopf();
 }
@@ -128,6 +128,8 @@ function kaKnopf(){
 const kaMerk=()=>{const s=KAG.s;s.log.push(JSON.stringify([s.pos,s.nt,s.x]));if(s.log.length>60)s.log.shift()};
 const kaWeiter=()=>{const s=KAG.s,N=KAG.K.N,i=s.pos.map((_,k)=>(s.sel+k+1)%N).find(p=>s.pos[p]==null);if(i!=null)s.sel=i};
 const kaNach=()=>{kaDraw();kaSave();kaMeld()};
+/* Person setzen: Ihre „Vielleicht“-Buchstaben verschwinden überall (Rückgängig holt sie zurück) */
+function kaSetz(p,c){const s=KAG.s;s.pos[p]=c;delete s.x[c];for(const k in s.nt){s.nt[k]=s.nt[k].filter(q=>q!==p);if(!s.nt[k].length)delete s.nt[k]}}
 function kaTap(c){
   const {s,K}=KAG,o=K.objAt[c],p=s.pos.indexOf(c);if(s.done)return;
   if(o&&K.OBJ[o].block)return kaMsg(`${K.OBJ[o].n}: Hier kann niemand stehen.`);
@@ -136,8 +138,8 @@ function kaTap(c){
   else if(s.mode==='x'){kaMerk();s.x[c]?delete s.x[c]:s.x[c]=1}
   else if(kaZu(c)&&!(s.mode==='s'&&!s.pos.some((q,i)=>i!==s.sel&&q!=null&&(K.row(q)===K.row(c)||K.col(q)===K.col(c)))))return kaMsg('In dieser Reihe oder Spalte steht schon jemand.',1);
   else if(s.mode==='n'){kaMerk();const n=s.nt[c]||[];s.nt[c]=n.includes(s.sel)?n.filter(q=>q!==s.sel):[...n,s.sel].sort()}
-  else{kaMerk();s.pos[s.sel]=c;delete s.x[c];kaWeiter()}
-  vib(8);kaNach();
+  else{kaMerk();kaSetz(s.sel,c);kaWeiter()}
+  s.tip=null;vib(8);kaNach();
 }
 function kaLos(){
   const {s,K,C:F,race}=KAG;if(s.done||s.lock>0||s.pos.some(x=>x==null))return;
@@ -151,10 +153,19 @@ function kaFertig(){   // Gelöst: allein direkt zur Auflösung, im Raum an den 
   kaMsg('Gelöst!');kaAb('ok',{pos:s.pos.join(',')});
 }
 function kaAb(v,f){const d={p:KAG.p,k:'k',v,f:f||{}};NET.host?parSub(0,d):sendC(Object.assign({ty:'sub'},d))}
+/* Tipp in zwei Stufen: erst zeigen, welche Aussagen weiterhelfen, beim zweiten Mal die Person setzen */
 function kaTipp(){
-  const {s,K,C:F,race}=KAG,p=F.ord.find(p=>s.pos[p]!==F.pos[p]);if(p==null)return kaMsg('Alle stehen richtig. Du kannst den Fall lösen.');
-  kaMerk();const c=F.pos[p];s.pos=s.pos.map((q,i)=>i!==p&&q!=null&&(K.row(q)===K.row(c)||K.col(q)===K.col(c))?null:q);s.pos[p]=c;delete s.x[c];race?s.lock=Math.max(s.lock,20):s.pen+=20;
-  if(s.sel===p)kaWeiter();kaMsg(race?`${K.PPL[p]} steht jetzt richtig. Prüfen geht erst in 20 Sekunden wieder.`:`${K.PPL[p]} steht jetzt richtig. Das kostet 20 Sekunden.`);kaNach();
+  const {s,K,C:F,race}=KAG,P=K.PPL,kosten=n=>race?`Prüfen geht erst in ${n} Sekunden wieder.`:`Das kostet ${n} Sekunden.`,preis=n=>{race?s.lock=Math.max(s.lock,n):s.pen+=n};
+  if(!s.tip){
+    const fa=P.map((_,p)=>p).filter(p=>s.pos[p]!=null&&s.pos[p]!==F.pos[p]),t=K.schritt(F,s.pos,fa);if(!t)return kaMsg('Alle stehen richtig. Du kannst den Fall lösen.');
+    const n=P[t.p],wer=t.cl.map(i=>P[F.clues[i].p]);s.tip={p:t.p,cl:t.cl};s.sel=t.p;preis(10);
+    kaDraw();kaSave();
+    kaMsg((fa.length?`${P[fa[0]]} steht noch nicht richtig. `:'')+(t.art==='r'?`In Reihe ${t.v} von oben kann nur noch ${n} stehen.`:t.art==='s'?`In Spalte ${t.v} von links kann nur noch ${n} stehen.`
+      :t.art==='w'?`Als Nächstes lässt sich ${n} finden. Streiche dafür alle Felder, die nicht mehr gehen.`:!wer.length?`Für ${n} ist nur noch ein Feld frei.`
+      :wer.length===1?`Was ${wer[0]} sagt, lässt für ${n} nur ein Feld übrig.`:`Was ${wer.slice(0,-1).join(', ')} und ${wer[wer.length-1]} sagen, lässt für ${n} zusammen nur ein Feld übrig.`)+` ${kosten(10)} Nochmal „Tipp“ setzt ${n}.`);
+    const m=KAG.el.querySelector('.kavl .tip');if(m)m.scrollIntoView({block:'nearest'});return}
+  const p=s.tip.p,c=F.pos[p];s.tip=null;kaMerk();s.pos=s.pos.map((q,i)=>i!==p&&q!=null&&(K.row(q)===K.row(c)||K.col(q)===K.col(c))?null:q);kaSetz(p,c);preis(20);
+  if(s.sel===p)kaWeiter();kaMsg(`${P[p]} steht jetzt richtig. ${kosten(20)}`);kaNach();
 }
 function kaHilfe(){
   const e=kaQ('.karg');e.hidden=!e.hidden;if(e.hidden)return;
@@ -176,7 +187,7 @@ function kaBind(){
     if(b.hasAttribute('data-p')){s.sel=+b.getAttribute('data-p');kaDraw();return}
     const a=b.getAttribute('data-a');
     if('snx'.includes(a)){s.mode=a;kaMsg({s:'',n:'Tippe Felder an, in denen die gewählte Person sein könnte.',x:'Tippe oder streiche über Felder, in denen niemand ist.'}[a]);kaDraw()}
-    else if(a==='un'){const l=s.log.pop();if(l&&!s.done){[s.pos,s.nt,s.x]=JSON.parse(l);kaNach()}}
+    else if(a==='un'){const l=s.log.pop();if(l&&!s.done){[s.pos,s.nt,s.x]=JSON.parse(l);s.tip=null;kaNach()}}
     else if(a==='ti'){if(!s.done)kaTipp()}
     else if(a==='lo')kaLos();
     else if(a==='hp')kaHilfe();
@@ -186,7 +197,7 @@ function kaBind(){
 }
 setInterval(()=>{
   if(!KAG)return;if(!KAG.el.isConnected){KAG=null;return}
-  const s=KAG.s;if(document.hidden||s.cd)return;
+  const s=KAG.s;if(document.hidden||s.cd||document.body.classList.contains('kawarte'))return;   // Uhr steht, bis die Karte da ist
   if(s.done){if(KAG.race&&++s.wdh%4===0)s.done===2?kaAb('auf'):kaAb('ok',{pos:s.pos.join(',')});s.wdh=s.wdh||1;return}
   s.sec++;if(s.lock>0&&!--s.lock)kaMsg('');
   kaKnopf();kaSave();

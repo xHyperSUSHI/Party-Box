@@ -111,7 +111,7 @@ function arResult(){
   const order=S.P.map((_,i)=>i).sort((x,y)=>(err[x]==null?1e99:err[x])-(err[y]==null?1e99:err[y])),last=G.r+1>=G.rounds;
   const sc=arScene(G.q,gs,best,worst),E=sc.end;
   const names=f=>S.P.filter((_,i)=>f[i]).map(esc).join(', '),one=f=>f.indexOf(true);
-  const sum=(cls,f,t,x)=>f.some(Boolean)?`<div class="ard ${cls}"><div><b>${names(f)}</b><small>${t}</small></div>${x}</div>`:'';
+  const sum=(cls,f,t,x)=>f.some(Boolean)?`<div class="ard ${cls}"><div><b${S.P.some((p,i)=>f[i]&&p.length>9)?' class="l"':''}>${names(f)}</b><small>${t}</small></div>${x}</div>`:'';
   const fg=(f,pose,sonst)=>f.filter(Boolean).length===1?`<span class="ardf">${figOf(one(f),pose)}</span>`:sonst;   // bei Gleichstand reicht der Platz nicht für mehrere Figuren
   const knapp=n===2&&best.some(Boolean)&&worst.some(Boolean)&&gs.every(g=>g!=null);   // zu zweit sagen die beiden Karten schon alles, die Liste entfällt
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}
@@ -150,11 +150,12 @@ function arLeiste(q,sp,gs,best){
   const stepT=Math.min(.45,2/Math.max(1,n)),at=still?0:.3+n*stepT+.4,up=szDauer(sp),end=still?0:at+up,pa=pz(a),seq=shuffle(L.map((_,k)=>k)),T=`animation-duration:${up}s;animation-delay:${at.toFixed(2)}s`;
   const unten=two?164:n>0?148:52,y0=52,ch=two?46:0,u=q[2]&&q[2]!=='Jahr'?q[2]:'',f=v=>q[2]==='Jahr'?String(v):Math.abs(v)>=1e9?fmt(+(v/1e9).toPrecision(3))+' Mrd.':Math.abs(v)>=1e6?fmt(+(v/1e6).toPrecision(3))+' Mio.':fmt(v);
   const d={s:sp,a,f:from,to,at:+at.toFixed(2),up:still?0:up,u,g:['weg','flaeche'].includes(sp.t)&&n<=5?L.map(o=>[S.P[o.i],o.g]):[]};
-  const big=fmt(a,dec(a)).length+u.length>11;
+  const big=fmt(a,dec(a)).length+u.length>11,br=n<4&&!two;   // br = genug Platz für lange Namen (breite Bildschirme)
   return {from,at,end,up,html:`<canvas class="szc" data-sz="${esc(JSON.stringify(d))}" style="height:${AR_H-unten}px" aria-hidden="true"></canvas>
   <div class="trk" style="height:${unten}px"><svg viewBox="0 0 100 ${unten}" preserveAspectRatio="none">${L.map((o,k)=>`<path d="M${o.p.toFixed(1)} ${unten-68-o.r*ch}L${o.x.toFixed(1)} ${unten-y0}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
   <div class="trb"></div><div class="trb on" style="width:${pa.toFixed(2)}%;${T}"></div>${L.map(o=>`<i style="left:${o.x.toFixed(1)}%"></i>`).join('')}
-  ${L.map((o,k)=>`<div class="trc${two?' k':''}${best[o.i]?' b':''}" style="left:${o.p.toFixed(1)}%;bottom:${68+o.r*ch}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${two?'':`<small>${esc(S.P[o.i])}</small>`}${av(o.i,'',two?26:34)}<b>${o.out==='◀'?'<em>◀</em>':''}${f(o.g)}${o.out==='▶'?'<em>▶</em>':''}</b></div>`).join('')}
+  ${L.map((o,k)=>`<div class="trc${two?' k':br?' br':''}${best[o.i]?' b':''}" style="left:${o.p.toFixed(1)}%;bottom:${68+o.r*ch}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${two?'':`<small>${esc(S.P[o.i])}</small>`}${av(o.i,'',two?26:34)}<b>${o.out==='◀'?'<em>◀</em>':''}${f(o.g)}${o.out==='▶'?'<em>▶</em>':''}</b></div>`).join('')}
+  ${u&&n?`<small class="tre${pa>50?'':' r'}">Schätzungen in ${esc(u)}</small>`:''}
   <div class="tru" style="width:${pa.toFixed(2)}%;animation-duration:.2s,${up}s;animation-delay:${Math.max(0,at-.2).toFixed(2)}s,${at.toFixed(2)}s"><div class="arnum${big?' s':''}" style="transform:translateX(${(100-pa).toFixed(1)}%)"><span id="cu">${q[2]==='Jahr'?Math.round(from):fmt(from)}</span>${u?` <small>${esc(u)}</small>`:''}</div></div></div>`};
 }
 const arBild=q=>q.own?null:ARBILD[q[0].replace(' ungefähr?','?')];
@@ -181,6 +182,7 @@ function arScene(q,gs,best,worst){
   const seq=shuffle(L.map((_,k)=>k));   // zufällige Reihenfolge, damit sie nichts verrät
   const mk=bi||typeof arMarken!=='function'?[]:arMarken(q,from,to).filter(m=>y(m[1])>36&&(y(m[1])<ya||y(m[1])>ya+64)),marks=mk.map(m=>`<div class="arx arm" style="bottom:${(AR_G+y(m[1])).toFixed(1)}px"><span>${esc(m[0])}<br>${q[2]==='Jahr'?m[1]:fmt(Number(m[1].toPrecision(3)))}</span></div>`).join('');   // Vergleichsgrößen statt nackter Zahlen
   const ticks=bi?'':mk.length?marks:[.25,.5,.75,1].map(t=>{const v=from+(to-from)*t,r=q[2]==='Jahr'?Math.round(v):Number(v.toPrecision(2));return Math.abs(y(r)-AR_U*t)>AR_U*.08||(y(r)>ya&&y(r)<ya+64)||r>to*1.001&&to>0?'':`<div class="arx" style="bottom:${(AR_G+y(r)).toFixed(1)}px"><span>${q[2]==='Jahr'?r:fmt(r)}</span></div>`}).join('');
+  const eh=q[2]&&q[2]!=='Jahr'?` <u>${esc(q[2])}</u>`:'';   // Einheit auch bei den Schätzungen
   const unit=q[2]&&q[2]!=='Jahr'?` <small>${esc(q[2])}</small>`:'';
   const lit=ya+(bild?bild.ground:0),floor=AR_G-(bild?bild.ground:0);
   return {from,at,end,html:`<div class="arsky"></div>${ticks}
@@ -190,7 +192,7 @@ function arScene(q,gs,best,worst){
   :`<div class="arcol ${form}" style="height:${AR_U}px;bottom:${AR_G}px"></div>${form==='thermo'?`<div class="arkug${a<0?' kalt':''}"></div>`:''}<div class="arcol on ${form}${a<0?' kalt':''}" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`}
   <div class="arfloor" style="height:${AR_G}px"></div>
   ${bi?`<div class="arbar" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;${T}"></div>`:''}
-  ${L.map((o,k)=>`<div class="arg${best[o.i]?' b':''}${worst[o.i]?' w':''}" style="bottom:${(AR_G+o.p-sz/2).toFixed(1)}px;height:${sz}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${av(o.i,'',sz)}<div class="arn"><small>${esc(S.P[o.i])}</small><b>${q[2]==='Jahr'?o.g:fmt(o.g)}${o.out?` <i>${o.out}</i>`:''}</b></div><svg style="height:${AR_H}px;bottom:${(sz/2-AR_G-o.p).toFixed(1)}px" viewBox="0 0 100 ${AR_H}" preserveAspectRatio="none"><path d="M0 ${(AR_H-AR_G-o.p).toFixed(1)}L100 ${(AR_H-AR_G-o.y).toFixed(1)}" vector-effect="non-scaling-stroke"/></svg></div>`).join('')}
+  ${L.map((o,k)=>`<div class="arg${best[o.i]?' b':''}${worst[o.i]?' w':''}" style="bottom:${(AR_G+o.p-sz/2).toFixed(1)}px;height:${sz}px;animation-delay:${still?0:(.3+seq[k]*stepT).toFixed(2)}s">${av(o.i,'',sz)}<div class="arn"><small>${esc(S.P[o.i])}</small><b>${q[2]==='Jahr'?o.g:fmt(o.g)}${eh}${o.out?` <i>${o.out}</i>`:''}</b></div><div class="arv" style="margin-right:${bi?3:form==='thermo'?-22:form==='glas'?-4:-7}px"><svg style="height:${AR_H}px;bottom:${(sz/2-AR_G-o.p).toFixed(1)}px" viewBox="0 0 100 ${AR_H}" preserveAspectRatio="none"><path d="M0 ${(AR_H-AR_G-o.p).toFixed(1)}L100 ${(AR_H-AR_G-o.y).toFixed(1)}" vector-effect="non-scaling-stroke"/></svg></div></div>`).join('')}
   <div class="arup" style="height:${ya.toFixed(1)}px;bottom:${AR_G}px;animation-delay:${Math.max(0,at-.2).toFixed(2)}s,${at.toFixed(2)}s"><div class="arline"></div><div class="arnum${big?' s':''}"><span id="cu">${fmt(from)}</span>${unit}</div></div>`};
 }
 function arCount(){   // Zahl am Balken: gleiche Kurve wie die Animation, höchstens 20 Schritte pro Sekunde (jede Änderung geht an alle Geräte)

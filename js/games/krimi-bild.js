@@ -10,12 +10,30 @@ const r=(x,y,w,h,f,q=6,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}
 const ci=(x,y,q,f,o='')=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${o}/>`;
 const pa=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
 /* Karte eines Schauplatzes: gezeichnetes Bild (siehe werkzeug/druck.py) plus Raumschilder; scene = aufgelöster Tatort */
-function draw(K,scene){
+function schilder(K,scene){
   const {N,ort}=K,G=N*100,z=N/6;
-  const schild=k=>{const [n,,c,o]=ort.raum[k],auf=k===scene,tx=c%N===N-1?Math.min(0,n.length*10.2-61.2):0;
-    const b=(y,t,f,fc)=>`<rect y="${y}" width="${t.length*10.2+14}" height="25" rx="6" fill="${f}"/><text x="${t.length*5.1+7}" y="${y+18.5}" text-anchor="middle" font-size="17.5" font-weight="700" fill="${fc}">${t}</text>`;
-    return `<g transform="translate(${c%N*100+12} ${(c/N|0)*100+(o?20:92-25*z)}) scale(${z})">${auf?`<g transform="translate(${tx} 0)">${b(o?28:-28,'Tatort','#a8323c','#fff')}</g>`:''}${b(0,n,'#e3c27c','#241829')}</g>`};
-  return `<svg viewBox="-9 -9 ${G+18} ${G+18}" aria-hidden="true"><image href="${ort.bild}/karte.webp" x="-9" y="-9" width="${G+18}" height="${G+18}"/>${Object.keys(ort.raum).map(schild).join('')}</svg>`}
+  const schild=k=>{const [n,,c,o]=ort.raum[k],w=n.length*10.2+14,rot=k===scene;   // der Tatort bekommt in der Auflösung ein rotes Schild
+    return `<g transform="translate(${c%N*100+12} ${(c/N|0)*100+(o?20:92-25*z)}) scale(${z})"><rect width="${w}" height="25" rx="6" fill="${rot?'#a8323c':'#e3c27c'}"/><text x="${w/2}" y="18.5" text-anchor="middle" font-size="17.5" font-weight="700" fill="${rot?'#fff':'#241829'}">${n}</text></g>`};
+  return `<svg class="kas" viewBox="-9 -9 ${G+18} ${G+18}" aria-hidden="true">${Object.keys(ort.raum).map(schild).join('')}</svg>`}
+/* Felder, über deren unterem Rand ein Schild liegt: Buchstaben rücken dort nach oben */
+const unter=K=>{const s=new Set();for(const k in K.ort.raum){const [n,,c,o]=K.ort.raum[k];if(!o)for(let i=0;i<=(2+(n.length*10.2+14)*K.N/6)/100&&c%K.N+i<K.N;i++)s.add(c+i)}return s};
+const PX={6:1236,7:1292,8:1309,9:1331};   // Kantenlänge von karte.webp je Kartengröße
+const draw=K=>`<canvas class="kam" width="${PX[K.N]}" height="${PX[K.N]}" data-km="${K.ort.bild.split('/').pop()}" aria-hidden="true"></canvas>`;
+/* Die Karte malt jedes Gerät selbst auf canvas.kam, und zwar aus Bildern, die im Speicher bleiben: Safari holte sie sonst bei jedem neuen Bildschirm
+   wieder über das Netz, und die Personen standen sekundenlang ohne Karte da. [data-kv=id] lädt eine Karte schon vorher.
+   Solange eine Karte fehlt, trägt der body „kawarte“ (steht außerhalb der Spiegelung), dann ist das ganze Brett verdeckt. Hier nie Attribute in #app ändern. */
+const BI={};
+function hol(id){
+  if(BI[id])return BI[id];
+  const o=KAO[id],b=BI[id]=new Image();b.onload=mal;b.onerror=()=>setTimeout(()=>{delete BI[id];mal()},2000);b.src=o.bild+'/karte.webp';
+  b.leg=Object.keys(o.ding).map(k=>{const i=new Image();i.src=`${o.bild}/${k}.webp`;return i});return b}
+function mal(){
+  let w=false;
+  document.querySelectorAll('canvas.kam').forEach(cv=>{const id=cv.getAttribute('data-km');if(cv.km===id||!KAO[id])return;
+    const b=hol(id);if(b.complete&&b.naturalWidth){cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height);cv.km=id}else w=true});
+  document.querySelectorAll('[data-kv]').forEach(e=>{const id=e.getAttribute('data-kv');if(KAO[id])hol(id)});
+  if(document.body)document.body.classList.toggle('kawarte',w)}
+new MutationObserver(mal).observe(document.documentElement,{childList:true,subtree:true});
 /* Neun Porträts: flache Flächen, klare Gesichter */
 const D='#33213f',ln=(d,w=2.4,c=D)=>pa(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
 const leib=(c,d='')=>pa('M8 104Q10 82 34 78L66 78Q90 82 92 104Z',c)+d;
@@ -36,4 +54,4 @@ const kreuz=()=>'<svg class="kr" viewBox="0 0 100 100"><path d="M28 28L72 72M72 
 const kringel=()=>'<svg class="kl" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>';
 /* Legende: kleines Bild eines Gegenstands */
 const bild=(K,k)=>`<img src="${K.ort.bild}/${k}.webp" alt="">`;
-return{draw,kopf,kreuz,kringel,bild}})();
+return{draw,schilder,unter,kopf,kreuz,kringel,bild}})();
