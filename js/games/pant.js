@@ -3,7 +3,7 @@ const PGR=339.29;
 GAMES.pant={name:'Pantomime',e:'🎭',tag:'Vorspielen, raten, lachen',c:['#8f6cff','#3f7bff'],min:2,teams:true,
   desc:'Einer spielt vor – ohne Worte und Geräusche. Die anderen raten. Vorher wartet ein zufälliger Twist.',
   rules:'Wer dran ist, zieht einen Twist (manche geben Bonuspunkte) und sieht Begriffe auf dem Display. Er spielt sie ohne Sprechen vor. Wer richtig rät, wird auf „Erraten“ getippt. Im Einzelmodus bekommen Rater und Vorspieler je 1 Punkt (Vorspieler mit Twist-Faktor). Im Teammodus rät das ganze Team, die Punkte gehen ans Team. Überspringen: dreimal pro Auftritt.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${Object.keys(PW).map(k=>`<span class="chip ${OPT.pant.cats[k]?'on':''}" onclick="OPT.pant.cats['${k}']=!OPT.pant.cats['${k}'];this.classList.toggle('on')">${k}</span>`).join('')}</div>
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${Object.keys(PW).map(k=>`<span class="chip ${OPT.pant.cats[k]?'on':''}" onclick="OPT.pant.cats['${k}']=!OPT.pant.cats['${k}'];this.classList.toggle('on')">${oe(k)}</span>`).join('')}</div>
   <p class="sm" style="margin:16px 0 8px">Zeit pro Auftritt (Sekunden)</p>${seg('pant','secs',[30,60,90])}
   <p class="sm" style="margin:14px 0 8px">Durchgänge (so oft spielt jeder vor)</p>${seg('pant','rounds',[1,2,3])}`,
   start:pStart};
@@ -82,12 +82,12 @@ function pEnd(){
   clearInterval(G.iv);flash();sfx.bad();
   const g=G.cor.length*G.tw[3];G.pts[G.e]+=g;G.t++;
   const last=G.t>=G.plan.length;
-  scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">⏰</div><div class="big">Zeit ist um!</div>
+  scr(`<div class="card ans"><div style="font-size:56px;animation:pop .6s both">${gico('pant',96)}</div><div class="big">Zeit ist um!</div>
   <p style="margin:4px 0 10px">${G.team?'Team '+TN[G.e][1]+' ('+esc(S.P[G.a])+')':esc(S.P[G.a])} hat <b style="color:var(--ok)">${G.cor.length}</b> Begriff${G.cor.length==1?'':'e'} erspielt${G.tw[3]>1&&G.cor.length?` · ×${G.tw[3]} Twist`:''}</p>
   <div class="num" style="font-size:54px;font-weight:900;color:var(--ok)">+${g}</div>
   ${G.cor.length?`<div class="chips" style="justify-content:center;margin-top:12px">${G.cor.map(w=>`<span class="chip on">${esc(w)}</span>`).join('')}</div>`:'<p>Diesmal nichts – beim nächsten Mal!</p>'}</div>
   ${boardHTML(G.pts)}
-  <button onclick="${last?'finish()':'pHand()'}">${last?'Endergebnis 🏆':'Nächster Auftritt'}</button>`);
+  <button onclick="${last?'finish()':'pHand()'}">${last?'Endergebnis':'Nächster Auftritt'}</button>`);
   if(g>=3){confetti(100,['#8f6cff','#3f7bff','#fff','#35e0a1']);sfx.win()}
 }
 

@@ -18,7 +18,7 @@ function buildDeck(n){
 GAMES.arsch={name:'Arschkarte',e:'🟥',tag:'Schätzen, tippen, Pech haben',c:['#ff7a45','#ff2e4d'],min:2,teams:false,
   desc:'Alle schätzen eine verrückte Zahl. Wer am nächsten liegt, punktet. Und alle tippen, wer am weitesten danebenliegt.',
   rules:'0. Vorher wählst du Kategorien (z. B. Lustig &amp; Alltag, Essen &amp; Trinken, Tiere &amp; Natur). Hat eine Kategorie weniger Fragen als Runden, wird das Spiel entsprechend kürzer.<br>1. Eine Frage mit Zahlenantwort erscheint.<br>2. Jeder schätzt heimlich und tippt sofort, wer am weitesten danebenliegt (nicht man selbst). Schätzungen der anderen sieht niemand.<br>3. <b>Nächster dran: +2 Punkte</b> (bei Gleichstand alle). <b>Richtiger Tipp: +1.</b> Wer am weitesten weg liegt, bekommt die Arschkarte.<br>4. Gemessen wird, um welchen Faktor du danebenliegst (zu hoch und zu niedrig zählen gleich viel), bei Jahreszahlen der Abstand in Jahren. Fragen kommen erst nach der eingestellten Sperrfrist wieder.<br>Zu zweit entfällt das Tippen – es zählt nur, wer näher dran ist.<br>5. Mit Timer: Läuft die Zeit ab, zählt eine bereits eingetippte Zahl. Ohne Eingabe gibt es keine Antwort und damit keine Punkte für die Schätzung.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${QCATS.map((k,i)=>`<span class="chip ${OPT.arsch.cats[k]?'on':''}" onclick="arCat(${i},this)">${esc(k)}</span>`).join('')}</div>${ownRow('arsch')}<p class="sm" style="margin:16px 0 8px">Runden</p>${seg('arsch','rounds',[5,10,15,20])}<p class="sm" style="margin:14px 0 8px">Zeit zum Schätzen</p>${seg('arsch','timer',[0,20,30,45,60],v=>v?v+' s':'Aus')}${S.names.length>2?`<p class="sm" style="margin:8px 0 0">Online bleiben danach noch 10 Sekunden zum Tippen.</p>`:''}`,
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Kategorien (nichts gewählt = alle)</p><div class="chips">${QCATS.map((k,i)=>`<span class="chip ${OPT.arsch.cats[k]?'on':''}" onclick="arCat(${i},this)">${esc(oe(k))}</span>`).join('')}</div>${ownRow('arsch')}<p class="sm" style="margin:16px 0 8px">Runden</p>${seg('arsch','rounds',[5,10,15,20])}<p class="sm" style="margin:14px 0 8px">Zeit zum Schätzen</p>${seg('arsch','timer',[0,20,30,45,60],v=>v?v+' s':'Aus')}${S.names.length>2?`<p class="sm" style="margin:8px 0 0">Online bleiben danach noch 10 Sekunden zum Tippen.</p>`:''}`,
   start:arStart};
 function arCat(i,el){const k=QCATS[i];OPT.arsch.cats[k]=!OPT.arsch.cats[k];el.classList.toggle('on')}
 function arStart(){
@@ -72,7 +72,7 @@ function arAfter(){if(G.tip)arTip();else{arStep();if(G.i<S.P.length)hand(G.i,arM
 function arTimeUp(){
   const g=$('g');if(!g)return;
   const v=arParse(g.value);G.g[G.i]=v;tmrHide();sfx.bad();vib([60,40,60]);
-  toast(v==null?'⏰ Zeit um – keine Antwort':'⏰ Zeit um – deine Eingabe zählt');
+  toast(v==null?'Zeit um – keine Antwort':'Zeit um – deine Eingabe zählt');
   arAfter();
 }
 function arTip(){
@@ -115,12 +115,12 @@ function arResult(){
   <div class="q arq">${esc(G.q[0])}</div>
   <div class="arsc${E?'':' still'}" id="arsc">${sc.html}</div>
   <div class="late" style="--d:${E+.2}s"><p class="arr">Richtige Antwort: <b>${G.q[2]==='Jahr'?a:fmt(a,d)}</b>${G.q[2]&&G.q[2]!=='Jahr'?' '+esc(G.q[2]):''}</p><div class="ards">${sum('b',best,best.some(Boolean)?arDiffTxt(gs[one(best)],G.q):'','<em>+2</em>')}${sum('w',worst,'Arschkarte',gico('arsch',48))}</div>
-  <button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis 🏆':'Nächste Frage'}</button>
+  <button onclick="${last?'arFinish()':'G.r++;arRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>
   ${E?'<button class="sec arre" onclick="arReplay()">Nochmal abspielen</button>':''}
-  ${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck 🟥`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke 🎯`:'')).filter(Boolean)):''}</div>
+  ${G.o.drink?drinkBox(S.P.map((p,i)=>worst[i]?`${esc(p)} trinkt 1 Schluck`:'').concat(S.P.map((p,i)=>best[i]?`${esc(p)} verteilt 2 Schlucke`:'')).filter(Boolean)):''}</div>
   <div>${order.map((i,k)=>`<div class="res ${best[i]?'best':''} ${worst[i]?'worst':''}" style="--d:${(E+.5+k*.08).toFixed(2)}s">
       <div class="rh">${av(i)}<div class="nm">${esc(S.P[i])}${best[i]?'<span class="tag b">am nächsten</span>':''}${worst[i]?'<span class="tag w">Arschkarte</span>':''}</div><div class="gain ${gain[i]?'':'z'}">+${gain[i]}</div></div>
-      <div class="sm">${i===G.au?'✍️ <b style="color:var(--tx)">Hat die Frage geschrieben</b> und setzt aus':gs[i]==null?'⏰ <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip&&i!==G.au?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`).join('')}</div>
+      <div class="sm">${i===G.au?ic('pen')+' <b style="color:var(--tx)">Hat die Frage geschrieben</b> und setzt aus':gs[i]==null?ic('clock')+' <b style="color:var(--tx)">Keine Antwort</b> (Zeit abgelaufen)':`Schätzung <b style="color:var(--tx)">${fmt(gs[i])}</b> · ${arDiffTxt(gs[i],G.q)}`}${G.tip&&i!==G.au?`<br>Tipp: ${ts[i]==null?'–':esc(S.P[ts[i]])} ${tipOK[i]?'<span class="tag t">richtig +1</span>':'<span class="tag x">falsch</span>'}`:''}</div></div>`).join('')}</div>
   <div class="late" style="--d:${E+.5}s">${boardHTML(G.pts)}${G.q.own?'':rpBtn('arsch',G.q[0],G.q[2]==='Jahr'?String(a):fmt(a)+(G.q[2]?' '+G.q[2]:''))}</div>`);
   G.rv={from:sc.from,to:a,d,at:sc.at,end:E};arCount();
   const el=$('arsc');

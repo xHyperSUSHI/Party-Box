@@ -38,10 +38,11 @@ function home(){
   <div class="hstage" onclick="${who}">${S.names.slice(0,6).map((x,i)=>`<div class="hsf">${figOf(i,i===0?'wave':'stand')}<span>${esc(x.trim()||'?')}</span></div>`).join('')}</div>
   </div><div class="hmain">${logo('Was spielen wir?')}
   <div class="hcats">${[{id:'all',s:'Alle'}].concat(cats).map(c=>`<span class="chip${HCAT===c.id?' on':''}" onclick="setHCat('${c.id}')">${c.s}</span>`).join('')}</div>
+  <div class="rnd" onclick="randomGame()">${gico('dice',38)}<b>Zufallsspiel</b><em>›</em></div>
   <div class="grid">${show.map(tile).join('')}</div>
-  <div class="hend"><div class="hme" onclick="profOpen('home')">${p.av?charAv(p.av,'',44):`<div class="av" style="width:44px;height:44px;font-size:20px;background:var(--glass)">🙂</div>`}<div class="hmt"><b>${p.n?esc(p.n):'Profil anlegen'}</b><small>Name und Charakter</small></div><em>›</em></div>
+  <div class="hend"><div class="hme" onclick="profOpen('home')">${p.av?charAv(p.av,'',44):`<div class="av" style="width:44px;height:44px;font-size:26px;background:var(--glass)">${ic('user')}</div>`}<div class="hmt"><b>${p.n?esc(p.n):'Profil anlegen'}</b><small>Name und Charakter</small></div><em>›</em></div>
   ${NET.on?'':`<div class="hme" onclick="statsScreen()"><div class="hmt"><b>Statistik</b><small>Siege, Punkte und Rekorde</small></div><em>›</em></div>`}</div>
-  </div><div class="rnd" onclick="randomGame()">${gico('dice',44)}<b>Zufallsspiel</b></div></div>`);
+  </div></div>`);
 }
 function pickGame(id){
   const d=GAMES[id];

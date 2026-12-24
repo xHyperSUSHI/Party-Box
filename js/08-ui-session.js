@@ -5,7 +5,7 @@ function wheel(after,label){
   W={rem:S.names.map((_,i)=>i),tm:Array.from({length:S.nt},()=>[]),k:0,busy:false};
   scr(`${logo('Glücksrad')}<p style="margin-top:0">Wer spielt zusammen? Das Rad entscheidet.</p>
   <div class="wheelw"><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div>
-  <div class="row" id="wb"><button onclick="spin(4200)">🎡 Drehen</button><button class="sec" onclick="spinAll()">Alle auslosen</button></div>
+  <div class="row" id="wb"><button onclick="spin(4200)">Drehen</button><button class="sec" onclick="spinAll()">Alle auslosen</button></div>
   <div id="tms"></div><div id="wd"></div>`);
   drawWheel();renderTms();
 }
@@ -72,13 +72,13 @@ function plan(rounds){
 }
 function hand(pi,msg,go,pr,tag){
   HF=go;
-  scr(`${pr||''}<div class="card hand">${av(pi,'l')}<p style="margin:0">${tag?tag+' – ':''}Gerät weitergeben an</p><div class="big">${esc(S.P[pi])}</div><p>${msg}</p><button onclick="HF()">Ich bin's</button></div>`);
+  scr(`${pr||''}<div class="card hand gh" style="${gbg(G.id)}">${gico(G.id,150)}<p>${tag?tag+' – ':''}Gerät weitergeben an</p><div class="ghn">${av(pi,'',52)}<div class="big">${esc(S.P[pi])}</div></div><p>${msg}</p><button onclick="HF()">Ich bin's</button></div>`);
 }
 function boardHTML(vals,o){
   o=o||{};const m=Math.max(1,...vals);
   return `<div class="card"><div class="sm" style="margin-bottom:6px">${o.label||(G.team?'Teamwertung':'Punktestand')}</div>${G.ents.map((e,i)=>`<div class="sb">${e.av(26)}<span class="nm">${esc(e.name.replace(/^Team /,''))}</span><div class="bar"><i style="width:${vals[i]/m*100}%"></i></div><span class="pt">${vals[i]}${o.unit||' P'}</span></div>`).join('')}</div>`;
 }
-const STU={bomb:'💥',c4:'Siege',never:'🍻'};
+const STU={bomb:ic('boom'),c4:'Siege',never:ic('drink')};
 function statExtra(pi){
   if(G.id==='arsch')return {s:{cards:(G.cards&&G.cards[pi])||0,near:(G.near&&G.near[pi])||0}};
   if(G.id==='react'&&G.best&&isFinite(G.best[pi]))return {m:{ms:G.best[pi]}};
@@ -111,10 +111,10 @@ function finish(o){
   const m=Math.max(1,...vals),unit=o.unit||' P';
   const pod=!G.team&&G.ents.length>=2; // Siegerehrung mit Charakteren auf dem Podest
   scr(`${logo(G.def.name,1)}
-  <div class="card win">${pod?podiumHTML(idx,vals,unit):`<div class="crown">${G.team?G.ents[top].emoji:'👑'}</div>${G.ents[top].av(0,'l')}`}${pod?`<div class="sm">${tie?'Gleichstand an der Spitze':'🏆 Gewinner: '+esc(G.ents[top].name)}</div>`:`<div class="sm">${tie?'Gleichstand an der Spitze':(G.team?'Siegerteam':'Gewinner')}</div><div class="big">${esc(G.ents[top].name)}</div><div class="sm">${esc(G.ents[top].sub)}${G.ents[top].sub?' · ':''}${vals[top]}${unit}</div>`}</div>
+  <div class="card win">${pod?podiumHTML(idx,vals,unit):`<div class="crown">${G.team?G.ents[top].emoji:gico('pokal',84)}</div>${G.ents[top].av(0,'l')}`}${pod?`<div class="sm">${tie?'Gleichstand an der Spitze':'Gewinner: '+esc(G.ents[top].name)}</div>`:`<div class="sm">${tie?'Gleichstand an der Spitze':(G.team?'Siegerteam':'Gewinner')}</div><div class="big">${esc(G.ents[top].name)}</div><div class="sm">${esc(G.ents[top].sub)}${G.ents[top].sub?' · ':''}${vals[top]}${unit}</div>`}</div>
   <div class="card">${idx.map((i,k)=>`<div class="sb late" style="--d:${.6+k*.15}s"><span style="width:20px;color:var(--mu)">${k+1}.</span>${G.ents[i].av(30)}<span class="nm">${esc(G.ents[i].name.replace(/^Team /,''))}</span><div class="bar"><i style="width:0" data-w="${vals[i]/m*100}"></i></div><span class="pt">${vals[i]}${unit}</span></div>`).join('')}</div>
   ${o.extra||''}
-  <button onclick="startSession('${G.id}')">Nochmal</button><button class="sec" onclick="gameSetup('${G.id}')">Einstellungen ändern</button><button class="sec" onclick="home()">← Alle Spiele</button>`);
+  <button onclick="startSession('${G.id}')">Nochmal</button><button class="sec" onclick="gameSetup('${G.id}')">Einstellungen ändern</button><button class="sec" onclick="home()">Alle Spiele</button>`);
   setTimeout(()=>document.querySelectorAll('.bar i[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),700);
   confetti(160,GOLD);setTimeout(()=>confetti(120,GOLD),700);sfx.win();vib([50,50,50,50,200]);
 }

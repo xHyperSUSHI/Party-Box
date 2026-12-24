@@ -29,7 +29,7 @@ function slfMemClear(){SLFM={ban:{},ok:{}};slfMemSave();slfKeepScroll(()=>gameSe
 function slfMemUI(){
   const items=[];['ban','ok'].forEach(kind=>Object.keys(SLFM[kind]).forEach(cat=>Object.keys(SLFM[kind][cat]).forEach(f=>items.push([kind,cat,f,SLFM[kind][cat][f]]))));
   if(!items.length)return '';
-  return `<details style="margin-top:10px" ${OPT.slf.memOpen?'open':''} ontoggle="OPT.slf.memOpen=this.open"><summary class="sm" style="cursor:pointer;padding:6px 0">🧠 Gemerkte Wörter (${items.length})</summary><p class="sm" style="margin:4px 0 8px">Diese Entscheidungen übernimmt die App künftig automatisch. Tippen vergisst ein Wort wieder.</p><div class="chips">${items.map(x=>`<span class="chip ${x[0]==='ok'?'on':''}" onclick="slfMemForget('${x[0]}',${JSON.stringify(x[1]).replace(/"/g,'&quot;')},${JSON.stringify(x[2]).replace(/"/g,'&quot;')})">${x[0]==='ban'?'🚫':'✅'} ${esc(x[1])}: ${esc(x[3])} ✕</span>`).join('')}</div><button class="sec" style="margin-top:8px;padding:10px" onclick="slfMemClear()">Alles vergessen</button></details>`;
+  return `<details style="margin-top:10px" ${OPT.slf.memOpen?'open':''} ontoggle="OPT.slf.memOpen=this.open"><summary class="sm" style="cursor:pointer;padding:6px 0">${ic('bulb')} Gemerkte Wörter (${items.length})</summary><p class="sm" style="margin:4px 0 8px">Diese Entscheidungen übernimmt die App künftig automatisch. Tippen vergisst ein Wort wieder.</p><div class="chips">${items.map(x=>`<span class="chip ${x[0]==='ok'?'on':''}" onclick="slfMemForget('${x[0]}',${JSON.stringify(x[1]).replace(/"/g,'&quot;')},${JSON.stringify(x[2]).replace(/"/g,'&quot;')})">${x[0]==='ban'?ic('no'):ic('ok')} ${esc(x[1])}: ${esc(x[3])} ✕</span>`).join('')}</div><button class="sec" style="margin-top:8px;padding:10px" onclick="slfMemClear()">Alles vergessen</button></details>`;
 }
 const slfKeepScroll=keepScroll;
 function slfTog(i){   // Kategorie aus dem Pool hinzufügen/entfernen
@@ -53,7 +53,7 @@ function slfDelCat(i){OPT.slf.custom.splice(i,1);slfSave();slfKeepScroll(()=>gam
 const slfPresetOn=p=>{const a=SLFA.filter(c=>OPT.slf.sel[c]);return !OPT.slf.custom.length&&a.length===p.c.length&&p.c.every(x=>OPT.slf.sel[x])};
 function slfCatUI(){
   const o=OPT.slf,av=famList(SLFA.map((c,i)=>[c,i]),x=>x[0]),sel=av.filter(x=>o.sel[x[0]]),rest=av.filter(x=>!o.sel[x[0]]),dr=drinkOn();
-  return `<p class="sm" style="margin:0 0 8px">Vorlagen</p><div class="chips">${SLFP.map((p,i)=>p.adult&&!dr?'':`<span class="chip ${slfPresetOn(p)?'on':''}" onclick="slfPreset(${i})">${p.e} ${esc(p.n)}${p.adult?' (ab 18)':''}</span>`).join('')}</div>
+  return `<p class="sm" style="margin:0 0 8px">Vorlagen</p><div class="chips">${SLFP.map((p,i)=>p.adult&&!dr?'':`<span class="chip ${slfPresetOn(p)?'on':''}" onclick="slfPreset(${i})">${esc(p.n)}${p.adult?' (ab 18)':''}</span>`).join('')}</div>
   <p class="sm" style="margin:16px 0 8px">Deine Kategorien (<span id="slfcnt">${slfAll().length}</span> von 10, mindestens 3) – Tippen entfernt</p><div class="chips">${sel.map(x=>`<span class="chip on" onclick="slfTog(${x[1]})">${esc(x[0])} ✕</span>`).join('')}${o.custom.map((c,i)=>`<span class="chip on" onclick="slfDelCat(${i})">${esc(c)} ✕</span>`).join('')}</div>
   <details style="margin-top:10px" ${o.more?'open':''} ontoggle="OPT.slf.more=this.open"><summary class="sm" style="cursor:pointer;padding:6px 0">Mehr Kategorien (${rest.length})</summary><div class="chips" style="margin-top:6px">${rest.map(x=>`<span class="chip" onclick="slfTog(${x[1]})">＋ ${esc(x[0])}</span>`).join('')}</div></details>
   <div class="row" style="margin-top:10px"><input id="slfn" class="txt" type="text" maxlength="20" autocomplete="off" placeholder="Eigene Kategorie …" style="margin:0;flex:1"><button class="sec ib" onclick="slfAddCat()" aria-label="Kategorie hinzufügen" style="margin:0">＋</button></div>${slfMemUI()}`;
@@ -61,7 +61,7 @@ function slfCatUI(){
 GAMES.slf={name:'Stadt, Land, Fluss',e:'✏️',tag:'Mit Zettel oder digital',c:['#22c55e','#16a34a'],min:2,teams:false,
   desc:'Ein Buchstabe, eure Kategorien: wer findet die meisten Wörter? Kategorien frei wählbar, mit Zettel und Stift oder direkt im Handy eingetippt.',
   rules:'<b>Digital:</b> Der Buchstabe steht oben, jeder tippt zu jeder Kategorie je ein Wort ein (Zeitlimit). Danach zeigt die App alle Antworten und berechnet die Punkte (10 / 5 / 20, siehe unten). Wer als Erster alle Felder ausgefüllt hat, ruft „Stopp“: Dann ist die Runde für alle bald zu Ende (abschaltbar). Wörter, die nicht stimmen, tippt ihr an und streicht sie. <b>Mit Zettel:</b> Jeder braucht <b>Zettel und Stift</b>. Die App nennt einen Buchstaben. Schreibt zu jeder gewählten Kategorie (Standard: Stadt, Land, Fluss, Tier, Beruf; ihr könnt auch eigene erfinden) je ein Wort, das damit anfängt. Wer fertig ist, ruft „Stopp!“ (oder die Zeit läuft ab). Danach werden die Wörter verglichen und Punkte eingetragen: <b>10</b> für ein eigenes Wort, <b>5</b> wenn ein anderer das gleiche hat, <b>20</b> wenn nur du eins hast, 0 für nichts. Wer am Ende die meisten Punkte hat, gewinnt.',
-  opts:()=>`${slfCatUI()}<p class="sm" style="margin:14px 0 8px">Spielweise</p>${seg('slf','mode',['zettel','digital'],v=>v==='zettel'?'✏️ Zettel & Stift':'⌨️ Digital tippen')}<p class="sm" style="margin:14px 0 8px">Runden</p>${seg('slf','rounds',[3,5,8])}${OPT.slf.mode==='digital'?`<p class="sm" style="margin:14px 0 8px">Zeit zum Tippen</p>${seg('slf','dtimer',[60,90,120],v=>v+' s')}<p class="sm" style="margin:14px 0 8px">Stopp-Regel</p>${seg('slf','stop',[true,false],v=>v?'✋ Erster fertig beendet':'Aus')}<p class="sm" style="margin:8px 0 0">Mit Stopp-Regel kann man erst „Fertig“ sagen, wenn alle Felder ausgefüllt sind – dann beendet das die Runde für alle (online: noch 4 Sekunden, an einem Gerät: die Folgenden haben nur so lange Zeit wie der Erste gebraucht hat, mindestens 20 s).</p><p class="sm" style="margin:14px 0 8px">Wörter prüfen (Listen für Land, Stadt, Fluss, Tier, Beruf, Vorname, Farbe, Körperteil, Sportart, Getränk)</p>${seg('slf','check',['aus','hinweis','streng'],v=>({aus:'Aus',hinweis:'Hinweis',streng:'Streng'})[v])}<p class="sm" style="margin:8px 0 0">Hinweis: Unbekannte Wörter werden markiert, zählen aber. Streng: Unbekannte zählen nicht, außer der Gastgeber lässt sie zu. Die Listen sind nicht vollständig – im Zweifel entscheidet der Gastgeber.</p><p class="sm" style="margin:8px 0 0">Online tippen alle gleichzeitig auf dem eigenen Gerät. An einem Gerät kommt jeder nacheinander dran (die anderen schauen weg). Die Punkte werden automatisch berechnet, falsche Wörter streicht ihr danach mit einem Tipp.</p>`:`<p class="sm" style="margin:14px 0 8px">Zeitlimit</p>${seg('slf','timer',[0,60,90],v=>v?v+' s':'Aus')}`}`,
+  opts:()=>`${slfCatUI()}<p class="sm" style="margin:14px 0 8px">Spielweise</p>${seg('slf','mode',['zettel','digital'],v=>v==='zettel'?'Zettel & Stift':'Digital tippen')}<p class="sm" style="margin:14px 0 8px">Runden</p>${seg('slf','rounds',[3,5,8])}${OPT.slf.mode==='digital'?`<p class="sm" style="margin:14px 0 8px">Zeit zum Tippen</p>${seg('slf','dtimer',[60,90,120],v=>v+' s')}<p class="sm" style="margin:14px 0 8px">Stopp-Regel</p>${seg('slf','stop',[true,false],v=>v?ic('hand')+' Erster fertig beendet':'Aus')}<p class="sm" style="margin:8px 0 0">Mit Stopp-Regel kann man erst „Fertig“ sagen, wenn alle Felder ausgefüllt sind – dann beendet das die Runde für alle (online: noch 4 Sekunden, an einem Gerät: die Folgenden haben nur so lange Zeit wie der Erste gebraucht hat, mindestens 20 s).</p><p class="sm" style="margin:14px 0 8px">Wörter prüfen (Listen für Land, Stadt, Fluss, Tier, Beruf, Vorname, Farbe, Körperteil, Sportart, Getränk)</p>${seg('slf','check',['aus','hinweis','streng'],v=>({aus:'Aus',hinweis:'Hinweis',streng:'Streng'})[v])}<p class="sm" style="margin:8px 0 0">Hinweis: Unbekannte Wörter werden markiert, zählen aber. Streng: Unbekannte zählen nicht, außer der Gastgeber lässt sie zu. Die Listen sind nicht vollständig – im Zweifel entscheidet der Gastgeber.</p><p class="sm" style="margin:8px 0 0">Online tippen alle gleichzeitig auf dem eigenen Gerät. An einem Gerät kommt jeder nacheinander dran (die anderen schauen weg). Die Punkte werden automatisch berechnet, falsche Wörter streicht ihr danach mit einem Tipp.</p>`:`<p class="sm" style="margin:14px 0 8px">Zeitlimit</p>${seg('slf','timer',[0,60,90],v=>v?v+' s':'Aus')}`}`,
   start:slfStart};
 function slfStart(){
   let cats=slfAll();if(cats.length<3){cats=SLFA.slice(0,5);toast('Zu wenige Kategorien – es gelten Stadt, Land, Fluss, Tier, Beruf')}
@@ -69,7 +69,7 @@ function slfStart(){
 function slfRound(){
   if(G.o.mode==='digital'){slfDRound();return}
   G.lt=G.pool[G.r];mark('g',G.lt);G.sc=S.P.map(()=>0);
-  scr(`${prg(G.r,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card hand"><div class="big" style="font-size:26px">Zettel und Stift bereit?</div><p>Gleich kommt der Buchstabe. Alle fangen gleichzeitig an.</p><button onclick="slfPlay()">Buchstabe aufdecken</button></div>`);
+  scr(`${prg(G.r,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card hand gh" style="${gbg('slf')}">${gico('slf',150)}<div class="big" style="font-size:26px">Zettel und Stift bereit?</div><p>Gleich kommt der Buchstabe. Alle fangen gleichzeitig an.</p><button onclick="slfPlay()">Buchstabe aufdecken</button></div>`);
 }
 /* Buchstaben-Rad: 3D-Walze, nur die vordere Hälfte ist sichtbar; dreht, bremst ab und rastet beim Buchstaben ein */
 function slfReelHTML(letter){
@@ -92,7 +92,7 @@ function slfPlay(){slfReel(slfShow)}
 function slfShow(){
   scr(`${prg(G.r,G.rounds,`Runde ${G.r+1} von ${G.rounds}`)}<div class="card ans" style="text-align:center"><div class="sm">Der Buchstabe ist</div><div class="slfl">${G.lt}</div>
   <div class="chips" style="justify-content:center">${G.cats.map(c=>`<span class="chip on">${esc(c)}</span>`).join('')}</div>
-  <p class="sm">Schreibt zu jeder Kategorie ein Wort mit ${G.lt}. Wer fertig ist, ruft „Stopp!“.</p><button onclick="slfStop()">✋ Stopp! Wir werten</button></div>`);
+  <p class="sm">Schreibt zu jeder Kategorie ein Wort mit ${G.lt}. Wer fertig ist, ruft „Stopp!“.</p><button onclick="slfStop()">${ic('hand')} Stopp! Wir werten</button></div>`);
   sfx.pop();vib(40);
   if(G.o.timer)tmrShow(G.o.timer*1000,slfStopT);
 }
@@ -100,7 +100,7 @@ function slfStop(timeUp){   // Zettel-Modus: online darf jeder „Stopp“ drüc
   tmrHide();sfx.bad();
   if(NET.host&&NET.m.length>1){
     const who=timeUp===true?null:(NET.who==null?0:NET.who);
-    slfScoreOnline(who==null?'⏰ Zeit abgelaufen!':'✋ Stopp von '+S.P[who]+'!');
+    slfScoreOnline(who==null?'Zeit abgelaufen!':'Stopp von '+S.P[who]+'!');
     return;
   }
   G.scOnline=false;slfScore();
@@ -118,7 +118,7 @@ function slfScore(){
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds} · Buchstabe ${G.lt}`)}<div class="card"><div class="sm" style="margin-bottom:8px">${G.scOnline?'Das haben die Spieler eingetragen – du kannst es hier noch korrigieren (±5)':'Vergleicht eure Zettel und tragt die Punkte ein (10 · 5 · 20 pro Wort)'}</div>
   ${S.P.map((p,i)=>`<div class="sb">${av(i,'',30)}<span class="nm">${esc(p)}</span><div class="bar" style="background:none"></div><div class="stp"><button class="sec ib" onclick="slfAdj(${i},-5)" aria-label="Minus 5">−</button><b id="sc${i}">${G.sc[i]}</b><button class="sec ib" onclick="slfAdj(${i},5)" aria-label="Plus 5">+</button></div></div>`).join('')}</div>
   ${boardHTML(G.pts,{label:'Gesamt vor dieser Runde',unit:' P'})}
-  <button onclick="slfCommit()">${last?'Endergebnis 🏆':'Runde werten'}</button>`);
+  <button onclick="slfCommit()">${last?'Endergebnis':'Runde werten'}</button>`);
 }
 /* --- Digital tippen --- */
 const slfDProg=()=>prg(G.r+G.i/S.P.length,G.rounds,`Runde ${G.r+1} von ${G.rounds}`);
@@ -132,7 +132,7 @@ function slfDRound(){
 function slfForm(pi,online){
   const n=G.cats.length,f=G.cats.map((c,k)=>`<label class="sm" style="display:block;margin:10px 0 4px">${esc(c)}</label><input class="txt" type="text" maxlength="30" autocomplete="off" autocapitalize="words" ${online?`data-f="c${k}"`:`id="sf${k}"`} ${k<n-1?'data-nx="1"':(online?'data-enter="w"':'')} placeholder="${esc(c)} mit ${G.lt} …">`).join('');
   return `<div class="card"><div class="row" style="align-items:center;gap:10px;margin-bottom:4px">${av(pi)}<span class="sm">${esc(S.P[pi])} tippt</span></div>
-  <div style="text-align:center"><div class="sm">Der Buchstabe ist</div><div class="slfl" style="font-size:84px;margin:0 0 4px">${G.lt}</div></div>${G.o.stop?`<p class="sm" style="margin:0;text-align:center">${!online&&G.stopT!=null?`⏱ ${esc(S.P[G.stopBy])} hat „Stopp“ gerufen – du hast ${G.stopT} s.`:'✋ Alle Felder ausgefüllt? Dann „Fertig“ – das beendet die Runde für alle.'}</p>`:''}${f}<div class="err" id="e"></div>
+  <div style="text-align:center"><div class="sm">Der Buchstabe ist</div><div class="slfl" style="font-size:84px;margin:0 0 4px">${G.lt}</div></div>${G.o.stop?`<p class="sm" style="margin:0;text-align:center">${!online&&G.stopT!=null?`${esc(S.P[G.stopBy])} hat „Stopp“ gerufen – du hast ${G.stopT} s.`:ic('hand')+' Alle Felder ausgefüllt? Dann „Fertig“ – das beendet die Runde für alle.'}</p>`:''}${f}<div class="err" id="e"></div>
   <button ${online?'data-sub="w"':'onclick="slfDSubmit()"'}>Fertig ✓</button></div>`;
 }
 function slfDType(){
@@ -152,7 +152,7 @@ function slfDSubmit(){
   }
   tmrHide();G.ans[G.i]=v;slfDNext();
 }
-function slfDUp(){tmrHide();sfx.bad();vib([60,40,60]);G.ans[G.i]=slfDRead();toast('⏰ Zeit um');slfDNext()}
+function slfDUp(){tmrHide();sfx.bad();vib([60,40,60]);G.ans[G.i]=slfDRead();toast('Zeit um');slfDNext()}
 function slfDNext(){G.i++;if(G.i<S.P.length)hand(G.i,'Gleich siehst du den Buchstaben – tippe deine Wörter!',slfDType,slfDProg());else slfReview()}
 function slfDPar(){
   parBegin({head:slfDProg,dur:[G.o.dtimer*1000],msg:'Alle tippen gleichzeitig …',steps:[
@@ -171,7 +171,7 @@ function slfStopNow(pi){   // erster fertig: allen anderen bleiben nur noch ein 
   if(!PAR||!PAR.dur)return;
   if(PAR.st.filter(x=>x<PAR.steps.length).length<=1)return;   // sonst war es der Letzte
   PAR.end=Math.min(PAR.end,Date.now()+SLF_STOP_MS);
-  const ms=Math.max(0,PAR.end-Date.now()),msg='✋ Stopp! '+S.P[pi]+' ist fertig';
+  const ms=Math.max(0,PAR.end-Date.now()),msg='Stopp! '+S.P[pi]+' ist fertig';
   tmrShow(ms,()=>autoSub('#hw'));toast(msg);
   NET.m.forEach((m,i)=>{if(i>0&&isOpen(m)){sendTo(m,{t:'tm',ms});sendTo(m,{t:'err',m:msg})}});
 }
@@ -228,10 +228,10 @@ function slfRow(k,i,c){
   const w=slfEff(k,i),v=slfValid(w),bad=G.bad[k][i],chk=slfChk(k,i),strict=G.o.check==='streng'&&!G.allow[k][i]&&(chk==='unk'||(chk&&chk.near)),
     no=bad||!v||strict,ed=G.edit&&G.edit.k===k&&G.edit.i===i,pt=c.det[k][i];
   let hint='';
-  if(bad&&G.memAuto&&G.memAuto[k][i])hint=`<div class="rh">🧠 gemerkt: zählt in „${esc(G.cats[k])}“ nicht – ↺ hebt das auf</div>`;
+  if(bad&&G.memAuto&&G.memAuto[k][i])hint=`<div class="rh">${ic('bulb')} gemerkt: zählt in „${esc(G.cats[k])}“ nicht – ↺ hebt das auf</div>`;
   else if(!v)hint=`<div class="rh">zählt nicht: ${slfFilled(w)?'falscher Anfangsbuchstabe':'nur der Buchstabe'}</div>`;
-  else if(chk&&chk.near&&!ed)hint=`<div class="rh">💡 Meintest du „${esc(chk.near)}“? <button class="sec rhb" onclick="slfTake(${k},${i},${JSON.stringify(chk.near).replace(/"/g,'&quot;')})">Übernehmen</button>${strict?' <button class="sec rhb" onclick="slfAllow('+k+','+i+')">Trotzdem werten</button>':''}</div>`;
-  else if(chk==='unk'&&!ed)hint=`<div class="rh">❓ nicht in der Liste${strict?' – zählt nicht ':' – bitte prüfen '}${strict?'<button class="sec rhb" onclick="slfAllow('+k+','+i+')">Trotzdem werten</button>':''}</div>`;
+  else if(chk&&chk.near&&!ed)hint=`<div class="rh">${ic('bulb')} Meintest du „${esc(chk.near)}“? <button class="sec rhb" onclick="slfTake(${k},${i},${JSON.stringify(chk.near).replace(/"/g,'&quot;')})">Übernehmen</button>${strict?' <button class="sec rhb" onclick="slfAllow('+k+','+i+')">Trotzdem werten</button>':''}</div>`;
+  else if(chk==='unk'&&!ed)hint=`<div class="rh">${ic('help')} nicht in der Liste${strict?' – zählt nicht ':' – bitte prüfen '}${strict?'<button class="sec rhb" onclick="slfAllow('+k+','+i+')">Trotzdem werten</button>':''}</div>`;
   const word=ed
     ?`<input id="slfe" class="txt" type="text" maxlength="30" autocomplete="off" value="${esc(w)}" style="margin:0;flex:1;min-width:90px;padding:8px 10px;font-size:16px">`
     :`<span class="rw">${esc(w)}${G.fix[k][i]?' ✎':''}${chk==='ok'?' <i class="rok">✓</i>':''}</span>`;
@@ -253,12 +253,12 @@ function slfReview(){
   const c=slfCalc(),last=G.r+1>=G.rounds;
   const rows=G.cats.map((cat,k)=>{
     const empty=S.P.filter((_,i)=>!String((G.ans[i]||[])[k]||'').trim()).map(esc).join(', ');
-    const sg=slfSuggest(k).filter(([i,j])=>{const a=slfChk(k,i),b=slfChk(k,j);return !((a==='ok'&&b&&b.near)||(b==='ok'&&a&&a.near))}).map(([i,j])=>`<div class="rh" style="margin-top:6px">💡 „${esc(slfEff(k,i))}“ (${esc(S.P[i])}) und „${esc(slfEff(k,j))}“ (${esc(S.P[j])}) sehen fast gleich aus <button class="sec rhb" onclick="slfSame(${k},${i},${j})">Als gleich werten</button></div>`).join('');
+    const sg=slfSuggest(k).filter(([i,j])=>{const a=slfChk(k,i),b=slfChk(k,j);return !((a==='ok'&&b&&b.near)||(b==='ok'&&a&&a.near))}).map(([i,j])=>`<div class="rh" style="margin-top:6px">${ic('bulb')} „${esc(slfEff(k,i))}“ (${esc(S.P[i])}) und „${esc(slfEff(k,j))}“ (${esc(S.P[j])}) sehen fast gleich aus <button class="sec rhb" onclick="slfSame(${k},${i},${j})">Als gleich werten</button></div>`).join('');
     return `<div class="card" style="padding:12px 14px"><div class="sm" style="margin-bottom:4px"><b style="color:var(--tx)">${esc(cat)}</b></div>${S.P.map((_,i)=>slfRow(k,i,c)).join('')}${empty?`<div class="sm" style="margin-top:6px;opacity:.6">Nichts: ${empty}</div>`:''}${sg}</div>`}).join('');
   let ok=0,unk=0;if(G.o.check!=='aus')G.cats.forEach((_,k)=>S.P.forEach((_,i)=>{const x=slfChk(k,i);if(x==='ok')ok++;else if(x)unk++}));
   scr(`${prg(G.r+1,G.rounds,`Runde ${G.r+1} von ${G.rounds} · Buchstabe ${G.lt}`)}<div class="rvbar">${S.P.map((p,i)=>`<span><b>${esc(p)}</b> ${c.pts[i]}</span>`).join('')}</div>
-  <p class="sm" style="margin:4px 0 0">${G.stopBy!=null?`✋ Stopp: <b style="color:var(--tx)">${esc(S.P[G.stopBy])}</b> · `:''}✕ streicht ein Wort, ✎ korrigiert die Schreibweise.${G.o.check!=='aus'&&(ok||unk)?` ✓ ${ok} in der Liste${unk?`, ❓ ${unk} prüfen`:''}.`:''}</p>${rows}
-  <button onclick="slfDCommit()">${last?'Endergebnis 🏆':'Runde werten'}</button>`);
+  <p class="sm" style="margin:4px 0 0">${G.stopBy!=null?`${ic('hand')} Stopp: <b style="color:var(--tx)">${esc(S.P[G.stopBy])}</b> · `:''}✕ streicht ein Wort, ✎ korrigiert die Schreibweise.${G.o.check!=='aus'&&(ok||unk)?` ✓ ${ok} in der Liste${unk?`, ${ic('help')} ${unk} prüfen`:''}.`:''}</p>${rows}
+  <button onclick="slfDCommit()">${last?'Endergebnis':'Runde werten'}</button>`);
   if(G.edit){const e=$('slfe');if(e)setTimeout(()=>{try{e.focus();e.select()}catch(x){}},60)}
 }
 function slfKeep(f){const sc=app.scrollTop;f();slfReview();app.scrollTop=sc}
@@ -275,7 +275,7 @@ function slfAllow(k,i){slfKeep(()=>{G.allow[k][i]=true;slfMemSet('ok',G.cats[k],
 function slfBad(k,i){
   const cat=G.cats[k],w=slfEff(k,i),on=!G.bad[k][i];
   slfKeep(()=>{G.bad[k][i]=on;if(G.memAuto&&G.memAuto[k])G.memAuto[k][i]=false;slfMemSet('ban',cat,w,on);if(on)slfMemSet('ok',cat,w,false)});
-  if(on)toast('🧠 Gemerkt: „'+w+'“ zählt in '+cat+' künftig nicht');
+  if(on)toast('Gemerkt: „'+w+'“ zählt in '+cat+' künftig nicht');
 }
 function slfDCommit(){G.sc=slfCalc().pts;slfCommit()}
 function slfAdj(i,d){G.sc[i]=Math.max(0,Math.min(300,G.sc[i]+d));const e=$('sc'+i);if(e)e.textContent=G.sc[i]}

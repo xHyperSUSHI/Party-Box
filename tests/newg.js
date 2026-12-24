@@ -83,7 +83,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await L.evaluate(()=>HF());await sleep(150);await L.evaluate(k=>document.querySelectorAll('.opt')[1-k].click(),ans.ok);await sleep(600); // Ben falsch
  await L.evaluate(()=>HF());await sleep(150);await L.evaluate(k=>document.querySelectorAll('.opt')[k].click(),ans.ok);await sleep(700); // Cem richtig
  ok(await L.evaluate(()=>G.pts.join()==='1,0,1'),'Richtig +1, falsch 0: '+await L.evaluate(()=>G.pts.join()));
- t=await txt(L);ok(t.toLowerCase().includes('richtig')&&(t.includes('✅')||t.includes('❌')),'Auswertung zeigt richtige Seite und Ergebnisse');
+ t=await txt(L);ok(t.toLowerCase().includes('richtig')&&await L.evaluate(()=>!!document.querySelector('#app .ic-ok,#app .ic-no')),'Auswertung zeigt richtige Seite und Ergebnisse');
  await L.screenshot({path:require('os').tmpdir()+'/hilo-result.png'});
  await L.evaluate(()=>{home();OPT.hilo.timer=2;pickGame('hilo');startSession('hilo');HF()});await sleep(2600);
  ok(await L.evaluate(()=>G.pk[0]===null),'Timer: keine Wahl = falsch');
@@ -116,7 +116,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  const okk=await H.evaluate(()=>hiOk(G.d));
  await vote(A,okk);await vote(B,1-okk);await vote(H,okk);await sleep(700);
  ok(await H.evaluate(()=>G.pts.join()==='1,1,0'),'Mehr oder weniger online: Hosti und Anna richtig, Ben falsch: '+await H.evaluate(()=>G.pts.join()));
- ok((await txt(B)).includes('❌'),'Ben sieht die Auflösung');
+ ok(await B.evaluate(()=>!!document.querySelector('#app .ic-no')),'Ben sieht die Auflösung');
 
  await H.evaluate(()=>{OPT.taboo.secs=45;OPT.taboo.rounds=1;home();pickGame('taboo');startSession('taboo')});await sleep(600);
  ok((await txt(A)).includes('Gerade dran')&&(await txt(B)).includes('Gerade dran'),'Tabu online: Hosti erklärt, die anderen sehen nur "Gerade dran"');

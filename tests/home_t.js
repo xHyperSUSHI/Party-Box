@@ -16,7 +16,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  ok(/Profil anlegen/.test(r.me),'Profilkarte lädt zum Anlegen ein');
  ok(r.chips===r.cats+1,'Kategorie-Chips: Alle + '+r.cats);
  ok(r.gt===20&&r.img,'Ansicht "Alle": 20 Spiele, jedes mit Farbe und fester Reihenfolge');
- ok(r.rnd&&r.rtop&&r.pbar,'Zufallsspiel klebt sichtbar am unteren Rand, Spielerleiste vorhanden');
+ ok(r.rnd&&r.rtop&&r.pbar,'Zufallsspiel sofort sichtbar, Spielerleiste vorhanden');
  ok(r.stage==='none','Figuren-Bühne auf dem Handy ausgeblendet');
  ok(r.over<=0,'Keine waagrechte Verschiebung der Seite');
  await P.evaluate(()=>[...document.querySelectorAll('.hcats .chip')].find(c=>c.getAttribute('onclick').includes("'quiz'")).click());

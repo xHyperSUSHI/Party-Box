@@ -8,7 +8,7 @@ const rpOn=()=>RELAY;
 const rpKey=()=>{try{return localStorage.getItem('pb_lk')||''}catch(e){return ''}};
 let RPL=false,RPQ=null,RPW=null;   // RPL: Start über den Listen-Link, RPQ: gerade gemeldete Frage, RPW: gewählter Grund
 (function(){const m=/^#liste=([0-9a-f]{32})$/.exec(location.hash||'');if(!m)return;try{localStorage.setItem('pb_lk',m[1])}catch(e){}history.replaceState(null,'',location.pathname);RPL=true})();
-function rpBtn(g,q,a){return rpOn()?`<button class="sec rpb" data-rp="${esc(JSON.stringify([g,q,a]))}">⚑ Frage stimmt nicht</button>`:''}
+function rpBtn(g,q,a){return rpOn()?`<button class="sec rpb" data-rp="${esc(JSON.stringify([g,q,a]))}">${ic('flag')} Frage stimmt nicht</button>`:''}
 // Läuft auf jedem Gerät für sich (auch bei Mitspielern), der Gastgeber und das Spiel merken nichts davon
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-rp]');if(!t||!app.contains(t))return;
@@ -57,13 +57,13 @@ if(rpOn())setTimeout(rpSend,4000);
 let RPI=[];
 async function rpList(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];
-  const top=`<button class="sec back" onclick="home()">← Spiele</button>${logo('Gemeldete Fragen',1)}`;
+  const top=`${topb('home()','Gemeldete Fragen')}`;
   scr(`${top}<div class="card" id="rpl"><p style="margin:0">Wird geladen …</p></div>`);
   const r=await rpCall({k:'list',key:rpKey()});
   if(!$('rpl'))return;
   if(!r||!r.ok){$('rpl').innerHTML=`<p style="margin:0">${!r?'Keine Verbindung zum Server. Versuche es gleich nochmal.':'Der Listen-Link stimmt nicht (mehr) oder die Liste ist auf dem Server noch nicht eingerichtet.'}</p>`;return}
   RPI=r.items;
-  scr(`${top}${RPI.length?`<button class="sec" onclick="rpCopy()">📋 Alles kopieren (${RPI.length})</button>`:'<div class="card" id="rpl"><p style="margin:0">Keine Meldungen offen. 🎉</p></div>'}
+  scr(`${top}${RPI.length?`<button class="sec" onclick="rpCopy()">${ic('copy')} Alles kopieren (${RPI.length})</button>`:'<div class="card" id="rpl"><p style="margin:0">Keine Meldungen offen.</p></div>'}
   ${RPI.map(i=>`<div class="card rpi"><div class="sm">${esc(RPN[i.g]||i.g)} · ${new Date(i.t).toLocaleDateString('de-DE')}${i.n>1?` · ${i.n}× gemeldet`:''}</div>
   <div class="q" style="font-size:18px;margin:6px 0">${esc(i.q)}</div><p style="margin:0">Antwort im Spiel: <b style="color:var(--tx)">${esc(i.a)}</b></p>
   <p style="margin:6px 0 0">${rpWhys(i).map(esc).join('<br>')}</p>

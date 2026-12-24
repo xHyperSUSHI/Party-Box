@@ -3,7 +3,7 @@ function bCat(i,el){const k=BCATS[i];OPT.bluff.cats[k]=!OPT.bluff.cats[k];el.cla
 GAMES.bluff={name:'Bluff',e:'🤥',tag:'Lügen erwünscht',c:['#ec4899','#8b5cf6'],min:3,teams:false,
   desc:'Eine knifflige Frage – alle erfinden eine falsche Antwort, die echte wird untergemischt. Wer fällt auf wen herein?',
   rules:'Es gibt drei Fragenarten: Wissensfragen, <b>Zitate vervollständigen</b> und <b>Wörter erklären</b> (seltene Duden-Wörter, kurz erklärt). Jeder schreibt heimlich eine möglichst glaubwürdige falsche Antwort. Danach werden alle Antworten gemischt und jeder wählt die, die er für echt hält (eigene Antworten sind ausgeblendet). <b>Echte Antwort gewählt: +2.</b> <b>Jede Stimme für deine Fälschung: +1.</b> Mit Timer: Wer beim Schreiben zu langsam ist, hat keine Fälschung im Spiel (eine schon getippte Antwort zählt). Wer beim Abstimmen zu langsam ist, gibt keine Stimme ab.',
-  opts:()=>`<p class="sm" style="margin:0 0 8px">Fragenarten (nichts gewählt = alle gemischt)</p><div class="chips">${BCATS.map((k,i)=>`<span class="chip ${OPT.bluff.cats[k]?'on':''}" onclick="bCat(${i},this)">${esc(k)}</span>`).join('')}</div>${ownRow('bluff')}<p class="sm" style="margin:16px 0 8px">Runden</p>${seg('bluff','rounds',[3,5,8,12])}<p class="sm" style="margin:14px 0 8px">Zeit zum Schreiben</p>${seg('bluff','timer',[0,30,45,60,90],v=>v?v+' s':'Aus')}<p class="sm" style="margin:8px 0 0">Zum Abstimmen bleiben dann 20 Sekunden.</p>`,
+  opts:()=>`<p class="sm" style="margin:0 0 8px">Fragenarten (nichts gewählt = alle gemischt)</p><div class="chips">${BCATS.map((k,i)=>`<span class="chip ${OPT.bluff.cats[k]?'on':''}" onclick="bCat(${i},this)">${esc(oe(k))}</span>`).join('')}</div>${ownRow('bluff')}<p class="sm" style="margin:16px 0 8px">Runden</p>${seg('bluff','rounds',[3,5,8,12])}<p class="sm" style="margin:14px 0 8px">Zeit zum Schreiben</p>${seg('bluff','timer',[0,30,45,60,90],v=>v?v+' s':'Aus')}<p class="sm" style="margin:8px 0 0">Zum Abstimmen bleiben dann 20 Sekunden.</p>`,
   start:bStart};
 const norm=t=>t.toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
 function bStart(){
@@ -26,8 +26,8 @@ function bInput(){
 function bNextW(){G.i++;if(G.i<S.P.length)hand(G.i,'Schreibe eine falsche Antwort – niemand schaut mit!',bInput,bProg());else bPrepare()}
 function bTimeUp(){
   const t=$('bt');if(!t)return;const v=t.value.trim();tmrHide();sfx.bad();vib([60,40,60]);
-  if(v&&norm(v)&&norm(v)!==norm(G.q[1])){G.fk.push({pi:G.i,text:v,n:norm(v)});toast('⏰ Zeit um – deine Antwort zählt')}
-  else toast('⏰ Zeit um – keine Antwort');
+  if(v&&norm(v)&&norm(v)!==norm(G.q[1])){G.fk.push({pi:G.i,text:v,n:norm(v)});toast('Zeit um – deine Antwort zählt')}
+  else toast('Zeit um – keine Antwort');
   bNextW();
 }
 function bSubmit(){
@@ -67,7 +67,7 @@ function bVote(){
   if(G.o.timer)tmrShow(BVOTE_MS,bVoteUp);
 }
 function bNextV(){G.i++;if(G.i===G.au)G.i++;if(G.i<S.P.length)hand(G.i,'Welche Antwort ist die echte?',bVote,bProg());else bResult()}
-function bVoteUp(){tmrHide();sfx.bad();vib([60,40,60]);G.votes[G.i]=null;toast('⏰ Zeit um – keine Stimme');bNextV()}
+function bVoteUp(){tmrHide();sfx.bad();vib([60,40,60]);G.votes[G.i]=null;toast('Zeit um – keine Stimme');bNextV()}
 function bPick(k,btn){
   tmrHide();btn.classList.add('sel');vib(30);sfx.pop();document.querySelectorAll('.opt').forEach(b=>b.style.pointerEvents='none');
   setTimeout(()=>{G.votes[G.i]=k;bNextV()},400);
@@ -83,7 +83,7 @@ function bResult(){
   ${order.map((k,j)=>{const o=G.opts[k],vs=G.votes.map((v,i)=>v===k?i:-1).filter(i=>i>=0);
     return `<div class="res ${o.real?'best':''}" style="--d:${(.3+j*.5).toFixed(2)}s"><div class="rh"><div class="nm" style="font-size:18px">${esc(o.text)}${o.real?'<span class="tag b">✓ ECHT</span>':''}</div></div>
     <div class="sm" style="margin-top:6px">${o.real?'':`Erfunden von <b style="color:var(--tx)">${o.authors.map(a=>esc(S.P[a])).join(', ')}</b><br>`}Gewählt von: ${vs.length?vs.map(i=>esc(S.P[i])).join(', '):'niemandem'}</div></div>`}).join('')}
-  <div class="late" style="--d:${.3+order.length*.5+.3}s">${G.o.drink?drinkBox(bDrink()):''}${nw.length?`<p class="sm" style="margin:0 0 6px">⏰ Keine Antwort geschrieben: ${nw.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${nv.length?`<p class="sm" style="margin:0 0 6px">⏰ Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${S.P.map((p,i)=>gain[i]?`<span class="tag t" style="margin:2px 4px 2px 0">${esc(p)} +${gain[i]}</span>`:'').join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;bRound()'}">${last?'Endergebnis 🏆':'Nächste Frage'}</button>${G.q.own?(G.au==null?'':`<p class="sm" style="text-align:center">✍️ Frage von ${esc(S.P[G.au])}, hat nicht mit abgestimmt</p>`):rpBtn('bluff',G.q[0],G.q[1])}</div>`);
+  <div class="late" style="--d:${.3+order.length*.5+.3}s">${G.o.drink?drinkBox(bDrink()):''}${nw.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Antwort geschrieben: ${nw.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${nv.length?`<p class="sm" style="margin:0 0 6px">${ic('clock')} Keine Stimme abgegeben: ${nv.map(i=>esc(S.P[i])).join(', ')}</p>`:''}${S.P.map((p,i)=>gain[i]?`<span class="tag t" style="margin:2px 4px 2px 0">${esc(p)} +${gain[i]}</span>`:'').join('')}${boardHTML(G.pts)}<button onclick="${last?'finish()':'G.r++;bRound()'}">${last?'Endergebnis':'Nächste Frage'}</button>${G.q.own?(G.au==null?'':`<p class="sm" style="text-align:center">${ic('pen')} Frage von ${esc(S.P[G.au])}, hat nicht mit abgestimmt</p>`):rpBtn('bluff',G.q[0],G.q[1])}</div>`);
   setTimeout(()=>{confetti(60,GOLD);sfx.ok()},400);
 }
 

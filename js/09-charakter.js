@@ -255,7 +255,7 @@ function profEdit(){
   };
   const part=([k,lab,names])=>`<div class="chp"><div class="chl"><b>${lab}</b><small>${names[c[k]]}</small></div><div class="chr">${names.map((nm,v)=>`<div class="cho${c[k]===v?' on':''}" onclick="chSet('${k}',${v})" aria-label="${lab}: ${nm}" title="${nm}">${thumb(k,v)}</div>`).join('')}</div></div>`;
   const tabs=[['kopf','🙂 Kopf'],['outfit','👕 Outfit'],['extra','✨ Extras']];
-  scr(`<button class="sec back" onclick="profCancel()">← Zurück</button>${logo(me?'Dein Profil':'Charakter',1)}
+  scr(`${topb('profCancel()',me?'Dein Profil':'Charakter')}
   <div class="chwrap"><div class="chstage" style="background:${charBg(c)}"><div class="chfig">${figSVG(c,{pose:'wave'})}</div></div>
   <div class="chside">
    <div class="card chname">${me?`<div class="sm">Dein Name</div><input id="pfn" maxlength="16" value="${esc(PED.n)}" placeholder="Name" autocomplete="off" oninput="chName(this)">`:`<div class="sm">Charakter für</div><b style="font-size:22px">${esc(PED.n)}</b>`}

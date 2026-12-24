@@ -14,7 +14,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  await L.evaluate(()=>{OPT.arsch.rounds=5;OPT.arsch.timer=2;pickGame('arsch');startSession('arsch')});await sleep(200);
  // Spieler 1: nichts tippen
  await L.evaluate(()=>HF());await sleep(300);
- ok(await L.evaluate(()=>getComputedStyle(document.getElementById('tmr')).display==='block'&&document.getElementById('tmr').textContent.includes('⏱')),'Timer-Anzeige läuft');
+ ok(await L.evaluate(()=>getComputedStyle(document.getElementById('tmr')).display==='block'&&document.getElementById('tmr').textContent.match(/^\d+ s$/)!==null),'Timer-Anzeige läuft');
  await sleep(2400);
  ok(await L.evaluate(()=>G.g[0]===null),'Spieler 1: keine Eingabe → keine Antwort (null)');
  ok(await L.evaluate(()=>document.querySelector('.opt')!==null),'Danach Tipp-Bildschirm');

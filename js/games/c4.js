@@ -10,13 +10,13 @@ GAMES.c4={name:'4 Gewinnt',e:'🔴',tag:'Der Duell-Klassiker',c:['#3b82f6','#1d4
     let h=`<p class="sm" style="margin:0 0 8px">Gewinnrunden (Best of)</p>${seg('c4','best',[1,3,5])}`;
     if(team)return h+`<p class="sm" style="margin-top:14px">Zwei Teams treten gegeneinander an.</p>`;
     const solo=S.names.length<2;if(solo)o.vs='cpu';   // allein spielt man gegen den Computer
-    h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: 🤖 Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('c4','vs',['mensch','cpu'],v=>v==='cpu'?'🤖 Computer':'🧑 Mensch')}`;
+    h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('c4','vs',['mensch','cpu'],v=>v==='cpu'?'Computer':'Mensch')}`;
     if(o.vs==='cpu')h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('c4','lvl',['leicht','mittel','schwer'],v=>({leicht:'Leicht',mittel:'Mittel',schwer:'Schwer'})[v])}<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${nmSel('a')}`;
-    else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px">Spieler 🔴</p>${nmSel('a')}<p class="sm" style="margin:14px 0 8px">Spieler 🟡</p>${nmSel('b')}`;
+    else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px"><i class="pdot" style="background:#e5484d"></i>Spieler 1</p>${nmSel('a')}<p class="sm" style="margin:14px 0 8px"><i class="pdot" style="background:#f0c03f"></i>Spieler 2</p>${nmSel('b')}`;
     return h;
   },
   start:c4Start};
-const botAv=(sz,cls)=>`<div class="av ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px;`:''}background:linear-gradient(135deg,#64748b,#334155)">🤖</div>`;
+const botAv=(sz,cls)=>`<div class="av ${cls||''}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px;`:''}background:linear-gradient(135deg,#64748b,#334155)">${ic('bot')}</div>`;
 const C4D=[[0,1],[1,0],[1,1],[1,-1]];
 const c4Rows=6,c4Cols=7;
 function c4Line(b,r,c){
@@ -176,13 +176,13 @@ function c4Won(e){
   if(botWin)sfx.bad();else{confetti(series?160:80,GOLD);sfx.win()}
   const name=G.team?`Team ${TN[e][1]}`:G.ents[e].name;
   const r=$('c4r');if(!r)return;
-  r.innerHTML=`<div class="card ans" style="margin-top:14px"><div style="font-size:50px;animation:pop .6s both">${botWin?'🤖':'🎉'}</div><div class="big">${esc(name)} gewinnt${series?' die Serie!':' die Runde!'}</div><div class="sm">Stand ${G.pts[0]} : ${G.pts[1]}</div><button onclick="${series?'finish({unit:\' Siege\'})':'G.r++;c4Round()'}">${series?'Endergebnis 🏆':'Nächste Runde'}</button></div>`;
+  r.innerHTML=`<div class="card ans" style="margin-top:14px"><div style="font-size:50px;animation:pop .6s both">${botWin?ic('bot'):gico('pokal',96)}</div><div class="big">${esc(name)} gewinnt${series?' die Serie!':' die Runde!'}</div><div class="sm">Stand ${G.pts[0]} : ${G.pts[1]}</div><button onclick="${series?'finish({unit:\' Siege\'})':'G.r++;c4Round()'}">${series?'Endergebnis':'Nächste Runde'}</button></div>`;
   [0,1].forEach(i=>{const el=$('c4p'+i);if(el)el.classList.remove('on')});
   r.scrollIntoView&&r.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function c4Draw(){
   sfx.ok();
   const r=$('c4r');if(!r)return;
-  r.innerHTML=`<div class="card ans" style="margin-top:14px"><div style="font-size:50px">🤝</div><div class="big">Unentschieden!</div><p>Das Brett ist voll. Diese Runde wird wiederholt.</p><button onclick="c4Round()">Nochmal</button></div>`;
+  r.innerHTML=`<div class="card ans" style="margin-top:14px"><div style="font-size:50px">${gico('c4',96)}</div><div class="big">Unentschieden!</div><p>Das Brett ist voll. Diese Runde wird wiederholt.</p><button onclick="c4Round()">Nochmal</button></div>`;
 }
 

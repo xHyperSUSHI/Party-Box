@@ -3,10 +3,10 @@
 let JCODE='';   // getippter Code, bleibt beim Abstecher in den Charakter-Editor stehen
 function joinScreen(code){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];const nm=myName();
-  scr(`<button class="sec back" onclick="joinCancel()">← Zurück</button>${logo('Mitspielen',1)}<div class="card">
+  scr(`${topb('joinCancel()','Mitspielen')}<div class="card">
   ${code?`<div class="sm">Raum</div><div class="big" style="letter-spacing:5px">${esc(code)}</div>`:`<h2>Raum-Code</h2><input id="jc" class="jc" maxlength="${APP_CODE_LEN}" value="${esc(JCODE)}" placeholder="${'•'.repeat(APP_CODE_LEN)}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-label="Raum-Code" oninput="jcIn(this)"><p class="sm" style="margin:6px 0 0">Der Code steht auf dem Handy, das den Raum geöffnet hat.</p>`}
   <h2 style="margin-top:16px">Wie heißt du?</h2><input id="myn" maxlength="16" value="${esc(nm)}" placeholder="Dein Name" autocomplete="off" enterkeyhint="go">
-  <button onclick="netJoinStart('${esc(code)}')">🙋 Mitspielen</button>${profMini('join:'+esc(code))}</div>`);
+  <button onclick="netJoinStart('${esc(code)}')">Mitspielen</button>${profMini('join:'+esc(code))}</div>`);
   const e=$(code?'myn':'jc');if(e&&!e.value)e.focus();
 }
 function joinCancel(){JCODE='';history.replaceState(null,'',location.pathname);startScreen()}
@@ -55,11 +55,11 @@ function netJoin(code,name,quiet){
     c.on('error',()=>{});
     c.on('iceStateChanged',st=>{if(st==='failed')iceFail()});
   });
-  $('lv').style.display='block';$('lv').textContent='🌐 '+code+' · '+name;
+  $('lv').style.display='block';$('lv').textContent=code+' · '+name;
 }
 function netClientFail(msg){
   sessClear();netCleanup();
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">😕</div><p style="margin:8px 0 0">${msg}</p></div><button onclick="joinRetry()">Code nochmal eingeben</button><button class="sec" onclick="joinCancel()">← Zurück</button>`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">${msg}</p></div><button onclick="joinRetry()">Code nochmal eingeben</button><button class="sec" onclick="joinCancel()">Zurück</button>`);
 }
 function joinRetry(){history.replaceState(null,'',location.pathname);joinScreen('')}
 let lostInfo=null;
@@ -73,7 +73,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function netClientLost(){
   const code=NET.code,name=NET.name;
   netCleanup();lostInfo={code,name};
-  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">📡</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin('${esc(code)}','${esc(name)}')">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
+  scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('phone',96)}</div><p style="margin:8px 0 0">Verbindung zum Raum getrennt.</p></div><button onclick="netJoin('${esc(code)}','${esc(name)}')">Erneut verbinden</button><button class="sec" onclick="joinCancel()">Beenden</button>`);
 }
 function netLeave(){
   if(!NET.client)return;lostInfo=null;sessClear();
@@ -113,7 +113,7 @@ function netClientData0(d){
     if(P.c===P.n){NET.parts=null;let o=null;try{o=JSON.parse(P.a.join(''))}catch(e){}if(o&&typeof o==='object'&&o.t!=='part')netClientData0(o)}
     return;
   }
-  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent='🌐 '+NET.code+' · '+d.name}sessSave()}
+  if(d.t==='welcome'){NET.rq=null;NET.mm=0;NET.idx=d.idx;if(d.name&&d.name!==NET.name){NET.name=d.name;$('lv').textContent=NET.code+' · '+d.name}sessSave()}
   else if(d.t==='hb'){
     if(d.q!=null&&NET.rq!=null&&d.q!==NET.rq){if(++NET.mm>=2)netResync()}else NET.mm=0;
   }
@@ -151,7 +151,7 @@ function netClientData0(d){
       else if(d.k==='vib')vib.apply(null,d.a);
     }catch(e){}
   }
-  else if(d.t==='bye'){const w=d.why||'Der Raum wurde geschlossen.';sessClear();netCleanup();scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">👋</div><p style="margin:8px 0 0">${esc(w)}</p></div><button onclick="joinCancel()">← Zurück</button>`)}
+  else if(d.t==='bye'){const w=d.why||'Der Raum wurde geschlossen.';sessClear();netCleanup();scr(`${logo('Online')}<div class="card" style="text-align:center"><div style="font-size:42px">${gico('ticket',96)}</div><p style="margin:8px 0 0">${esc(w)}</p></div><button onclick="joinCancel()">Zurück</button>`)}
 }
 /* Reflex: Zeit auf dem Client messen (ab Grün auf diesem Gerät) */
 let RXT=0;
@@ -208,11 +208,11 @@ const NET_BLOCK_MSG=RELAY?'Keine Verbindung zum Raum.<br><span class="sm">Ist de
 let DIAG=0;
 function netDiag(){
   setLive(false);stopAll();TH=['var(--red2)','var(--red)'];const run=++DIAG;
-  const row=(id,t)=>`<div class="srow" id="${id}"><span style="font-size:22px;width:28px">⏳</span><div style="flex:1"><b>${t}</b><div class="sm">wird geprüft …</div></div></div>`;
-  scr(`<button class="sec back" onclick="DIAG++;settings()">← Zurück</button>${logo('Verbindungstest',1)}
+  const row=(id,t)=>`<div class="srow" id="${id}"><span style="font-size:22px;width:28px">${ic('clock')}</span><div style="flex:1"><b>${t}</b><div class="sm">wird geprüft …</div></div></div>`;
+  scr(`${topb('DIAG++;settings()','Verbindungstest')}
   <div class="card">${row('dg1',RELAY?'Spiele-Server':'Vermittlungsserver')}${RELAY?'':row('dg2','Direkte Verbindung (STUN)')+row('dg3','Umleitung (TURN)')}</div>
   <div class="card" id="dgr"><p class="sm" style="margin:0">Der Test dauert bis zu 15 Sekunden. Er prüft nur dieses Gerät im aktuellen Netz – am besten auf beiden Geräten machen.</p></div>`);
-  const set=(id,ok,txt)=>{if(run!==DIAG)return;const e=$(id);if(!e)return;e.querySelector('span').textContent=ok?'✅':'❌';e.querySelector('.sm').textContent=txt};
+  const set=(id,ok,txt)=>{if(run!==DIAG)return;const e=$(id);if(!e)return;e.querySelector('span').innerHTML=ic(ok?'ok':'no');e.querySelector('.sm').textContent=txt};
   const res={};
   const done=()=>{if(run!==DIAG||!('sig' in res)||!('ice' in res))return;const e=$('dgr');if(!e)return;
     let t;
