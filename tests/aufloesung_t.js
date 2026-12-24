@@ -64,6 +64,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await H.evaluate(()=>{G.g=[500,500];G.pts=[0,0];arResult()});await sleep(300);
  ok(await H.evaluate(()=>!!document.querySelector('.ard.b')&&!document.querySelector('.ardf')),'Gleichstand: Karte ohne einzelne Figur');
 
+ {const p=await b.newPage({viewport:{width:1280,height:830}});p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForSelector('#app .screen');
+  const r=await p.evaluate(()=>{S.names=['xHyperSUSHI','Leni'];C.fx=false;const o=buildDeck;buildDeck=()=>[1,2,3].map(()=>['Wie weit ist Testdorf?',149.6,'Mio. km']);home();pickGame('arsch');startSession('arsch');buildDeck=o;G.g=[100,90];G.t=[];arResult();
+   const q=s=>document.querySelector(s).getBoundingClientRect(),n=q('.arg .arn'),l=q('.arg path'),c=q('.arcol'),k=[...document.querySelectorAll('.two button')].find(x=>x.textContent==='Nächste Frage');
+   return {an:l.left-n.right,en:c.left-l.right,e:document.querySelector('.arg').textContent.includes('Mio. km'),sch:getComputedStyle(k).boxShadow,h:q('#arsc').height}});
+  ok(r.an>0&&r.an<20&&Math.abs(r.en)<6&&r.e,'Linie reicht vom Namen bis zum Balken, Einheit steht dabei ('+[r.an,r.en].map(Math.round)+')');
+  ok(!/-14px/.test(r.sch)&&r.h>440,'Kein Verlauf über den Karten, großes Fenster zeigt es größer ('+Math.round(r.h)+')')}
  console.log('Fehler im Browser:',errs.length?errs:'keine');if(errs.length)fails++;
  console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('Abbruch',e.message);process.exit(1)});
