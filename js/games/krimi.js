@@ -3,7 +3,7 @@
    Das Rätsel läuft komplett auf dem Gerät, das spielt: Der Bildschirm enthält nur den Platzhalter [data-krimi], kaSeek() baut dort das Spiel auf.
    Im Raum ist es eine parallele Eingabe (parBegin, Schritt k): Das Gerät meldet nur, wie viele Personen gesetzt sind (draft), und am Ende die Lösung (sub). */
 const KAST=['Leicht','Mittel','Schwer','Sehr schwer','Experte'],KAIDS=KAST.flatMap(s=>Object.keys(KAO).filter(o=>KAO[o].stufe===s));
-const KACOL=['#c42a3a','#7a4fa8','#137a75','#27304a','#a86a00','#2f7d45','#1f6cab','#b8336f'];
+const KACOL=['#c42a3a','#7a4fa8','#137a75','#27304a','#a86a00','#2f7d45','#1f6cab','#b8336f','#5d5a52'];
 const KABEUTE=['Taschenuhr','Tortenstück','Portemonnaie','Glücksring','Konzertkarte','Schokolade'];
 const KAC={},kaOrt=id=>KAC[id]||(KAC[id]=KA(KAO[id])),kaFall=id=>kaOrt(id).level(KAL[id][0]);
 const kaT=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
@@ -16,10 +16,13 @@ GAMES.krimi={name:'Kein Alibi',e:'🔍',tag:'Wer war allein mit dem Opfer?',c:['
   rules:kaRegeln(['Bereich','im selben Bereich','','allein in einem Bereich'])+'<p>Eine falsche Lösung oder ein Tipp kostet Zeit. Im Wettrennen gibt es 3 Punkte für den ersten Platz, 2 für den zweiten und 1 für den dritten.</p>',
   opts:kaOpts,start:()=>kaRun(KAO[G.o.ort]?G.o.ort:KAIDS[0])};
 function kaPick(id){sfx.pop();setOpt('krimi','ort',id)}
+const kaVon=s=>KAIDS.filter(i=>KAO[i].stufe===s);
+function kaStufe(s){const z=kaZeiten(),l=kaVon(s);kaPick(l.find(i=>!z[i])||l[0])}   // springt zur ersten noch ungelösten Karte der Stufe
 function kaOpts(){
-  const o=OPT.krimi,z=kaZeiten();if(!KAO[o.ort])o.ort=KAIDS[0];
+  const o=OPT.krimi,z=kaZeiten();if(!KAO[o.ort])o.ort=KAIDS[0];const st=KAO[o.ort].stufe,da=kaVon(st);
   return `${NET.on?`<p class="sm" style="margin:0 0 8px">Wenn der Erste fertig ist, haben die anderen noch</p>${seg('krimi','rest',[1,3,0],v=>v?v+' Min.':'Kein Limit')}`:''}
-  <div class="kaw">${KAST.filter(s=>KAIDS.some(i=>KAO[i].stufe===s)).map(s=>`<h3>${s}</h3><div class="kao">${KAIDS.filter(i=>KAO[i].stufe===s).map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div>`).join('')}</div>
+  <div class="kaw"><div class="chips">${KAST.map(s=>`<button class="chip kx${s===st?' on':''}" aria-pressed="${s===st}" onclick="kaStufe('${s}')">${s}</button>`).join('')}</div>
+  <div class="kao">${da.map(i=>`<button class="kx${i===o.ort?' on':''}" aria-pressed="${i===o.ort}" onclick="kaPick('${i}')"><img src="${KAO[i].bild}/klein.webp" width="170" height="170" loading="lazy" alt=""><b>${KAO[i].n}</b><small>${z[i]?`${ic('ok')} Gelöst in ${kaT(z[i])}`:KAO[i].N+' Personen'}</small></button>`).join('')}</div><p class="sm">${da.filter(i=>z[i]).length} von ${da.length} gelöst</p></div>
   <div class="kaun"><p><b>${KAO[o.ort].n}</b> ${KAO[o.ort].satz}</p><button class="go" onclick="startSession('krimi')">Los geht's</button></div>`;
 }
 /* Karte starten: Wettrennen, sobald im Raum mehr als einer mitspielt, sonst ein gemeinsamer Bildschirm */
@@ -80,7 +83,7 @@ function kaSeek(){
   const ds=Object.keys(K.OBJ),br=k=>Math.max(K.OBJ[k].n.length*6.6+3,K.ort.ding[k].c[0][1]>1?48:33),su=a=>a.reduce((x,k)=>x+br(k),10),leg=b=>ds.filter(k=>!!K.OBJ[k].block===b);
   el.innerHTML=`<header><h1>${K.ort.n}<small>${K.ort.stufe}</small></h1><button data-a="hp">Regeln</button><b class="katm"></b></header>${rv}
   ${kaBrett(K,null,'')}
-  <div class="kalg" style="grid-template-columns:${su(leg(false))}fr ${su(leg(true))}fr">${[false,true].map(b=>`<div class="${b?'nein':'ja'}"><b>${b?'Kein Platz':'Platz für jemand'}</b><span>${leg(b).map(k=>`<i style="flex:${br(k)} 1 0"><img src="${K.ort.bild}/${k}.webp" alt="">${K.OBJ[k].n}</i>`).join('')}</span></div>`).join('')}</div>
+  <div class="kalg${su(ds)>370?' voll':''}" style="grid-template-columns:${su(leg(false))}fr ${su(leg(true))}fr">${[false,true].map(b=>`<div class="${b?'nein':'ja'}"><b>${b?'Kein Platz':'Platz für jemand'}</b><span>${leg(b).map(k=>`<i style="flex:${br(k)} 0 auto"><img src="${K.ort.bild}/${k}.webp" alt="">${K.OBJ[k].n}</i>`).join('')}</span></div>`).join('')}</div>
   <div class="kasd"><div class="karg" hidden></div><p class="kams" role="status"></p>
   <div class="katl"><button data-a="s">Buchstabe</button><button data-a="n">Vielleicht</button><button data-a="x">Kreuz</button><button data-a="un" aria-label="Rückgängig">↶</button><button data-a="ti">Tipp</button></div>
   <div class="kavl"></div><button class="kalo go" data-a="lo"></button></div>`;

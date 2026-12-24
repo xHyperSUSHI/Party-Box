@@ -1,6 +1,6 @@
 /* Kein Alibi (Krimi-Rätsel): Kartenauswahl, Rätsel, Auflösung */
 .screen:has(.ka,.kaw){align-content:normal}
-.kaw h3{font:800 19px/1.2 var(--hf);margin:20px 0 8px}
+.kaw .chips{margin-bottom:12px}.kaw .chip{width:auto;margin:0;padding:10px 13px;color:var(--tx)}.kaw .chip.on{color:var(--ink)}.kaw .sm{margin:12px 2px 8px;text-align:left}
 .kao{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
 .kao button.kx{display:block;padding:6px 6px 9px;text-align:left;background:var(--glass);border:2px solid transparent;border-radius:15px;font-size:16px;line-height:1.15}
 .kao button.kx.on{border-color:var(--ac);background:var(--vio)}
@@ -34,8 +34,8 @@
 .kant{position:absolute;inset:4% 6%;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-between;justify-items:center;font:800 calc(25cqw/var(--n))/1.2 var(--hf);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}
 .kalg{display:grid;gap:6px;margin-top:8px}
 .kalg>div{border-radius:10px;padding:4px 5px 5px;background:var(--pan);min-width:0}.kalg b{display:block;font-size:12px;line-height:1.2;text-align:center;margin-bottom:3px}
-.kalg .ja b{color:#8fe0b4}.kalg .nein b{color:#ffa89e}.kalg span{display:flex;gap:3px}
-.kalg i{min-width:0;display:grid;justify-items:center;align-content:end;font-style:normal;font-size:11.5px;font-weight:600;line-height:1.15}.kalg img{height:34px;max-width:100%;object-fit:contain}
+.kalg .ja b{color:#8fe0b4}.kalg .nein b{color:#ffa89e}.kalg span{display:flex;flex-wrap:wrap;gap:3px 5px}
+.kalg i{white-space:nowrap;display:grid;justify-items:center;align-content:end;font-style:normal;font-size:11.5px;font-weight:600;line-height:1.15}.kalg img{height:34px;max-width:100%;object-fit:contain}
 .kams{font-size:14px;min-height:20px;margin:4px 0 0;text-align:center;line-height:1.2;color:var(--mu)}.kams.bad{color:#ff9d93}
 .katl{display:grid;grid-template-columns:1.25fr 1.1fr 1fr 44px auto;gap:5px;margin:5px 0 9px}
 .ka .katl button{font-size:14px;padding:2px 6px}.ka .katl [aria-pressed=true]{background:var(--kah);color:var(--ka1)}
@@ -52,17 +52,21 @@
 .kares{margin-top:8px}.ka.kares>div>button{width:100%;min-height:52px;font-size:18px;margin-top:10px}.ka.kares>div>button:not(.sec){background:var(--ac);color:var(--ink)}
 .kat{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:left}.kat>svg{width:96px}.kat .big{font-size:26px;line-height:1.1}.kat p{margin:6px 0 0}
 @media (max-width:899px) and (min-height:700px) and (orientation:portrait){[data-krimi] .kab{position:sticky;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:5}}
-@media (max-width:350px){.ka header h1{font-size:18px}.ka .katl button{font-size:12.5px;padding:2px 4px}.ka .kavl button{font-size:13px;grid-template-columns:42px 1fr}.kavl svg{width:42px}.kalg{grid-template-columns:1fr!important}}
+@media (max-width:350px){.ka header h1{font-size:18px}.ka .katl button{font-size:12.5px;padding:2px 4px}.ka .kavl button{font-size:13px;grid-template-columns:42px 1fr}.kavl svg{width:42px}}
+@media (orientation:portrait){.kalg.voll{grid-template-columns:1fr!important}}
+@media (max-width:350px){.kalg{grid-template-columns:1fr!important}}
 @media (min-width:700px) and (max-width:899px) and (orientation:portrait){.ka .kavl button{font-size:16px}.kalg i,.kalg b{font-size:14px}.kalg img{height:46px}}
 @media (min-width:900px),(min-width:700px) and (orientation:landscape){
  .screen:has([data-krimi]){max-width:1120px}
  [data-krimi]{display:grid;grid-template-columns:minmax(0,max(270px,min(600px,calc(100dvh - 210px)))) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 28px;align-items:start}
  [data-krimi]>header,[data-krimi]>.karv{grid-column:1/-1}[data-krimi]>.kab{grid-column:1;grid-row:3}[data-krimi]>.kalg{grid-column:1;grid-row:4}[data-krimi]>.kasd{grid-column:2;grid-row:3/5}
- .kalg i,.kalg b{font-size:14px}.kalg img{height:48px}.ka .kavl button{font-size:15.5px;min-height:88px;grid-template-columns:62px 1fr}.kavl svg{width:62px}.kavl strong{font-size:19px}.kabu{border-width:4px}
+ .kalg i,.kalg b{font-size:14px}.kalg img{height:38px}.ka .kavl button{font-size:15.5px;min-height:88px;grid-template-columns:62px 1fr}.kavl svg{width:62px}.kavl strong{font-size:19px}.kabu{border-width:4px}
 }
 /* iPhone quer: Karte bleibt links stehen, rechts wird gescrollt */
 @media (min-width:480px) and (orientation:landscape) and (max-height:500px){[data-krimi]>.kab{position:sticky;top:44px}.kares .kab{max-width:calc(100dvh - 70px)}.gl:has(~div .kaun) .gdesc{display:none}}
 /* Auswahl: Die Karten sollen auf dem Handy schnell zu sehen sein */
-.card:has(>.kaun)>h2{display:none}.card:has(>.kaun) .kaw h3:first-child{margin-top:0}
+.card:has(>.kaun)>h2{display:none}
 @media (max-width:699px) and (orientation:portrait){.setup:has(.kaun) .gpan{display:grid;grid-template-columns:92px 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 14px}.setup:has(.kaun) .gpan .gi{width:92px;height:92px;grid-row:1/3;margin:0}.setup:has(.kaun) .gpan h1{font-size:28px;align-self:end}.setup:has(.kaun) .gpan p{align-self:start;margin:4px 0 0}.setup:has(.kaun) .gdesc{margin:10px 2px 0;font-size:15px;line-height:1.35}}
 @media (min-width:480px) and (orientation:landscape) and (max-height:500px){.kaun{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center}.kaun button{margin:0;padding:11px}}
+@media (orientation:landscape){.kalg.voll i,.kalg.voll b{font-size:11.5px}.kalg.voll img{height:34px;max-width:42px}.kalg.voll span{gap:2px}.kalg.voll>div{padding:4px 3px 5px}}
+@media (max-width:500px){.kaw .chips{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}.kaw .chip{flex:1 0 auto;padding:10px 5px;font-size:13px}}
