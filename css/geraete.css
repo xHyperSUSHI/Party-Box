@@ -4,8 +4,8 @@
    .prgw     = Rundenanzeige, steht immer oben fest, der Inhalt darunter ist mittig */
 .screen{position:relative;min-height:100%;align-content:center}
 .screen:has(.lbtop,.hgrid,.start,.kto,.rvbar){align-content:normal}
-.prgw{position:absolute;top:calc(env(safe-area-inset-top,0px) + 50px);left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
-.screen:has(>.prgw),body.live .screen:has(>.prgw){padding-top:calc(env(safe-area-inset-top,0px) + 86px)}
+.prgw{position:absolute;top:calc(env(safe-area-inset-top,0px) + 56px);left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
+.screen:has(>.prgw),body.live .screen:has(>.prgw){padding-top:calc(env(safe-area-inset-top,0px) + 92px)}
 /* Handy und Tablet: Bildschirme mit Texteingabe bleiben oben, damit die eingeblendete Tastatur nichts verschiebt */
 @media (pointer:coarse){.screen:has(input:not([inputmode=none])){align-content:normal}}
 .screen>.prgw{grid-area:auto!important}.prgw .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
