@@ -13,20 +13,22 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  console.log('== Prüfung (charOk) ==');
  const L=await mk('Lokal');
  const v=await L.evaluate(()=>{
-  const good={f:1,h:2,c:0,g:1,e:0,y:1,m:0,t:1,o:0,p:0,q:0,s:0,k:0,a:0,b:0,n:4,w:1,i:2,u:3};
+  const good={f:1,h:2,c:0,g:1,e:0,y:1,m:0,t:1,o:0,p:0,q:0,s:0,k:0,a:0,b:0,n:4,w:1,i:2,u:3,v:5,z:1,x:7,j:4,l:12,d:5,r:18,O:4};
   return {
    good:JSON.stringify(charOk(good))===JSON.stringify(good),
    missing:(()=>{const r=charOk({h:3,n:0});return CH_PARTS.every(([k])=>r[k]===(k==='h'?3:0))})(),
    alt:(()=>{const r=charOk({f:1,h:3,c:0,g:0,e:3,y:1,m:4,t:1,o:0,p:0,q:0,s:0,k:0,a:2,b:7});return !!r&&r.n>=3&&r.w===1&&r.i===2&&r.a===0&&r.h===3&&r.b===7&&r.m<3&&JSON.stringify(charOk(r))===JSON.stringify(r)})(),
    auto:JSON.stringify(charAuto('Leni'))===JSON.stringify(charAuto(' leni '))&&JSON.stringify(charAuto('Leni'))!==JSON.stringify(charAuto('Max'))&&!!charOk(charAuto('Oma')),
+   gross:(()=>{const o={};CH_PARTS.forEach(([k,,l])=>o[k]=l.length-1);return JSON.stringify(o).length<=CH_MAX&&!!charOk(o)})(),
    lang:Array.from({length:300},()=>JSON.stringify(charRand()).length).every(n=>n<=CH_MAX),
    teile:(()=>{for(let i=0;i<400;i++){const c=charOk(charRand());for(const p of FIG_P)for(const [n] of figList(c,p))if(!FIGT[n])return n}return true})(),
-   extra:(()=>{const r=charOk(Object.assign({x:'<img src=x onerror=alert(1)>'},good));return !!r&&!('x' in r)})(),
-   bad:[null,'abc',42,[1,2],{f:'1'},{f:1.5},{f:-1},{f:99},{h:14},{a:13},{b:NaN},{f:true},{f:{}},
+   extra:(()=>{const r=charOk(Object.assign({zz:'<img src=x onerror=alert(1)>'},good));return !!r&&!('zz' in r)})(),
+   bad:[null,'abc',42,[1,2],{f:'1'},{f:1.5},{f:-1},{f:99},{h:18},{a:13},{b:NaN},{f:true},{f:{}},
         Object.assign({pad:'x'.repeat(300)},good)].map(x=>charOk(x)).every(r=>r===null),
-   svgSafe:!/onerror|<script/i.test(figSVG(Object.assign({x:'<img onerror=1>'},good)))
+   svgSafe:!/onerror|<script/i.test(figSVG(Object.assign({zz:'<img onerror=1>'},good)))
   }});
  ok(v.good,'Gültiger Charakter wird unverändert übernommen');
+ ok(v.gross,'Auch der längste mögliche Charakter passt durch die Prüfung');
  ok(v.missing,'Fehlende Schlüssel = 0');
  ok(v.alt,'Charakter aus der alten Fassung: Gesicht/Statur ergänzt, Brille übernommen');
  ok(v.auto,'Namen ohne Charakter bekommen immer dieselbe Figur');
@@ -89,7 +91,7 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
  r=await L.evaluate(async()=>{
   const F=[],z=document.createElement('div');z.style.cssText='position:fixed;left:0;top:0;width:200px;height:400px';document.body.append(z);
   const warte=async cv=>{for(let i=0;i<200;i++){const c=cv.dataset.fg.split(';');if(FIGC.has(cv.dataset.fg+'|'+cv.width+'x'+cv.height))return true;await new Promise(r=>setTimeout(r,25))}return false};
-  for(const w of [0,1])for(const t of [0,1,2,3,4,5,6,7])for(const p of [0,1,2,3,4,5]){
+  for(const w of [0,1])for(const t of [0,1,2,3,4,5,6,7,8,9,10])for(const p of [0,1,2,3,4,5,6,7,8,9,10]){
    const c={};CH_PARTS.forEach(([k])=>c[k]=0);Object.assign(c,{w,n:w*3,t,p,o:5,q:0});   // rotes Oberteil, blaue Hose
    z.innerHTML=figSVG(c,{pose:'sit',px:536});const cv=z.firstChild;if(!await warte(cv)){F.push([w,t,p,'nicht gemalt']);continue}
    const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data,k=H/FIG_C.full[3];let rot=0,n=0;
@@ -98,7 +100,22 @@ let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);
   }
   z.remove();return F;
  });
- ok(r.length===0,'Kein Stoff des Oberteils auf den Oberschenkeln (96 Kombinationen): '+JSON.stringify(r.slice(0,6)));
+ ok(r.length===0,'Kein Stoff des Oberteils auf den Oberschenkeln (242 Kombinationen): '+JSON.stringify(r.slice(0,6)));
+
+ console.log('== Jacken, Muster, Schuhe ==');
+ r=await L.evaluate(async()=>{
+  const z=document.createElement('div');z.style.cssText='position:fixed;left:0;top:0;width:200px;height:400px';document.body.append(z);const F=[];
+  const bild=async(o,pose)=>{const c={};CH_PARTS.forEach(([k])=>c[k]=0);z.innerHTML=figSVG(Object.assign(c,{o:1,q:1},o),{pose,px:536});const cv=z.firstChild;for(let i=0;i<300&&!FIGC.has(cv.dataset.fg+'|'+cv.width+'x'+cv.height);i++)await new Promise(r=>setTimeout(r,20));return cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data};
+  const rot=d=>{let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i]>110&&d[i+1]<70&&d[i+2]<90)n++;return n};
+  for(const pose of ['stand','cheer','sit'])for(const w of [0,1]){
+   const leer=rot(await bild({w,n:w*3},pose));
+   for(const [name,o] of [['Jacke',{j:1,l:5}],['Weste',{j:3,l:5}],['Muster',{v:1,x:5}],['Motiv',{v:13,x:5}],['Hosenmuster',{z:4,x:5}],['Schuhe',{r:6}],['Kleid',{p:12,o:5}],['Latzhose',{p:13,q:8}],['Schal',{d:3,u:5}]])
+    if(rot(await bild(Object.assign({w,n:w*3},o),pose))<leer+60)F.push([pose,w,name]);
+   if(rot(await bild({w,n:w*3,t:7,v:1,x:5},pose))>leer+60)F.push([pose,w,'Ringelshirt mit Muster']);
+  }
+  z.remove();return F;
+ });
+ ok(r.length===0,'Jacke, Weste, Muster, Motiv, Schuhe, Kleid, Latzhose und Schal erscheinen in der gewählten Farbe: '+JSON.stringify(r));
 
  console.log('== Online ==');
  const H=await mk('Host');
