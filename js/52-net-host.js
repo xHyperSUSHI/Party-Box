@@ -33,7 +33,7 @@ function netTryHost(tries,name){
     NET.m=[{name,av:charLocal(name),conn:null,last:Date.now(),view:'mirror',perm:true}];S.names=[name];
     startMirror();wake();hbStart();
     p.on('connection',netOnConn);
-    hostSave();lobbyScreen();
+    hostSave();lobbyScreen();zAdd('r');
   });
 }
 /* Host-Lobby merken: Wird die Seite im Hintergrund vom System beendet/neu geladen, baut der Host die Lobby beim nächsten Start unter
