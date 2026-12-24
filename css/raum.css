@@ -6,7 +6,9 @@
 .lrf .fig{position:relative}
 /* Schatten unter den Füßen */
 .lrf::before{content:"";position:absolute;left:4%;right:4%;bottom:-2.5%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,6,20,.6),rgba(20,6,20,0))}
-.lrf.lrs::before{display:none}
+/* auf dem Sofa: Schatten unter den Oberschenkeln und auf dem Boden unter den Füßen */
+.lrf.lrs::before{left:-4%;right:-4%;bottom:21%;height:10%;background:radial-gradient(closest-side,rgba(8,20,26,.72),rgba(8,20,26,0))}
+.lrf.lrs::after{content:"";position:absolute;z-index:-1;left:-14%;right:-14%;bottom:-2.5%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,6,20,.62),rgba(20,6,20,0))}
 .lrf.off{opacity:.45;filter:grayscale(1)}
 .lrn{position:absolute;left:50%;top:100%;transform:translate(-50%,-3px);max-width:150%;padding:1px 7px;border-radius:99px;background:rgba(23,17,31,.82);color:#fff;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrs .lrn{max-width:100%}.lrs:first-child .lrn{max-width:140%;z-index:1}
