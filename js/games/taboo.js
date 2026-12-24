@@ -35,11 +35,11 @@ function tZuschauer(ms){
   if(!NET.host)return;
   waitAs(i=>{const rät=!G.team||G.tof[i]===G.e||i>=S.P.length,c=G.card[1];
     return waitCard(rät?{t:'Ratet laut mit!',s:`${esc(S.P[G.a])} erklärt.`,n:G.cor.length}
-      :{t:'Passt auf!',s:`${esc(S.P[G.a])} erklärt für Team ${TN[G.e][1]}. Fällt eines dieser Wörter, ruft „Tabu!“`,x:`<div class="word wtk"><span>${esc(c[0])}</span><div class="tbw">${c.slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div></div>`,n:G.cor.length})},ms);
+      :{t:'Passt auf!',s:`${esc(S.P[G.a])} erklärt für Team ${TN[G.e][1]}. Fällt eines dieser Wörter, ruft „Tabu!“`,x:`<div class="word wtk"><span${wf(c[0])}>${esc(c[0])}</span><div class="tbw">${c.slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div></div>`,n:G.cor.length})},ms);
 }
 function tDraw(){
   const w=$('w');if(!w)return;const c=G.card;
-  w.innerHTML=`<small>${esc(oe(c[0]))}</small><span>${esc(c[1][0])}</span><div class="tbw">${c[1].slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div>`;
+  w.innerHTML=`<small>${esc(oe(c[0]))}</small><span${wf(c[1][0])}>${esc(c[1][0])}</span><div class="tbw">${c[1].slice(1).map(f=>`<i>${esc(f)}</i>`).join('')}</div>`;
   w.classList.remove('flipin');void w.offsetWidth;w.classList.add('flipin');
   $('cnt').textContent=G.cor.length;$('tbc').textContent=G.tabu;if(G.cor.length+G.tabu+G.skips)tZuschauer();
   const sk=$('sk');sk.textContent=`↷ Überspringen (${3-G.skips})`;sk.style.opacity=G.skips>=3?.4:1;

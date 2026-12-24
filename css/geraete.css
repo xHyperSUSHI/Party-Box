@@ -14,11 +14,11 @@
 .screen:has(>#hg+.card) .hgr{display:none}
 .sb .pt{width:auto;min-width:50px}
 .spr{display:flex;gap:10px;margin-top:14px}.spr>div{flex:1;min-width:0}
-.spr .spi{display:grid;place-items:center;height:54px;font-size:40px;line-height:1}.spr .big{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.spr .spi{display:grid;place-items:center;height:54px;font-size:40px;line-height:1}.spr .big{font-size:min(22px,var(--wf,99px));line-height:1.15;overflow-wrap:anywhere}
 .slfg input.txt{margin-top:0}
 /* Rundenende: Der Haupt-Knopf klebt unten im Bild, bis man an seiner Stelle ist. Dafür dürfen .two und .late hochkant keine eigenen Kästen sein;
-   das verzögerte Einblenden (--d) übernehmen die Kinder. Mitspieler ohne Bedienrecht sehen ihn nur an seiner normalen Stelle. */
-.two .late:not(.sb,.card){display:contents}.two .late:not(.sb,.card)>*{animation:in .5s var(--d) both}
+   das verzögerte Einblenden (--d) übernehmen die Kinder. Nur Kästen mit Knopf: Figurenreihen und „Gewinner: …“ sind auch .late und müssen Kästen bleiben. Mitspieler ohne Bedienrecht sehen ihn nur an seiner normalen Stelle. */
+.two .late:has(>button){display:contents}.two .late:has(>button)>*{animation:in .5s var(--d) both}
 .two:not(.setup)>div>button:not(.sec),.two .late>button:not(.sec),.fin{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 0 0 6px var(--bg),0 -14px 22px 6px var(--bg)}
 .fin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;border-radius:14px;background:var(--bg)}.fin button{margin:0;padding-left:6px;padding-right:6px}.fin button.sec{background:var(--pan)}
 body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{position:static;box-shadow:none}
@@ -133,7 +133,7 @@ body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{posit
  .logo h1{font-size:30px}.q{font-size:22px}.big{font-size:28px}h2{font-size:19px;margin-bottom:8px}
  .opt{padding:7px 12px}.opt span{font-size:18px}.opt .av{width:34px!important;height:34px!important}
  input,input.num,input.txt{padding:8px 12px;font-size:20px}
- .word{padding:14px;margin:4px 0}.word span{font-size:32px}.word div{font-size:46px!important}.word .gi,.card.ans>div>.gi{width:60px;height:60px}
+ .word{padding:14px;margin:4px 0}.word span{font-size:min(32px,var(--wf,99px))}.word div{font-size:46px!important}.word .gi,.card.ans>div>.gi{width:60px;height:60px}
  .start{min-height:calc(100dvh - 24px)}
  .sthead{padding:0 0 4px}.sthead .logo h1{font-size:34px}.sthead p{font-size:15px;margin-top:2px}
  .stb{height:56px;margin-top:6px}.stb b{font-size:18px}.stb small{font-size:13px;margin-top:2px}.stb .gi{width:42px;height:42px}
@@ -166,6 +166,7 @@ body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{posit
  .rx{min-height:calc(100dvh - 70px);margin-top:0}
  .res{padding:8px 12px;margin:5px 0}.rh .av{width:30px!important;height:30px!important}
  .sb{margin:4px 0}
+ .ff{height:118px}.frow.viele .ff{height:92px}
  .hgs{width:62px;height:72px}
  #hg{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:repeat(3,auto);column-gap:20px;align-items:center}
  #hg>*{grid-column:1}#hg>.hgr{grid-column:2}#hg>.hgr:nth-last-child(3){grid-row:1}#hg>.hgr:nth-last-child(2){grid-row:2}#hg>.hgr:last-child{grid-row:3}
@@ -177,3 +178,5 @@ body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{posit
 /* Runde geht nach dem Neuladen weiter: alles ohne Scrollen auf einen Blick */
 .gh.rwart{min-height:0}
 @media (orientation:landscape) and (max-height:500px){.gh.rlok{min-height:calc(100dvh - 150px)}}
+/* Ganz schmale Handys: Kopfzeile der Übersicht */
+@media (max-width:350px){.htop{gap:6px}.pbar{padding-right:9px;gap:6px;font-size:14px}}

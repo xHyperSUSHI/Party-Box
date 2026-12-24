@@ -95,7 +95,7 @@ body.quake main{animation:quake .5s}
 .rt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;font-weight:900}
 .word{background:var(--vio);border-radius:20px;padding:30px 14px;text-align:center;margin:8px 0 4px}
 .word small{display:block;color:#d8cdf0;font-size:13px;margin-bottom:10px;letter-spacing:.5px}
-.word span{font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1.1;word-break:break-word}
+.word span{font-size:min(38px,var(--wf,99px));font-weight:900;letter-spacing:-1px;line-height:1.1;word-break:break-word}
 .flipin{animation:flipin .45s cubic-bezier(.2,.9,.3,1)}
 @keyframes flipin{from{opacity:0;transform:perspective(500px) rotateX(-70deg) scale(.9)}to{opacity:1;transform:none}}
 .ok{background:var(--ok)!important;color:#0d2a20;font-size:19px}
@@ -292,7 +292,7 @@ button.bc.lst{outline:2px solid #ffd166;outline-offset:-2px;animation:bslast 1.1
 .fl.sk{opacity:.75;background:rgba(216,72,63,.14)}
 .fl.sk i{background:#d4483f}
 /* Buchstaben-Rad (Stadt, Land, Fluss) */
-.slfw{position:relative;height:calc(var(--h)*3.1);margin:12px auto 8px;max-width:260px;perspective:760px;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#1d1527,#33274a 50%,#1d1527);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(0,0,0,.45);-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.slfw{position:relative;height:calc(var(--h)*3.1);margin:12px auto 8px;max-width:260px;perspective:760px;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#1d1527,#33274a 50%,#1d1527);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 34px rgba(0,0,0,.45);transform:translateZ(0)}
 .slfw::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(23,17,31,.88) 0%,rgba(23,17,31,0) 34%,rgba(23,17,31,0) 66%,rgba(23,17,31,.88) 100%)}
 .slfd{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;-webkit-animation-duration:4.8s;animation-duration:4.8s;-webkit-animation-fill-mode:both;animation-fill-mode:both;will-change:transform}
 .slfi{position:absolute;left:14%;right:14%;top:50%;height:var(--h);margin-top:calc(var(--h)/-2);display:grid;place-items:center;font-size:54px;font-weight:900;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
@@ -335,7 +335,7 @@ button.rhb{display:inline-block;width:auto;margin:2px 0 0 4px;padding:6px 10px;f
  .grid{grid-template-columns:repeat(3,1fr);gap:16px}
  .gt{height:200px;padding:0 18px 18px}.gt .gi{width:150px;height:150px;margin-left:-75px}.gt.ln .gi{width:124px;height:124px;margin-left:-62px}.gt b{font-size:20px}.gt small{font-size:15px}
  .opt span{font-size:21px}
- .word span{font-size:46px}
+ .word span{font-size:min(46px,var(--wf,99px))}
  .reel{font-size:100px}
  .ringw{width:190px;height:190px}.rt{font-size:54px}
  .wheelw{width:min(400px,55vh)}

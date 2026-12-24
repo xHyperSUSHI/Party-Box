@@ -6,10 +6,10 @@ GAMES.bs={name:'Schiffe versenken',e:'🚢',tag:'Der Klassiker auf dem Gitter',c
   desc:'Versteck deine Flotte, errate die Felder des Gegners und versenke alle seine Schiffe zuerst.',
   rules:'Beide Spieler verstecken ihre Schiffe <b>heimlich</b> auf dem Gitter (nacheinander am selben Gerät, niemand schaut zu). Danach schießt ihr abwechselnd auf ein Feld des Gegners: <b>Wasser</b>, <b>Treffer</b> oder <b>Schiff versenkt</b>. Wer zuerst alle gegnerischen Schiffe versenkt, gewinnt. Mit der Einstellung „Nach Treffer nochmal“ darf man bei einem Treffer weiterschießen. Allein spielst du gegen den Computer.',
   opts:()=>{
-    const o=OPT.bs,solo=S.names.length<2;if(solo)o.vs='cpu';
+    const o=OPT.bs,solo=S.names.length<2,cpu=solo||o.vs==='cpu';   // allein immer gegen den Computer, die gemerkte Wahl bleibt
     let h=`<p class="sm" style="margin:0 0 8px">Spielfeld</p>${seg('bs','size',['klein','klassisch'],v=>v==='klein'?'Klein 8×8':'Klassisch 10×10')}<p class="sm" style="margin:14px 0 8px">Gewinnrunden (Best of)</p>${seg('bs','best',[1,3])}<p class="sm" style="margin:14px 0 8px">Nach einem Treffer</p>${seg('bs','again',['wechsel','nochmal'],v=>v==='wechsel'?'Gegner ist dran':'Nochmal schießen')}`;
     h+=solo?`<p class="sm" style="margin:14px 0 8px">Gegner: Computer (du spielst allein)</p>`:`<p class="sm" style="margin:14px 0 8px">Gegner</p>${seg('bs','vs',['mensch','cpu'],v=>v==='cpu'?'Computer':'Mensch')}`;
-    if(o.vs==='cpu')h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('bs','lvl',['leicht','schwer'],v=>v==='leicht'?'Leicht (zufällig)':'Schwer (jagt Treffer)')}${S.names.length>1?`<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${bsNm('a')}`:''}`;
+    if(cpu)h+=`<p class="sm" style="margin:14px 0 8px">Schwierigkeit</p>${seg('bs','lvl',['leicht','schwer'],v=>v==='leicht'?'Leicht (zufällig)':'Schwer (jagt Treffer)')}${S.names.length>1?`<p class="sm" style="margin:14px 0 8px">Wer spielt?</p>${bsNm('a')}`:''}`;
     else if(S.names.length>2)h+=`<p class="sm" style="margin:14px 0 8px">Spieler 1</p>${bsNm('a')}<p class="sm" style="margin:14px 0 8px">Spieler 2</p>${bsNm('b')}`;
     return h;
   },
