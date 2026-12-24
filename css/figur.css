@@ -1,7 +1,7 @@
 /* Figuren (canvas, gemalt in js/09-charakter.js), Charakter-Editor und Siegerehrung */
 .fig{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 /* ganze Figur: das Bild ist breiter als der Platz (120:268), damit erhobene Arme hineinpassen */
-.fig.fw{width:120%;max-width:none;margin-left:-10%}
+.fig.fw{width:130%;max-width:none;margin-left:-15%}
 .av.ch .fig,.chm .fig{object-fit:cover}
 .p-wave.fw{animation:fwave 2.4s ease-in-out infinite;transform-origin:50% 100%}
 .p-cheer.fw{animation:fjump 1s ease-in-out infinite;transform-origin:50% 100%}

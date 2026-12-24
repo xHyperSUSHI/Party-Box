@@ -119,8 +119,8 @@ const charBg=c=>`linear-gradient(135deg,${CH_BG[c.b][0]},${CH_BG[c.b][1]})`;
    Maße: Einheiten wie in FIGT, Nullpunkt Halsansatz; ganze Figur 8,8 × 19,65 (Seitenverhältnis 120:268), Sohlen immer unten. */
 const FIG_P=['stand','wave','cheer','sit','oh'];   // oh = „Oh nein“: Hände am Kopf, ernst, traurige Brauen
 /* Ausschnitte: [links, unten, Breite, Höhe]; full wird je nach Pose/Statur auf die Sohlen gestellt */
-const FIG_C={full:[-5.28,-13.95,10.56,19.65],bust:[-3.4,-2.6,6.8,6.8],face:[-2.15,-.95,4.3,4.3],hat:[-3.3,-.95,6.6,6.6],top:[-3.4,-6.5,6.8,6.8],legs:[-4.3,-13.2,8.6,8.6],feet:[-2.7,-14.05,5.4,5.4]};
-const FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12],FIG_CUTV=2.95,FIG_OHV=[1.9,1.9];
+const FIG_C={full:[-5.95,-14.56,11.9,20.45],bust:[-3.75,-1.75,7.5,7.5],face:[-2.7,.35,5.4,5.4],hat:[-3.5,-.1,7,7],top:[-3.4,-6.5,6.8,6.8],legs:[-4.6,-14.2,9.2,9.2],feet:[-3.2,-15.4,6.4,6.4]};
+const FIG_CUT=[7,8,9,10,11],FIG_TINT=[3,4,6,7,8,12],FIG_CUTV=3.85,FIG_OHV=[1.9,1.9];
 const FIGI={},FIGC=new Map();let figWait=new Set(),figA=null,figB=null;
 function figImg(n){
   let e=FIGI[n];if(e)return e;
@@ -138,14 +138,16 @@ function figList(c,pose){
     if(kurz||offen)add('c'+w+sit,sk);
     if(offen)c.k&&c.s!==6?add('o'+w+sit+'0'):add('f'+w+sit,sk);
     if(c.k)add('o'+w+sit+c.k);
-    if(c.s!==6)add('s'+w+sit+c.s);
-    add('p'+w+sit+c.p,pc);
+    if(c.s!==6)add((kurz&&FIGT['z'+w+sit+c.s]?'z':'s')+w+sit+c.s);   // z = ohne Schatten der langen Hose
+    add('p'+w+sit+c.p,pc);if(c.t===4)add('v'+w+sit+c.p,pc);   // v = Bund ohne Hemdschatten
   };
-  add('k'+w+li,sk);
+  const frei=[2,3,4].includes(c.t);   // weiter Ausschnitt oder bauchfrei: Körper mit Armen am Stück, ohne Hemdschatten
+  if(frei)add('n'+w+c.t,tc);
+  add((frei?'q':'k')+w+li,sk);
   if(!sit)low();
-  add('n'+w+c.t,c.t===7?'#ffffff':tc);
-  add('m'+w+li,sk);
-  add('g'+g+m,sk);
+  if(!frei)add('n'+w+c.t,c.t===7?'#ffffff':tc);
+  if(!frei)add('m'+w+li,sk);
+  add('g'+g+m,sk,frei?{hals:1}:{});
   add('t'+w+li+c.t,c.t===7?'#ffffff':tc);if(c.t===7)add('u'+w+li,tc);
   if(sit)low();
   add('e'+g);add('y'+g,CH_EYE[c.y]);add('l'+g+(c.e===4?1:0));add('r'+g,c.h===7&&c.c>6?CH_HAIR[0]:hc,oh?{br:.24}:{});
@@ -165,7 +167,7 @@ function figDraw(cv,L,box){
     const sx=o.sx||1,X=(t[0]*sx-box[0])*k,Y=(box[1]+box[3]-t[1])*k,w=t[2]*sx*k,h=t[3]*k;
     const x0=Math.max(0,Math.floor(X)),y0=Math.max(0,Math.floor(Y)),x1=Math.min(W,Math.ceil(X+w)),y1=Math.min(H,Math.ceil(Y+h));
     if(x1<=x0||y1<=y0)return;
-    if(!f&&!o.cut&&!o.glanz&&o.lo==null&&o.hi==null){x.drawImage(e.im,X,Y,w,h);return}
+    if(!f&&!o.cut&&!o.glanz&&o.lo==null&&o.hi==null&&!o.hals){x.drawImage(e.im,X,Y,w,h);return}
     const R=[x0,y0,x1-x0,y1-y0];
     y.globalCompositeOperation='source-over';y.imageSmoothingQuality='high';y.clearRect(...R);y.drawImage(e.im,X,Y,w,h);
     if(f){y.globalCompositeOperation='multiply';y.fillStyle=figCol(n,f);y.fillRect(...R);y.globalCompositeOperation='destination-in';y.save();y.beginPath();y.rect(...R);y.clip();y.drawImage(e.im,X,Y,w,h);y.restore()}
@@ -176,6 +178,7 @@ function figDraw(cv,L,box){
       y.lineTo(x1,y0);y.closePath();y.fillStyle='#000';y.fill();
     }
     if(o.lo!=null){const q=Math.round(at(o.lo));y.clearRect(x0,q,R[2],Math.max(0,y1-q))}
+    if(o.hals){const g=y.createLinearGradient(0,at(1.05),0,at(.5));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');y.globalCompositeOperation='destination-out';y.fillStyle=g;y.fillRect(x0,Math.min(y1,at(1.05)),R[2],Math.max(0,y1-at(1.05)))}   // Hals weich in den Körper übergehen lassen
     if(o.hi!=null){const q=Math.round(at(o.hi));y.clearRect(x0,y0,R[2],Math.max(0,q-y0))}
     if(o.sh){ // weicher Schatten der Haare auf der Stirn
       const B=figB=figB||document.createElement('canvas');if(B.width<W)B.width=W;if(B.height<H)B.height=H;
@@ -194,7 +197,7 @@ function figDraw(cv,L,box){
 }
 /* Die Bilder sind etwas abgedunkelt (Glanz bleibt erhalten), dafür wird die Farbe aufgehellt (gleiche Werte wie in pack3.py) */
 function figCol(n,f){
-  const q=/^[hrb]/.test(n)?1.18:/^[gkmcftupn]/.test(n)?1.12:0;if(!q)return f;
+  const q=/^[hrb]/.test(n)?1.18:/^[gkmcftupnqv]/.test(n)?1.12:0;if(!q)return f;
   return 'rgb('+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(f.substr(i,2),16)*q))).join(',')+')';
 }
 function figPaint(cv){
@@ -204,9 +207,8 @@ function figPaint(cv){
   const p=s.split(';'),nums=p[0].split(',').map(Number),raw={};CH_PARTS.forEach(([k],i)=>raw[k]=nums[i]);
   const c=charOk(raw);if(!c)return;
   const pose=FIG_P.includes(p[1])?p[1]:'stand',crop=FIG_C[p[2]]?p[2]:'full',box=FIG_C[crop].slice();
-  if(crop==='full')box[1]=pose==='sit'?(c.w?-9.83:-10.76):(c.w?-12.64:-13.95);
-  else if(crop==='bust'&&(c.a===3||c.a===5||c.a>8&&c.a<12||c.h===2&&!FIG_CUT.includes(c.a))){const z=c.a===3?8:7.3;box[0]=-z/2;box[1]=-2.6;box[2]=box[3]=z}   // hohe Hüte ganz zeigen
-  else if(c.w&&(crop==='legs'||crop==='feet'))box[1]+=1.3;
+  if(crop==='full'){box[1]=(pose==='sit'?-11.78:-14.56)-([1,4].includes(c.s)?.31:0);if(c.a===3){box[0]*=1.04;box[2]*=1.04;box[3]*=1.04}}
+  else if(crop==='bust'&&c.a===3){box[0]=-4.15;box[2]=box[3]=8.3}   // hohe Hüte ganz zeigen
   let L=figList(c,pose);
   if(crop!=='full')L=L.filter(([n])=>{const t=FIGT[n];return t[1]>box[1]&&t[1]-t[3]<box[1]+box[3]});
   const im=L.map(([n])=>figImg(n));

@@ -156,9 +156,10 @@ function cupEnd(){
   setLive(false);stopAll();CUR=null;CUPV='end';TH=['var(--red2)','var(--red)'];
   const l=cupSort(CUP.pl),top=l.filter(p=>cupSame(p,l[0])),old=CUPOLD;CUPOLD=null;
   S.P=l.map(p=>p.n);G={id:'cup',team:false,pts:l.map(cupSum),ents:l.map(p=>({name:p.n,sub:'',av:sz=>cupAv(p,sz)}))};   // für podiumHTML
-  scr(`${logo('Turnier beendet',1)}<div class="two top"><div><div class="card win">${podiumHTML(l.map((_,i)=>i),G.pts,' P')}<div class="sm">${top.length>1?'Turniersieger, punktgleich':'Turniersieger'}</div><div class="big">${top.map(p=>esc(p.n)).join(' und ')}</div></div></div>
-  <div>${cupRows(l,old)}${cupMatrix(l)}<div class="fin"><button onclick="cupAgain()">Neues Turnier</button><button class="sec" onclick="cupClear();home()">Alle Spiele</button></div></div></div>`);
-  confetti(180,GOLD);setTimeout(()=>confetti(140,GOLD),800);sfx.win();vib([50,50,50,50,200]);
+  const n=Math.min(3,l.length),d=podTimes(n)[0]+.3;   // Sieger und Tabelle erst nennen, wenn Platz 1 aufgedeckt ist
+  scr(`${logo('Turnier beendet',1)}<div class="two top"><div><div class="card win buehne">${podiumHTML(l.map((_,i)=>i),G.pts,' P')}<div class="late" style="--d:${d}s"><div class="sm">${top.length>1?'Turniersieger, punktgleich':'Turniersieger'}</div><div class="big">${top.map(p=>esc(p.n)).join(' und ')}</div></div></div></div>
+  <div><div class="late" style="--d:${d+.3}s">${cupRows(l,old)}${cupMatrix(l)}</div><div class="fin"><button onclick="cupAgain()">Neues Turnier</button><button class="sec" onclick="cupClear();home()">Alle Spiele</button></div></div></div>`);
+  podRun(n,()=>{confetti(180,GOLD);setTimeout(()=>confetti(140,GOLD),800);sfx.win();vib([50,50,50,50,200])});
 }
 function cupAgain(){cupClear();S.P=null;cupOpen()}
 /* Raum: Jemand kommt oder geht, während ein Turnier-Bildschirm offen ist */
