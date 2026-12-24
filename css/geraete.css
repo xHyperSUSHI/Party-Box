@@ -19,7 +19,7 @@
 /* Rundenende: Der Haupt-Knopf klebt unten im Bild, bis man an seiner Stelle ist. Dafür dürfen .two und .late hochkant keine eigenen Kästen sein;
    das verzögerte Einblenden (--d) übernehmen die Kinder. Nur Kästen mit Knopf: Figurenreihen und „Gewinner: …“ sind auch .late und müssen Kästen bleiben. Mitspieler ohne Bedienrecht sehen ihn nur an seiner normalen Stelle. */
 .two .late:has(>button){display:contents}.two .late:has(>button)>*{animation:in .5s var(--d) both}
-.two:not(.setup)>div>button:not(.sec),.two .late>button:not(.sec),.fin{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 0 0 6px var(--bg),0 -14px 22px 6px var(--bg)}
+.two:not(.setup)>div>button:not(.sec),.two .late>button:not(.sec),.fin{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 0 0 6px var(--bg)}   /* kein Verlauf nach oben: er lag sonst auch über den Karten darüber */
 .fin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;border-radius:14px;background:var(--bg)}.fin button{margin:0;padding-left:6px;padding-right:6px}.fin button.sec{background:var(--pan)}
 body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{position:static;box-shadow:none}
 @media (max-width:699px),(orientation:portrait){.two:not(.setup),.two:not(.setup)>div{display:contents}}
@@ -180,3 +180,8 @@ body.noperm .two>div>button,body.noperm .two .late>button,body.noperm .fin{posit
 @media (orientation:landscape) and (max-height:500px){.gh.rlok{min-height:calc(100dvh - 150px)}}
 /* Ganz schmale Handys: Kopfzeile der Übersicht */
 @media (max-width:350px){.htop{gap:6px}.pbar{padding-right:9px;gap:6px;font-size:14px}}
+
+/* Große Fenster (Mac, iPad quer): Auflösung der Arschkarte größer zeigen, statt oben und unten viel Leere zu lassen */
+@media (min-width:1080px) and (min-height:740px) and (orientation:landscape){body:not(.tv) .two:has(>.gl>.arsc){zoom:1.2}.screen:has(.arsc){max-width:1220px}}
+@media (min-width:1200px) and (min-height:860px) and (orientation:landscape){body:not(.tv) .two:has(>.gl>.arsc){zoom:1.32}.screen:has(.arsc){max-width:1300px}}
+@media (min-width:1500px) and (min-height:980px) and (orientation:landscape){body:not(.tv) .two:has(>.gl>.arsc){zoom:1.5}.screen:has(.arsc){max-width:1400px}}

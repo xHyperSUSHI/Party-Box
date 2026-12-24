@@ -468,8 +468,8 @@ button.npk:active{background:var(--vio)}
 button.npm{width:52px;flex:none}
 /* ---------- Arschkarte: bildliche Auflösung (js/games/arsch.js, arScene) ---------- */
 .arq{font-size:22px;text-align:center;margin:10px 0 12px;text-wrap:balance}
-.arsc{position:relative;height:390px;margin:0 -16px;overflow:hidden;background:linear-gradient(180deg,#1b1530 0%,#3a2748 62%,#7a4550 100%)}
-.arfloor{position:absolute;left:0;right:0;bottom:0;background:var(--bg)}
+.arsc{position:relative;height:390px;margin:0 -16px;overflow:hidden;background:linear-gradient(var(--pan),var(--pan)) 0 100%/100% 22px no-repeat,linear-gradient(180deg,#1b1530 0%,#3a2748 62%,#7a4550 100%)}
+.arfloor{position:absolute;left:0;right:0;bottom:0;background:var(--pan)}
 .arx{position:absolute;left:48%;right:0;border-top:1px solid rgba(255,255,255,.13)}.arx span{position:absolute;right:16px;top:3px;font-size:13px;color:#d5c9df;font-variant-numeric:tabular-nums}
 .arimg{position:absolute;left:calc(48% + 6px)}.arimg img{display:block;position:absolute;left:0;bottom:0;max-width:none}
 .arcol{position:absolute;left:calc(48% + 8px);width:64px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.1)}
@@ -497,8 +497,8 @@ button.npm{width:52px;flex:none}
 @keyframes arg{from{opacity:0;transform:translateX(-24px)}}
 .arg .av{border:2px solid #8d7ca0;box-sizing:content-box;margin:-2px}
 .arn{min-width:0;line-height:1.05;white-space:nowrap}.arn small{display:block;max-width:76px;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#d5c9df}
-.arn b{font-family:var(--hf);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}.arn i{font-style:normal;font-size:12px;color:var(--gold)}
-.arg svg{flex:1;min-width:0;width:0;position:absolute;left:124px;width:calc(100% - 128px);overflow:visible}.arg path{fill:none;stroke:#b9a6cc;stroke-width:1;stroke-dasharray:3 3}
+.arn b{font-family:var(--hf);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}.arn b u{text-decoration:none;font-family:var(--tf,inherit);font-size:12px;font-weight:700;color:#d5c9df}.arn i{font-style:normal;font-size:12px;color:var(--gold)}
+.arv{flex:1;min-width:14px;align-self:stretch;position:relative}.arv svg{position:absolute;left:0;width:100%;overflow:visible}.arg path{fill:none;stroke:#b9a6cc;stroke-width:1;stroke-dasharray:3 3}
 .arsc.still *{animation:none!important}
 .arr{margin:12px 0 0;text-align:center;font-size:16px}.arr b{color:var(--tx)}
 .ards{display:flex;gap:10px;margin-top:12px}
@@ -507,9 +507,10 @@ button.npm{width:52px;flex:none}
 .ard .ardf{flex:none;align-self:flex-end;width:45px;height:100px;margin:2px 8px -4px 0}.ard b{hyphens:auto;-webkit-hyphens:auto}
 @media (max-width:420px){.ard{gap:6px;padding:10px 12px}.ard b{font-size:17px}.ard .ardf{margin-right:5px}}
 @media (max-width:350px){.ard{padding:10px 8px}.ard b{font-size:14px}.ard small{font-size:13px}}
+.ard b.l{font-size:16px}@media (max-width:420px){.ard b.l{font-size:14px;letter-spacing:-.01em}}
 .ard em{display:block;margin-bottom:2px;font-style:normal;font-family:var(--hf);font-weight:900;font-size:22px;color:var(--ok)}
 button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10px;margin-top:4px}
-@media (min-width:700px){.arsc{margin:0;border-radius:24px}.arn small{max-width:130px}.arg svg{left:180px;width:calc(100% - 184px)}}
+@media (min-width:700px){.arsc{margin:0;border-radius:24px}.arn small{max-width:150px}.trc.br{width:120px;margin-left:-60px}}
 /* Szene mit Leiste: oben gemaltes Bild (canvas.szc), unten die Schätzungen */
 .szc{display:block;width:100%}
 .trk{position:absolute;left:20px;right:20px;bottom:0}.trk>*{position:absolute}
@@ -524,6 +525,7 @@ button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10p
 .trc .av{display:block;margin:2px auto;border:2px solid #8d7ca0;box-sizing:content-box}
 .trc small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.15;color:#d5c9df}
 .trc b{display:block;font-family:var(--hf);font-weight:800;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.trc.k b{font-size:13px}.trc.k .av{margin:0 auto}.trc em{font-style:normal;font-size:10px;color:var(--gold)}
+.tre{left:0;bottom:12px;font-size:12px;color:var(--mu)}.tre.r{left:auto;right:0}
 .tru{left:0;bottom:0;height:40px;pointer-events:none;animation:arin .2s both,trlift 2.8s cubic-bezier(.45,0,.55,1) both}
 .tru .arnum{right:0;bottom:5px;font-size:23px}.tru .arnum.s{font-size:18px}
 /* Auf Handys gibt es keinen Vollbild-Knopf (iPhones können es nicht, sonst verdeckt er Inhalte) */
@@ -579,3 +581,6 @@ button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10p
 .kdone h1{margin:8px 0 6px;font-size:38px;font-weight:900;overflow-wrap:anywhere}.kdone p{margin:0;font-size:17px;max-width:320px}
 .kfig{height:min(290px,34vh);aspect-ratio:120/268}.kfig .fig{width:100%;height:100%}
 .kinf{display:flex;gap:14px}.kinf+.kinf{margin-top:18px}.kinf>.ic{font-size:24px;color:var(--ac);flex:none}.kinf h2{margin:0 0 4px;font-size:18px}.kinf p{margin:0;font-size:15.5px;line-height:1.45}
+/* Hinweis auf eine neue Version (js/67-neu.js) */
+#neu{display:none;position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;z-index:58;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--pan);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:15px;font-weight:650}
+#neu.an{display:flex}#neu button{width:auto;margin:0;padding:9px 14px;font-size:15px;border-radius:11px}#neu button+button{padding:9px 10px;background:none;color:var(--mu)}

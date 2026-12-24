@@ -1,0 +1,31 @@
+// Neue Version in offenen Tabs: lädt im Menü selbst nach, nie in einer Runde; im Raum nur ein Hinweis
+const {chromium}=require('playwright');const fs=require('fs');
+const URL='http://127.0.0.1:8765/index.html',MOCK=fs.readFileSync(__dirname+'/mock.js','utf8');
+let fails=0;const errs=[];const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const b=await chromium.launch({args:['--no-sandbox']});let ver=null,fest=false;
+ const mk=async(vp)=>{const ctx=await b.newContext({viewport:vp||{width:390,height:800},serviceWorkers:'block'});await ctx.addInitScript(MOCK);const p=await ctx.newPage();
+  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+  await p.route(/index\.html/,async r=>{const a=await r.fetch();let t=await a.text();if(ver&&(!fest||r.request().url().includes('?c=')))t=t.replace(/const APP_VERSION='[^']+'/,`const APP_VERSION='${ver}'`);await r.fulfill({response:a,body:t})});
+  await p.goto(URL);await p.waitForSelector('.start');return p};
+ const v=p=>p.evaluate(()=>APP_VERSION),bar=p=>p.evaluate(()=>!!document.querySelector('#neu.an')),pruef=p=>p.evaluate(()=>{NEUT=0;return neuCheck()});
+ console.log('== Ein Gerät ==');
+ const L=await mk(),alt=await v(L);await L.evaluate(()=>{S.names=['Anna','Ben'];home()});await pruef(L);ok(!await bar(L),'Gleiche Version: kein Hinweis');
+ await L.evaluate(()=>{OPT.arsch.timer=0;gameSetup('arsch');startSession('arsch');window.__alt=1});ver='9999-01-01.1';
+ await pruef(L);await sleep(1800);
+ ok(await L.evaluate(()=>NEUV==='9999-01-01.1'&&window.__alt===1&&LIVE)&&!await bar(L),'Mitten in der Runde: gemerkt, aber weder Hinweis noch Neuladen');
+ await L.evaluate(()=>{neuLos()});await sleep(300);ok(await L.evaluate(()=>window.__alt===1),'Auch direkt aufgerufen lädt es in der Runde nicht neu');
+ await Promise.all([L.waitForNavigation(),L.evaluate(()=>{setTimeout(()=>hmGo(),20)})]);await L.waitForSelector('.hgrid');
+ ok(await v(L)==='9999-01-01.1'&&await L.evaluate(()=>S.names.join()==='Anna,Ben'),'Nach dem Spiel lädt sich die Übersicht selbst neu, Namen bleiben');
+ fest=true;ver='9999-01-01.2';await L.evaluate(()=>settings());await pruef(L);ok(await bar(L),'Außerhalb der Übersicht: Hinweis');
+ await L.evaluate(()=>[...document.querySelectorAll('#neu button')][1].click());ok(!await bar(L),'„Später“ blendet ihn aus');
+ await Promise.all([L.waitForNavigation(),L.evaluate(()=>{setTimeout(home,20)})]);await L.waitForSelector('.hgrid');await L.evaluate(()=>{window.__alt=1});await pruef(L);await L.evaluate(()=>home());await sleep(500);
+ ok(await L.evaluate(()=>window.__alt===1),'Kommt trotzdem die alte Seite, lädt sie nicht immer wieder neu');
+ console.log('== Raum ==');
+ ver=null;fest=false;const H=await mk({width:1280,height:830});await H.evaluate(()=>onlineMenu());await H.fill('#myn','Hosti');await H.evaluate(()=>netHostStart());await H.waitForFunction(()=>NET.on&&NET.host&&NET.code);
+ const code=await H.evaluate(()=>NET.code);ver='9999-01-01.3';await H.evaluate(()=>{window.__alt=1;home()});await pruef(H);await H.evaluate(()=>home());await sleep(300);
+ ok(await H.evaluate(()=>window.__alt===1)&&await bar(H),'Im Raum nur der Hinweis, kein Neuladen von selbst');
+ await Promise.all([H.waitForNavigation(),H.click('#neu button')]);await H.waitForFunction(()=>NET.on&&NET.host&&NET.code,null,{timeout:20000});
+ ok(await v(H)==='9999-01-01.3'&&await H.evaluate(()=>NET.code)===code,'Nach „Aktualisieren“ ist derselbe Raum wieder offen');
+ console.log('\nFehler im Browser:',errs.length?errs:'keine');console.log(fails?fails+' FEHLGESCHLAGEN':'alles ok');await b.close();process.exit(fails||errs.length?1:0);
+})().catch(e=>{console.error('Abbruch',e.message);process.exit(2)});
