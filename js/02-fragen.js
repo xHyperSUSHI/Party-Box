@@ -160,7 +160,8 @@ function genDiff(list,what){
 }
 function genDates(){
   const t0=Date.UTC(2000,0,1),t1=Date.UTC(2026,11,31);
-  let x=t0+Math.floor(Math.random()*(t1-t0)),y=t0+Math.floor(Math.random()*(t1-t0));if(x>y)[x,y]=[y,x];
+  const D=864e5,tag=()=>t0+Math.floor(Math.random()*((t1-t0)/D))*D;let x=tag(),y=tag();   // immer Mitternacht, sonst ist die Antwort manchmal einen Tag daneben
+  if(x>y)[x,y]=[y,x];
   const f=t=>{const d=new Date(t);return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth()+1)}.${d.getUTCFullYear()}`};
   const days=Math.round((y-x)/864e5);if(days<30)return genDates();
   return [`Wie viele Tage liegen zwischen dem ${f(x)} und dem ${f(y)}?`,days,'Tage','Tipp: Rechne Jahre, Monate und Tage getrennt – und denk an Schaltjahre und unterschiedlich lange Monate.'];
