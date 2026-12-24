@@ -507,6 +507,22 @@ button.npm{width:52px;flex:none}
 .ard em{font-style:normal;font-family:var(--hf);font-weight:900;font-size:22px;color:var(--ok)}
 button.arre{background:none!important;color:var(--mu);font-size:15px;padding:10px;margin-top:4px}
 @media (min-width:700px){.arsc{margin:0;border-radius:24px}.arn small{max-width:130px}.arg svg{left:180px;width:calc(100% - 184px)}}
+/* Szene mit Leiste: oben gemaltes Bild (canvas.szc), unten die Schätzungen */
+.szc{display:block;width:100%}
+.trk{position:absolute;left:20px;right:20px;bottom:0}.trk>*{position:absolute}
+.trk::before{content:"";position:absolute;inset:0 -20px;background:var(--pan)}
+.trk>svg{inset:0;width:100%;height:100%;overflow:visible}.trk path{fill:none;stroke:#b9a6cc;stroke-width:1;stroke-dasharray:3 3}
+.trb{left:0;right:0;bottom:45px;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
+.trb.on{right:auto;background:var(--gold);transform-origin:0 50%;animation:trrise 2.8s cubic-bezier(.45,0,.55,1) both}
+@keyframes trrise{from{transform:scaleX(0)}}@keyframes trlift{from{transform:translateX(-100%)}}
+.trk>i{bottom:43px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:#fff}
+.trc{width:64px;margin-left:-32px;text-align:center;line-height:1.05;animation:trin .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes trin{from{opacity:0;transform:translateY(-18px)}}
+.trc .av{display:block;margin:2px auto;border:2px solid #8d7ca0;box-sizing:content-box}
+.trc small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.15;color:#d5c9df}
+.trc b{display:block;font-family:var(--hf);font-weight:800;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.trc.k b{font-size:13px}.trc.k .av{margin:0 auto}.trc em{font-style:normal;font-size:10px;color:var(--gold)}
+.tru{left:0;bottom:0;height:40px;pointer-events:none;animation:arin .2s both,trlift 2.8s cubic-bezier(.45,0,.55,1) both}
+.tru .arnum{right:0;bottom:5px;font-size:23px}.tru .arnum.s{font-size:18px}
 /* Auf Handys gibt es keinen Vollbild-Knopf (iPhones können es nicht, sonst verdeckt er Inhalte) */
 @media (pointer:coarse) and (max-width:699px){#fs.show{display:none}}
 
