@@ -1,5 +1,5 @@
 /* Party Box – Service Worker: Netzwerk zuerst (immer die neueste Version), bei fehlendem Netz aus dem Cache. */
-const CACHE='pbox-v23';
+const CACHE='pbox-v24';
 /* Bilder der Figuren (viele kleine Teile): eigener Cache, zuerst aus dem Cache. Name erhöhen, wenn sich Bilder in css/figur/ ändern.
    Nachgeladen werden sie im Hintergrund von der Seite (figPreload in js/09-charakter.js). */
 const FIGUR='pbox-figur-v1';
@@ -13,6 +13,7 @@ const ASSETS=[
   'favicon-32.png',
   'css/style.css',
   'css/figur.css',
+  'css/raum.css',
   'css/fonts/red-hat-display.woff2',
   'css/fonts/red-hat-text.woff2',
   'css/bild/arsch.webp',
@@ -36,6 +37,7 @@ const ASSETS=[
   'css/bild/pant.webp',
   'css/bild/phone.webp',
   'css/bild/pokal.webp',
+  'css/bild/raum.webp',
   'css/bild/react.webp',
   'css/bild/slf.webp',
   'css/bild/spy.webp',
@@ -56,6 +58,7 @@ const ASSETS=[
   'js/08-ui-session.js',
   'js/09-figur-daten.js',
   'js/09-charakter.js',
+  'js/09-raum.js',
   'js/10-eigene-fragen.js',
   'js/games/arsch.js',
   'js/games/pant.js',
